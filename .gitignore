@@ -24,5 +24,7 @@ dist-ssr
 *.sw?
 
 # env: local settings and secrets stay on each machine
+.env
+.env.*
 !.env.example
 config.bat
