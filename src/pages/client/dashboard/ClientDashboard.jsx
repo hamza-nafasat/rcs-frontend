@@ -16,7 +16,7 @@ import { statCards } from "./utils/data";
 // the api numbers as chart props
 const buildCharts = (stats) => ({
   months: stats?.months ?? [],
-  franchisees: [{ label: "Franchisee", data: stats?.series?.franchisees ?? [], backgroundColor: "#F97316" }],
+  franchisees: [{ label: "Franchisee", data: stats?.series?.franchisees ?? [], backgroundColor: "#f2b233" }],
   outcome: buildOutcome(stats?.pipelineStages),
 });
 
@@ -87,7 +87,7 @@ const ClientDashboard = () => {
           heading="Recent Applicants"
           applications={pipelineData?.data ?? []}
           isLoading={isLoading}
-          onRowClick={(row) => navigate(`/client/dashboard/pipeline/${row?._id}`)}
+          onRowClick={(row) => navigate(`/dashboard/client/pipeline/${row?._id}`)}
         />
       </section>
     </article>

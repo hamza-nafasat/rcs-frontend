@@ -23,7 +23,7 @@ export const YES_NO_OPTIONS = [
 
 export const DENSITY_OPTIONS = [
   { value: "low", label: "Low", activeClassName: "bg-(--color-revenue) text-white" },
-  { value: "medium", label: "Medium", activeClassName: "bg-(--color-primary) text-white" },
+  { value: "medium", label: "Medium", activeClassName: "bg-(--color-primary) text-tertiary" },
   { value: "high", label: "High", activeClassName: "bg-(--color-text-remove) text-white" },
 ];
 
@@ -32,7 +32,7 @@ export const DENSITY_SCORES = { low: 5, medium: 3, high: 1 };
 export const CLIENT_STATUS_OPTIONS = [
   { value: "active", label: "Active", activeClassName: "bg-(--color-revenue) text-white" },
   { value: "at_risk", label: "At Risk", activeClassName: "bg-(--color-text-remove) text-white" },
-  { value: "on_hold", label: "On Hold", activeClassName: "bg-(--color-primary) text-white" },
+  { value: "on_hold", label: "On Hold", activeClassName: "bg-(--color-primary) text-tertiary" },
   { value: "pending", label: "Pending", activeClassName: "bg-(--color-secondary) text-white" },
 ];
 

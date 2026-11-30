@@ -28,7 +28,7 @@ const RowActions = ({ onEdit, onDelete, editTitle, deleteTitle }) => (
       type="button"
       onClick={onEdit}
       title={editTitle}
-      className="cursor-pointer rounded-lg border border-orange-200 bg-orange-50 p-1.5 text-(--color-primary) transition hover:bg-orange-100"
+      className="cursor-pointer rounded-lg border border-orange-200 bg-orange-50 p-1.5 text-(--color-text-primary) transition hover:bg-orange-100"
     >
       <Pencil size={13} />
     </button>
@@ -274,7 +274,7 @@ const MapDataModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-xl bg-(--color-primary) px-5 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+            className="cursor-pointer rounded-xl bg-(--color-primary) px-5 py-2 text-xs font-semibold text-tertiary transition hover:opacity-90"
           >
             Close
           </button>

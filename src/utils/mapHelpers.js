@@ -12,7 +12,7 @@ export const LAYER_STREET = "street";
 export const LAYER_SATELLITE = "satellite";
 
 export const AREA_COLORS = [
-  { name: "Orange", stroke: "#f97316", fill: "rgba(249, 115, 22, 0.2)", badgeBg: "#fff7ed", badgeText: "#c2410c" },
+  { name: "Orange", stroke: "#f2b233", fill: "rgba(242, 178, 51, 0.2)", badgeBg: "#fefaec", badgeText: "#c2410c" },
   { name: "Blue", stroke: "#2563eb", fill: "rgba(37, 99, 235, 0.2)", badgeBg: "#eff6ff", badgeText: "#1d4ed8" },
   { name: "Emerald", stroke: "#16a34a", fill: "rgba(22, 163, 74, 0.2)", badgeBg: "#f0fdf4", badgeText: "#15803d" },
   { name: "Purple", stroke: "#9333ea", fill: "rgba(147, 51, 234, 0.2)", badgeBg: "#faf5ff", badgeText: "#7e22ce" },

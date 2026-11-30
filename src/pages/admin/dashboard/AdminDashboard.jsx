@@ -24,7 +24,7 @@ const buildCharts = (stats) => {
   return {
     months: stats?.months ?? [],
     clientsVsApplications: [
-      { label: "Clients", data: series.clients ?? [], backgroundColor: "#F97316" },
+      { label: "Clients", data: series.clients ?? [], backgroundColor: "#f2b233" },
       { label: "Applications", data: series.pipelines ?? [], backgroundColor: "#2563EB" },
     ],
     fddVsFranchises: [
@@ -32,7 +32,7 @@ const buildCharts = (stats) => {
       {
         label: "Franchises",
         data: series.franchises ?? [],
-        borderColor: "#F97316",
+        borderColor: "#f2b233",
         backgroundColor: "transparent",
         tension: 0.4,
       },
@@ -118,7 +118,7 @@ const AdminDashboard = () => {
           <DashboardRecentSupports
             tickets={supportData?.data ?? []}
             isLoading={isLoadingSupports}
-            onViewAll={() => navigate("/admin/dashboard/support")}
+            onViewAll={() => navigate("/dashboard/admin/support")}
           />
         </Card>
         <Card className="flex h-full flex-col lg:col-span-3">
@@ -134,7 +134,7 @@ const AdminDashboard = () => {
           <Card className="flex flex-col">
             <DashboardRecentActivity
               activities={activityData?.data ?? []}
-              onAction={() => navigate("/admin/dashboard/view-all-activity")}
+              onAction={() => navigate("/dashboard/admin/view-all-activity")}
             />
           </Card>
         </section>

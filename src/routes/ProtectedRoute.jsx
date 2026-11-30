@@ -8,9 +8,9 @@ import { useAuthUser } from "./useAuthUser";
 const ProtectedRoute = ({ role }) => {
   const { user, isChecking } = useAuthUser();
   if (isChecking) return <Loader />;
-  if (!user) return <Navigate to="/signin" replace />;
+  if (!user) return <Navigate to="/auth/signin" replace />;
   const dashboardRole = getDashboardRole(user);
-  if (dashboardRole !== role) return <Navigate to={ROLE_HOME[dashboardRole] ?? "/signin"} replace />;
+  if (dashboardRole !== role) return <Navigate to={ROLE_HOME[dashboardRole] ?? "/auth/signin"} replace />;
   return <Outlet />;
 };
 

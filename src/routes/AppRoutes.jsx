@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 
 import SignIn from "../pages/shared/auth/SignIn";
 import ForgetPassword from "../pages/shared/auth/ForgetPassword";
@@ -35,32 +35,28 @@ import GuestRoute from "./GuestRoute";
 import NoModeratorRoute from "./NoModeratorRoute";
 import { USER_ROLES } from "../configs/constants";
 
-const LegacyAdminRedirect = () => {
-  const { pathname } = useLocation();
-  const next = pathname.replace(/^\/dashboard/, "/admin/dashboard");
-  return <Navigate to={next} replace />;
-};
-
 const AppRoutes = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
+        {/* "/" belongs to landing site */}
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/auth" element={<Navigate to="/auth/signin" replace />} />
         {/* non authentic users */}
         <Route element={<GuestRoute />}>
-          <Route path="/signin" element={<SignIn />} />
-          <Route path="/forget-password" element={<ForgetPassword />} />
-          <Route path="/check-email" element={<CheckEmail />} />
-          <Route path="/reset-password/:resetToken" element={<ResetPassword />} />
-          <Route path="/reset-password-success" element={<ResetPasswordSuccess />} />
-          <Route path="/accept-invite/:inviteToken" element={<CreateAccount />} />
+          <Route path="/auth/signin" element={<SignIn />} />
+          <Route path="/auth/forget-password" element={<ForgetPassword />} />
+          <Route path="/auth/check-email" element={<CheckEmail />} />
+          <Route path="/auth/reset-password/:resetToken" element={<ResetPassword />} />
+          <Route path="/auth/reset-password-success" element={<ResetPasswordSuccess />} />
+          <Route path="/auth/accept-invite/:inviteToken" element={<CreateAccount />} />
         </Route>
 
-        <Route path="/dashboard/*" element={<LegacyAdminRedirect />} />
-        <Route path="/sign-in" element={<Navigate to="/signin" replace />} />
+        {/* protected route redirects by role */}
+        <Route path="/dashboard" element={<Navigate to="/dashboard/admin" replace />} />
         {/* admin only */}
         <Route element={<ProtectedRoute role={USER_ROLES.ADMIN} />}>
-          <Route path="/admin/dashboard" element={<Dashboard type="admin" />}>
+          <Route path="/dashboard/admin" element={<Dashboard type="admin" />}>
             <Route index element={<AdminDashboard />} />
             <Route path="clients" element={<ClientManagement />} />
             <Route path="messages" element={<Messages />} />
@@ -79,9 +75,8 @@ const AppRoutes = () => {
         </Route>
 
         {/* client only */}
-        <Route path="/client" element={<Navigate to="/client/dashboard" replace />} />
         <Route element={<ProtectedRoute role={USER_ROLES.CLIENT} />}>
-          <Route path="/client/dashboard" element={<Dashboard type="client" />}>
+          <Route path="/dashboard/client" element={<Dashboard type="client" />}>
             <Route index element={<ClientDashboard />} />
             {/* ClientPipeline */}
             <Route path="pipeline" element={<ClientPipeline />} />
@@ -101,7 +96,7 @@ const AppRoutes = () => {
 
         {/* user only  */}
         <Route element={<ProtectedRoute role={USER_ROLES.USER} />}>
-          <Route path="/user/dashboard" element={<Dashboard type="user" />}>
+          <Route path="/dashboard/user" element={<Dashboard type="user" />}>
             <Route index element={<Application />} />
             <Route path="fdd" element={<UserFdd />} />
             <Route path="messages" element={<Messages />} />

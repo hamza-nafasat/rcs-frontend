@@ -77,7 +77,7 @@ const MapLocationAssign = ({
             <button
               type="button"
               onClick={() => setIsFullscreen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-(--color-primary) text-white px-4 py-2.5 text-xs font-semibold cursor-pointer shadow-lg hover:opacity-90 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-(--color-primary) text-tertiary px-4 py-2.5 text-xs font-semibold cursor-pointer shadow-lg hover:opacity-90 transition"
             >
               <Maximize2 size={14} />
               {canEdit ? "Manage Franchises & Areas" : "View Map"}

@@ -63,7 +63,7 @@ const SignIn = () => {
             />
 
             <Link
-              to="/forget-password"
+              to="/auth/forget-password"
               className="self-end text-sm font-medium text-primary hover:text-primary/10 hover:cursor-pointer bg-transparent hover:bg-transparent hover:underline"
             >
               Forgot your password

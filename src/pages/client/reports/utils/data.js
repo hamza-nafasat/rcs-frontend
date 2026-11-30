@@ -11,7 +11,7 @@ export const statCards = [
   {
     metric: "pipelines",
     icon: GitBranch,
-    iconTile: { color: "#f97316", bg: "#fff7ed" },
+    iconTile: { color: "#f2b233", bg: "#fefaec" },
     label: "Total Pipelines",
   },
   {

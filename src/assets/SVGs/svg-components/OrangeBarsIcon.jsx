@@ -9,7 +9,7 @@ const OrangeBarsIcon = () => {
     >
       <path
         d="M1 14.5V10M6.2506 14.5V1M11.5012 14.5V5.5"
-        stroke="#F97316"
+        stroke="#f2b233"
         strokeWidth="2"
         strokeLinecap="round"
       />

@@ -60,7 +60,7 @@ const buildColumns = ({
     minWidth: "220px",
     cell: (row) => (
       <div className="flex items-center gap-2">
-        <Avatar name={row.restaurantName} size={32} rounded="rounded-md" color="#F97316" />
+        <Avatar name={row.restaurantName} size={32} rounded="rounded-md" color="#f2b233" />
         <div className="min-w-0">
           <p className="wrap-break-word text-sm text-gray-900">{row.restaurantName}</p>
           <p className="wrap-break-word text-xs text-gray-500">{row.restaurantCuisine}</p>

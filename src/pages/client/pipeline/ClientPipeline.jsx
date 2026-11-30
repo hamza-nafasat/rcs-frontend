@@ -28,7 +28,7 @@ const ClientPipeline = () => {
       <PipelineTable
         applications={filterApplications(applications, filters)}
         isLoading={isLoading}
-        onRowClick={(row) => navigate(`/client/dashboard/pipeline/${row?._id}`)}
+        onRowClick={(row) => navigate(`/dashboard/client/pipeline/${row?._id}`)}
       />
     </article>
   );

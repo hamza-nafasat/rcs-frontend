@@ -41,7 +41,7 @@ const UserFdd = () => {
 
   // opens the admin chat with the message ready
   const handleAskAdmin = () =>
-    navigate("/user/dashboard/messages", { state: { askAdmin: { draft: askAdminDraft(state) } } });
+    navigate("/dashboard/user/messages", { state: { askAdmin: { draft: askAdminDraft(state) } } });
 
   const handleSaveFilled = async (filledFile) => {
     const response = await fillFdd({

@@ -7,11 +7,11 @@ const OrangeCircleIcon = () => {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <circle cx="9" cy="9" r="7.5" stroke="#F97316" strokeWidth="2" />
+      <circle cx="9" cy="9" r="7.5" stroke="#f2b233" strokeWidth="2" />
 
-      <circle cx="9" cy="9" r="4.5" stroke="#F97316" strokeWidth="2" />
+      <circle cx="9" cy="9" r="4.5" stroke="#f2b233" strokeWidth="2" />
 
-      <circle cx="9" cy="9" r="2.5" fill="#F97316" />
+      <circle cx="9" cy="9" r="2.5" fill="#f2b233" />
     </svg>
   );
 };

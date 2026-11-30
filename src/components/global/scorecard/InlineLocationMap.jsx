@@ -193,7 +193,7 @@ const InlineLocationMap = ({ applicant, onOpenFullMap }) => {
         <button
           type="button"
           onClick={onOpenFullMap}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-(--color-primary)] hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-(--color-text-primary)] hover:underline cursor-pointer"
         >
           <Maximize2 size={12} />
           Expand Map

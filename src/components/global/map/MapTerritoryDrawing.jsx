@@ -692,7 +692,7 @@ const MapTerritoryDrawing = ({
                 title="Click the map to drop a franchise"
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition ${
                   isPlacingFranchise
-                    ? "bg-orange-600 text-white shadow-xs"
+                    ? "bg-orange-600 text-tertiary shadow-xs"
                     : "border color-border bg-white text-tertiary hover:bg-gray-50"
                 }`}
               >
@@ -744,7 +744,7 @@ const MapTerritoryDrawing = ({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-(--color-primary) text-white px-4 py-1.5 text-xs font-semibold cursor-pointer hover:opacity-90 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-(--color-primary) text-tertiary px-4 py-1.5 text-xs font-semibold cursor-pointer hover:opacity-90 transition"
             >
               <X size={14} />
               Close
@@ -796,14 +796,14 @@ const MapTerritoryDrawing = ({
           )}
 
           {isPlacingFranchise && (
-            <span className="inline-flex items-center gap-2 rounded-lg bg-orange-600 text-white px-3.5 py-1.5 text-xs font-semibold shadow-md">
+            <span className="inline-flex items-center gap-2 rounded-lg bg-orange-600 text-tertiary px-3.5 py-1.5 text-xs font-semibold shadow-md">
               <Store size={13} />
               Click the map to drop a franchise
             </span>
           )}
 
           {isPickingArea && (
-            <span className="inline-flex items-center gap-2 rounded-lg bg-(--color-primary) px-3.5 py-1.5 text-xs font-semibold text-white shadow-md">
+            <span className="inline-flex items-center gap-2 rounded-lg bg-(--color-primary) px-3.5 py-1.5 text-xs font-semibold text-tertiary shadow-md">
               <Search size={13} />
               Search a place to centre this area on
             </span>
@@ -817,7 +817,7 @@ const MapTerritoryDrawing = ({
             onClick={() => setMapLayer(LAYER_STREET)}
             className={`px-3 py-1 text-xs font-semibold rounded-lg cursor-pointer transition ${
               mapLayer === LAYER_STREET
-                ? "bg-(--color-primary) text-white shadow-xs"
+                ? "bg-(--color-primary) text-tertiary shadow-xs"
                 : "text-secondary hover:text-tertiary"
             }`}
           >
@@ -828,7 +828,7 @@ const MapTerritoryDrawing = ({
             onClick={() => setMapLayer(LAYER_SATELLITE)}
             className={`px-3 py-1 text-xs font-semibold rounded-lg cursor-pointer transition ${
               mapLayer === LAYER_SATELLITE
-                ? "bg-(--color-primary) text-white shadow-xs"
+                ? "bg-(--color-primary) text-tertiary shadow-xs"
                 : "text-secondary hover:text-tertiary"
             }`}
           >
@@ -986,7 +986,7 @@ const MapTerritoryDrawing = ({
                   type="button"
                   onClick={handleConfirmSaveArea}
                   disabled={!isDistanceValid || !isRadiusValid}
-                  className="h-10 shrink-0 sm:flex-1 rounded-xl bg-(--color-primary) text-white text-xs font-bold hover:opacity-90 transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-10 shrink-0 sm:flex-1 rounded-xl bg-(--color-primary) text-tertiary text-xs font-bold hover:opacity-90 transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Save Area Details
                 </button>

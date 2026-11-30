@@ -6,7 +6,7 @@ import { useAuthUser } from "./useAuthUser";
 // a moderator goes back home
 const NoModeratorRoute = () => {
   const { user } = useAuthUser();
-  if (user?.role === USER_ROLES.MODERATOR) return <Navigate to={ROLE_HOME[getDashboardRole(user)] ?? "/signin"} replace />;
+  if (user?.role === USER_ROLES.MODERATOR) return <Navigate to={ROLE_HOME[getDashboardRole(user)] ?? "/auth/signin"} replace />;
   return <Outlet />;
 };
 

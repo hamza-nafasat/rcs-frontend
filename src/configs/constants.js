@@ -30,9 +30,9 @@ const MESSAGE_EVENTS = [
 ];
 
 const ROLE_HOME = {
-  [USER_ROLES.ADMIN]: "/admin/dashboard",
-  [USER_ROLES.CLIENT]: "/client/dashboard",
-  [USER_ROLES.USER]: "/user/dashboard",
+  [USER_ROLES.ADMIN]: "/dashboard/admin",
+  [USER_ROLES.CLIENT]: "/dashboard/client",
+  [USER_ROLES.USER]: "/dashboard/user",
 };
 
 export { MESSAGE_EVENTS, ROLE_HOME, SOCKET_EVENTS, USER_ROLES, USER_STATUSES };

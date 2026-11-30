@@ -33,7 +33,7 @@ const Application = () => {
 
   if (isLoading || isLoadingFdds)
     return <p className="p-6 text-center text-secondary">Loading your application…</p>;
-  if (!hasSignedFdd) return <Navigate to="/user/dashboard/fdd" replace />;
+  if (!hasSignedFdd) return <Navigate to="/dashboard/user/fdd" replace />;
   if (!application) return <p className="p-6 text-center text-secondary">No application submitted yet.</p>;
 
   const requests = requestsData?.data ?? [];

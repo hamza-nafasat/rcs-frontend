@@ -14,7 +14,7 @@ const dayWord = (days) => `${days} day${days === 1 ? "" : "s"}`;
 // where an applicant stands on his document
 const FDD_SIGN_STATUS = {
   not_signed: { label: "Not signed", color: "#dc2626" },
-  signed: { label: "Signed", color: "#f97316" },
+  signed: { label: "Signed", color: "#f2b233" },
   pending: { label: "Pending", color: "#3b82f6" },
   approved: { label: "Approved", color: "#22c55e" },
   rejected: { label: "Rejected", color: "#dc2626" },

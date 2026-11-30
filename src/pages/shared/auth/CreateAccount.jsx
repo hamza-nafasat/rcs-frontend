@@ -25,7 +25,7 @@ const CreateAccount = () => {
             />
             <Button
               type="button"
-              onClick={() => navigate("/signin")}
+              onClick={() => navigate("/auth/signin")}
               className="h-10 w-full rounded-xl text-sm font-medium"
             >
               Back to Login

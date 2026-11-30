@@ -73,7 +73,7 @@ const MapFranchiseFormModal = ({ form, location, isEditing = false, onChange, on
           <button
             type="submit"
             disabled={!isComplete(form)}
-            className={`h-10 shrink-0 sm:flex-1 rounded-xl bg-(--color-primary) text-xs font-bold text-white transition ${
+            className={`h-10 shrink-0 sm:flex-1 rounded-xl bg-(--color-primary) text-xs font-bold text-tertiary transition ${
               isComplete(form) ? "cursor-pointer hover:opacity-90" : "pointer-events-none opacity-60"
             }`}
           >

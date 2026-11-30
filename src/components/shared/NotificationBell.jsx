@@ -114,7 +114,7 @@ const NotificationBell = ({ type = "admin" }) => {
         <Button
           variant="bare"
           onClick={() => navigate(notificationsPath)}
-          className="w-full rounded-lg py-2 text-center text-sm font-medium text-(--color-primary) hover:bg-gray-50"
+          className="w-full rounded-lg py-2 text-center text-sm font-medium text-(--color-text-primary) hover:bg-gray-50"
         >
           View all notifications
         </Button>

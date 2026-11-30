@@ -55,11 +55,11 @@ const CheckEmail = () => {
 
           <section className="mt-6 text-center text-sm text-gray-500">
             Didn't receive the email?{" "}
-            <Link to="/forget-password" className="font-medium text-primary hover:text-primary/10">
+            <Link to="/auth/forget-password" className="font-medium text-primary hover:text-primary/10">
               Resend
             </Link>
           </section>
-          <BackLink text="Back to sign in" to="/signin" className="mt-6" />
+          <BackLink text="Back to sign in" to="/auth/signin" className="mt-6" />
         </div>
       </article>
     </AuthLayout>

@@ -17,7 +17,7 @@ const NotificationTabs = ({ activeTab, setActiveTab, unreadCount = 0 }) => {
             onClick={() => setActiveTab(tab.key)}
             className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
               isActive
-                ? "bg-(--color-primary) text-white"
+                ? "bg-(--color-primary) text-tertiary"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
             }`}
           >

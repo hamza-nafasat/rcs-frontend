@@ -8,7 +8,7 @@ const INACTIVE_CLASSES = "pointer-events-none opacity-60";
 
 // appearance only, type stays html
 const VARIANT_CLASSES = {
-  primary: "bg-(--color-primary) text-white",
+  primary: "bg-(--color-primary) text-tertiary",
   bare: "",
   menuTrigger: "w-full py-2! px-3!",
   menuItem: "w-full py-0! px-0!",

@@ -5,11 +5,11 @@
 
 const DOT_RADIUS = 5;
 const SNAP_DISTANCE = 14; // px – distance to first point to auto-close
-const LINE_COLOR = "#f97316";
-const FILL_COLOR = "rgba(249, 115, 22, 0.18)";
-const DOT_COLOR = "#f97316";
+const LINE_COLOR = "#f2b233";
+const FILL_COLOR = "rgba(242, 178, 51, 0.18)";
+const DOT_COLOR = "#f2b233";
 const DOT_STROKE = "#ffffff";
-const HOVER_DOT_COLOR = "rgba(249, 115, 22, 0.35)";
+const HOVER_DOT_COLOR = "rgba(242, 178, 51, 0.35)";
 
 // ── Geometry helpers ─────────────────────────────────────────────────────────
 
@@ -100,7 +100,7 @@ export const strokePolygon = (
   ctx.stroke();
 };
 
-export const drawAreaLabel = (ctx, point, label, color = "#f97316") => {
+export const drawAreaLabel = (ctx, point, label, color = "#f2b233") => {
   ctx.font = "bold 11px sans-serif";
   const metrics = ctx.measureText(label);
   const padX = 8;
@@ -155,7 +155,7 @@ export const redrawPolygon = (
     // a faded line closing the shape
     if (points.length >= 3) {
       drawLine(ctx, points[points.length - 1], points[0], {
-        color: "rgba(249, 115, 22, 0.4)",
+        color: "rgba(242, 178, 51, 0.4)",
         width: 1.5,
         dash: [4, 4],
       });

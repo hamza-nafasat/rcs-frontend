@@ -20,7 +20,7 @@ const MessageBubble = ({ message, isOwnMessage, onDelete }) => {
 
       <div
         className={`min-w-0 max-w-[80%] rounded-2xl px-4 py-2.5 sm:max-w-[70%] ${
-          isOwnMessage ? "rounded-br-md bg-orange-500 text-white" : "rounded-bl-md bg-gray-100 text-gray-900"
+          isOwnMessage ? "rounded-br-md bg-orange-500 text-tertiary" : "rounded-bl-md bg-gray-100 text-gray-900"
         }`}
       >
         {text && <p className="whitespace-pre-wrap wrap-break-word text-sm leading-5">{text}</p>}

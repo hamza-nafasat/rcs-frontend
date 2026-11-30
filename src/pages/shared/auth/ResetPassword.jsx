@@ -35,7 +35,7 @@ const ResetPassword = () => {
 
     try {
       await resetPassword({ resetToken, newPassword: formData.newPassword }).unwrap();
-      navigate("/reset-password-success");
+      navigate("/auth/reset-password-success");
     } catch (error) {
       console.error("Reset password error:", error);
     }

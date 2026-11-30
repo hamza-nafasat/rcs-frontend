@@ -16,7 +16,7 @@ const ForgetPassword = () => {
     event.preventDefault();
     try {
       await forgetPassword({ email }).unwrap();
-      navigate("/check-email", { state: { email } });
+      navigate("/auth/check-email", { state: { email } });
     } catch (error) {
       console.log("Forget password error:", error);
     }
@@ -51,7 +51,7 @@ const ForgetPassword = () => {
             >
               Send reset link
             </Button>
-            <BackLink to="/signin" text="Back to sign in" className="mt-6" />
+            <BackLink to="/auth/signin" text="Back to sign in" className="mt-6" />
           </form>
         </div>
       </div>

@@ -14,7 +14,7 @@ const UserMenu = ({ type = "admin" }) => {
   const handleSignOut = async () => {
     try {
       const res = await logout().unwrap();
-      if (res?.success) navigate("/signin");
+      if (res?.success) navigate("/auth/signin");
     } catch (error) {
       console.error("Logout error:", error);
     }
@@ -22,10 +22,10 @@ const UserMenu = ({ type = "admin" }) => {
 
   const profilePath =
     type === "user"
-      ? "/user/dashboard/settings"
+      ? "/dashboard/user/settings"
       : type === "client"
-        ? "/client/dashboard/settings"
-        : "/admin/dashboard/settings";
+        ? "/dashboard/client/settings"
+        : "/dashboard/admin/settings";
   const options = [
     {
       label: "My Profile",

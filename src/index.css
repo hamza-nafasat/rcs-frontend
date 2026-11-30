@@ -3,8 +3,23 @@
 /* Scan application source only, so .md prose cannot leak classes into the bundle */
 @source "./";
 
+/* Saffron brand: maps every orange-* utility to saffron shades */
+@theme {
+  --color-orange-50: #fefaec;
+  --color-orange-100: #fdf1cc;
+  --color-orange-200: #fbe29a;
+  --color-orange-300: #f8cf63;
+  --color-orange-400: #f5bf45;
+  --color-orange-500: #f2b233;
+  --color-orange-600: #d9951b;
+  --color-orange-700: #b07415;
+  --color-orange-800: #8d5b16;
+  --color-orange-900: #744b17;
+}
+
 :root {
-  --color-primary: #f97316;
+  /* fills, borders, charts */
+  --color-primary: #f2b233;
   --color-secondary: #9ca3af;
 
   --color-info: #2563eb;
@@ -18,20 +33,21 @@
 
   /* Backgrounds */
   --color-bg-dark: #0f0f0f;
-  --color-bg-primary: #f9731626;
+  --color-bg-primary: #f2b23326;
   --color-bg-active: #fafafa;
   --color-bg-muted: #f9fafb;
-  --color-bg-moderator: #fff7ed;
+  --color-bg-moderator: #fefaec;
   --color-bg-market: #04785715;
   /* Text */
-  --color-text-primary: #f97316;
+  /* darker gold so saffron text stays readable on white */
+  --color-text-primary: #a86f00;
   --color-text-secondary: #6b7280;
   --color-text-tertiary: #111111;
   --color-text-white: #ffffff;
   --color-text-muted: #9ca3af;
   --color-text-info: #1447e6;
   --color-text-remove: #dc2626;
-  --color-text-moderator: #f54900;
+  --color-text-moderator: #b07415;
   --color-text-cancel: #344054;
   --color-text-subject: #111827;
   --color-text-tablecell: #4b5563;
@@ -43,10 +59,10 @@
   --color-sidebar-section: #4b5563;
 
   /* Border */
-  --color-border-primary: #f973164d;
+  --color-border-primary: #f2b2334d;
   --color-border: #e8e8e8;
   --color-border-muted: #dbeafe;
-  --color-border-moderator: #ffedd4;
+  --color-border-moderator: #fdf1cc;
   --color-border-cancel: #d0d5dd;
 
   /* Icons */
@@ -141,7 +157,7 @@ button:hover {
   color: var(--color-text-info);
 }
 .text-primary {
-  color: var(--color-primary);
+  color: var(--color-text-primary);
 }
 .text-remove {
   color: var(--color-text-remove);

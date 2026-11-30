@@ -659,7 +659,7 @@ const LocationAssignModal = ({ isOpen, applicant, onClose, onSaveLocation }) => 
             onClick={() => setIsPlacingBranch((prev) => !prev)}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition ${
               isPlacingBranch
-                ? "bg-orange-600 text-white shadow-xs"
+                ? "bg-orange-600 text-tertiary shadow-xs"
                 : "border border-gray-200 bg-white text-gray-800 hover:bg-gray-50"
             }`}
           >
@@ -737,7 +737,7 @@ const LocationAssignModal = ({ isOpen, applicant, onClose, onSaveLocation }) => 
             onClick={() => setMapLayer(LAYER_STREET)}
             className={`px-3 py-1 text-xs font-semibold rounded-lg cursor-pointer transition ${
               mapLayer === LAYER_STREET
-                ? "bg-(--color-primary) text-white shadow-xs"
+                ? "bg-(--color-primary) text-tertiary shadow-xs"
                 : "text-gray-600 hover:text-gray-900"
             }`}
           >
@@ -748,7 +748,7 @@ const LocationAssignModal = ({ isOpen, applicant, onClose, onSaveLocation }) => 
             onClick={() => setMapLayer(LAYER_SATELLITE)}
             className={`px-3 py-1 text-xs font-semibold rounded-lg cursor-pointer transition ${
               mapLayer === LAYER_SATELLITE
-                ? "bg-(--color-primary) text-white shadow-xs"
+                ? "bg-(--color-primary) text-tertiary shadow-xs"
                 : "text-gray-600 hover:text-gray-900"
             }`}
           >
@@ -934,7 +934,7 @@ const LocationAssignModal = ({ isOpen, applicant, onClose, onSaveLocation }) => 
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 h-9 rounded-lg bg-(--color-primary) text-white text-xs font-bold hover:opacity-90 cursor-pointer transition"
+                  className="flex-1 h-9 rounded-lg bg-(--color-primary) text-tertiary text-xs font-bold hover:opacity-90 cursor-pointer transition"
                 >
                   {editingBranchId ? "Update Branch" : "Save Branch"}
                 </button>

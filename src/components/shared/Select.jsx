@@ -231,7 +231,7 @@ const Select = ({
                   onClick={() => handleSelect(trimmedQuery)}
                   className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-tertiary transition hover:bg-gray-50"
                 >
-                  <Plus size={14} className="shrink-0 text-(--color-primary)" />
+                  <Plus size={14} className="shrink-0 text-(--color-text-primary)" />
                   <span className="min-w-0 flex-1 truncate">
                     Use "{trimmedQuery}"
                   </span>
@@ -269,7 +269,7 @@ const Select = ({
                         <span
                           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                             isSelected
-                              ? "border-transparent bg-(--color-primary) text-white"
+                              ? "border-transparent bg-(--color-primary) text-tertiary"
                               : "border-gray-300"
                           }`}
                         >
@@ -322,7 +322,7 @@ const Select = ({
                       {!multiple && isSelected && (
                         <Check
                           size={14}
-                          className="shrink-0 text-(--color-primary)"
+                          className="shrink-0 text-(--color-text-primary)"
                         />
                       )}
                     </button>

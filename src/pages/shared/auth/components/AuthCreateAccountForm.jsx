@@ -87,7 +87,7 @@ const AuthCreateAccountForm = ({ inviteToken, invite }) => {
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
             <Button
               variant="bare"
-              onClick={() => navigate("/signin")}
+              onClick={() => navigate("/auth/signin")}
               className="h-10 w-full rounded-xl border color-border bg-white px-4 text-sm font-medium text-cancel sm:w-auto"
             >
               Back to Login

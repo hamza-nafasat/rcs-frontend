@@ -18,7 +18,7 @@ import {
   PROFILE_FIELDS,
 } from "../utils/data";
 
-const EDITABLE_INPUT = "border-gray-200 focus:border-[#F97316] focus:ring-4 focus:ring-indigo-500/10 bg-white";
+const EDITABLE_INPUT = "border-gray-200 focus:border-[#f2b233] focus:ring-4 focus:ring-indigo-500/10 bg-white";
 // click the key to copy
 const copyApiKey = async (apiKey) => {
   try {

@@ -20,7 +20,7 @@ const buildColumns = ({ setMemberToEdit, setViewMember, setMemberToRemove }) => 
     grow: 2,
     cell: (row) => (
       <div className="flex min-w-0 items-center gap-2">
-        <Avatar name={row.fullName} src={row.image?.url} size={32} rounded="rounded-lg" color="#F97316" />
+        <Avatar name={row.fullName} src={row.image?.url} size={32} rounded="rounded-lg" color="#f2b233" />
         <div className="min-w-0">
           <p className="wrap-break-word text-sm text-gray-900">{row.fullName}</p>
           <p className="wrap-break-word text-xs text-gray-500">{row.email}</p>

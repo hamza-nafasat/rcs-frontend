@@ -32,7 +32,7 @@ const ConversationItem = ({ conversation, isSelected, onSelect, onDelete }) => {
 
         {/* Unread Count */}
         {unreadCount > 0 && (
-          <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-medium text-white">
+          <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-medium text-tertiary">
             {unreadCount}
           </span>
         )}

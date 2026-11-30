@@ -20,7 +20,7 @@ const ResetPasswordSuccess = () => {
           </div>
 
           <Button
-            onClick={() => navigate("/signin")}
+            onClick={() => navigate("/auth/signin")}
             iconPosition="right"
             className="h-10 w-full rounded-xl text-sm font-medium"
           >

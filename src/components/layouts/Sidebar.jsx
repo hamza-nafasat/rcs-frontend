@@ -26,47 +26,47 @@ import { messageApi, useGetMyConversationsQuery } from "../../store/apis/shared/
 import { useGetAllFddsQuery } from "../../store/apis/shared/fdd.apis";
 
 const adminNavItems = [
-  { label: "Dashboard", to: "/admin/dashboard", icon: LayoutDashboard },
-  { label: "Clients", to: "/admin/dashboard/clients", icon: Users },
-  { label: "Messages", to: "/admin/dashboard/messages", icon: MessageSquare, badge: "messages" },
-  { label: "Moderators", to: "/admin/dashboard/moderators", icon: Award, isOwnerOnly: true },
-  { label: "FDD", to: "/admin/dashboard/fdd", icon: FileIcon },
-  { label: "Franchisee", to: "/admin/dashboard/franchisee", icon: UserSquare },
+  { label: "Dashboard", to: "/dashboard/admin", icon: LayoutDashboard },
+  { label: "Clients", to: "/dashboard/admin/clients", icon: Users },
+  { label: "Messages", to: "/dashboard/admin/messages", icon: MessageSquare, badge: "messages" },
+  { label: "Moderators", to: "/dashboard/admin/moderators", icon: Award, isOwnerOnly: true },
+  { label: "FDD", to: "/dashboard/admin/fdd", icon: FileIcon },
+  { label: "Franchisee", to: "/dashboard/admin/franchisee", icon: UserSquare },
   {
     label: "Pipeline",
-    to: "/admin/dashboard/pipeline",
+    to: "/dashboard/admin/pipeline",
     icon: Settings,
   },
 ];
 
 const adminProfileItems = [
-  { label: "Notifications", to: "/admin/dashboard/notifications", icon: Bell },
-  { label: "Support", to: "/admin/dashboard/support", icon: HelpCircle },
+  { label: "Notifications", to: "/dashboard/admin/notifications", icon: Bell },
+  { label: "Support", to: "/dashboard/admin/support", icon: HelpCircle },
 ];
 
 const clientNavItems = [
-  { label: "Overview", to: "/client/dashboard", icon: LayoutDashboard },
-  { label: "Pipeline", to: "/client/dashboard/pipeline", icon: Award },
-  { label: "Reports", to: "/client/dashboard/reports", icon: FileChartColumn },
-  { label: "Messages", to: "/client/dashboard/messages", icon: MessageSquare, badge: "messages" },
-  { label: "Moderators", to: "/client/dashboard/moderators", icon: Award, isOwnerOnly: true },
-  { label: "FDD", to: "/client/dashboard/fdd", icon: FileIcon },
-  { label: "Franchisee", to: "/client/dashboard/franchisee", icon: UserSquare },
+  { label: "Overview", to: "/dashboard/client", icon: LayoutDashboard },
+  { label: "Pipeline", to: "/dashboard/client/pipeline", icon: Award },
+  { label: "Reports", to: "/dashboard/client/reports", icon: FileChartColumn },
+  { label: "Messages", to: "/dashboard/client/messages", icon: MessageSquare, badge: "messages" },
+  { label: "Moderators", to: "/dashboard/client/moderators", icon: Award, isOwnerOnly: true },
+  { label: "FDD", to: "/dashboard/client/fdd", icon: FileIcon },
+  { label: "Franchisee", to: "/dashboard/client/franchisee", icon: UserSquare },
 ];
 
 const clientProfileItems = [
-  { label: "Notifications", to: "/client/dashboard/notifications", icon: Bell },
-  { label: "Support", to: "/client/dashboard/support", icon: HelpCircle },
+  { label: "Notifications", to: "/dashboard/client/notifications", icon: Bell },
+  { label: "Support", to: "/dashboard/client/support", icon: HelpCircle },
 ];
 
 const userNavItems = [
-  { label: "Application", to: "/user/dashboard", icon: LayoutDashboard, needsSignedFdd: true },
-  { label: "FDD", to: "/user/dashboard/fdd", icon: FileIcon },
-  { label: "Messages", to: "/user/dashboard/messages", icon: MessageSquare, badge: "messages" },
+  { label: "Application", to: "/dashboard/user", icon: LayoutDashboard, needsSignedFdd: true },
+  { label: "FDD", to: "/dashboard/user/fdd", icon: FileIcon },
+  { label: "Messages", to: "/dashboard/user/messages", icon: MessageSquare, badge: "messages" },
 ];
 
 const userProfileItems = [
-  { label: "Notifications", to: "/user/dashboard/notifications", icon: Bell },
+  { label: "Notifications", to: "/dashboard/user/notifications", icon: Bell },
 ];
 
 const linkClass =
@@ -74,7 +74,7 @@ const linkClass =
     ({ isActive }) =>
       `flex items-center gap-3 rounded-lg py-2.5 text-sm font-medium transition-colors ${isCollapsed ? "lg:justify-center lg:px-0 px-3" : "px-3"
       } ${isActive
-        ? "bg-primary text-primary"
+        ? "text-(--color-primary)"
         : "text-secondary hover:bg-(--color-bg-primary) hover:text-[#fefefe]!  "
       }`;
 
@@ -135,16 +135,16 @@ const Sidebar = ({
   const profileLinks = isUser ? userProfileItems : isClient ? clientProfileItems : adminProfileItems;
   const homePath = isUser
     ? hasSignedFdd
-      ? "/user/dashboard"
-      : "/user/dashboard/fdd"
+      ? "/dashboard/user"
+      : "/dashboard/user/fdd"
     : isClient
-      ? "/client/dashboard"
-      : "/admin/dashboard";
+      ? "/dashboard/client"
+      : "/dashboard/admin";
   const settingsPath = isUser
-    ? "/user/dashboard/settings"
+    ? "/dashboard/user/settings"
     : isClient
-      ? "/client/dashboard/settings"
-      : "/admin/dashboard/settings";
+      ? "/dashboard/client/settings"
+      : "/dashboard/admin/settings";
   return (
     <>
       <div

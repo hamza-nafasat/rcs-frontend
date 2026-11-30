@@ -56,7 +56,7 @@ const SectionInfoModal = ({ title, info, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-xl bg-(--color-primary) px-5 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+            className="cursor-pointer rounded-xl bg-(--color-primary) px-5 py-2 text-sm font-semibold text-tertiary transition hover:opacity-90"
           >
             Close
           </button>

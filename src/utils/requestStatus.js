@@ -2,7 +2,7 @@ const REQUEST_STATUSES = { PENDING: "pending", FILLED: "filled", APPROVED: "appr
 
 // how each status reads and looks
 const REQUEST_STATUS = {
-  pending: { label: "Pending", color: "#f97316", bg: "#fff7ed" },
+  pending: { label: "Pending", color: "#f2b233", bg: "#fefaec" },
   filled: { label: "Filled", color: "#2563eb", bg: "#eff6ff" },
   approved: { label: "Approved", color: "#22c55e", bg: "#f0fdf4" },
 };

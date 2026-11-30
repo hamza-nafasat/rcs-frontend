@@ -2,7 +2,7 @@ const FRANCHISE_STATUSES = { PENDING: "pending", APPROVED: "approved", REJECTED:
 
 // how each status reads and looks
 const FRANCHISE_STATUS = {
-  pending: { label: "Pending", color: "#f97316", bg: "#fff7ed" },
+  pending: { label: "Pending", color: "#f2b233", bg: "#fefaec" },
   approved: { label: "Approved", color: "#22c55e", bg: "#f0fdf4" },
   rejected: { label: "Rejected", color: "#dc2626", bg: "#fef2f2" },
 };
