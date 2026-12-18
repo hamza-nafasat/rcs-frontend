@@ -11,7 +11,7 @@ const ACTIVITY_ACTIONS = {
 };
 
 const ACTIVITY_MODULES = {
-  clients: "Franchisors",
+  franchisors: "Franchisors",
   fdds: "FDDs",
   pipelines: "Pipelines",
   supports: "Supports",

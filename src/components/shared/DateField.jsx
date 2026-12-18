@@ -1,10 +1,11 @@
 import { Calendar } from "lucide-react";
 import Input from "./Input";
 
-const DateField = ({ placeholder, value, onChange, name, min, max }) => {
+const DateField = ({ label, placeholder, value, onChange, name, min, max }) => {
   return (
     <div className="relative">
       <Input
+        label={label}
         type="text"
         placeholder={placeholder}
         aria-label={placeholder}

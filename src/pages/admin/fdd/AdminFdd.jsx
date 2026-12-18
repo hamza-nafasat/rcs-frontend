@@ -9,7 +9,7 @@ import FddHeading from "./components/FddHeading";
 import FddAddEditModal from "./modals/FddAddEditModal";
 import { downloadFile } from "../../../utils/downloadFile";
 import { toFddFormData, toFilledFormData, toFddFileName, toFddFileUrl } from "../../../utils/fddRequest";
-import { clientApi, useGetAllClientsQuery } from "../../../store/apis/admin/client.apis";
+import { franchisorApi, useGetAllFranchisorsQuery } from "../../../store/apis/admin/franchisor.apis";
 import {
   useCreateFddMutation,
   useDeleteFddMutation,
@@ -35,7 +35,7 @@ const AdminFdd = () => {
   const dispatch = useDispatch();
   const [filters, setFilters] = useState(initialFilters);
   const { data, isLoading } = useGetAllFddsQuery(toQueryParams(filters));
-  const { data: clientData } = useGetAllClientsQuery();
+  const { data: franchisorData } = useGetAllFranchisorsQuery();
   const [createFdd, { isLoading: isCreating }] = useCreateFddMutation();
   const [updateFdd, { isLoading: isUpdating }] = useUpdateFddMutation();
   const [fillFdd] = useFillFddMutation();
@@ -49,20 +49,20 @@ const AdminFdd = () => {
   const documents = data?.data ?? [];
 
   // an FDD belongs to one restaurant
-  const clients = (clientData?.data ?? []).map((client) => ({
-    value: client?._id,
-    label: client?.restaurantName,
+  const franchisors = (franchisorData?.data ?? []).map((franchisor) => ({
+    value: franchisor?._id,
+    label: franchisor?.restaurantName,
     // the modal stars the states it needs
-    restaurantStates: client?.restaurantStates ?? [],
+    restaurantStates: franchisor?.restaurantStates ?? [],
   }));
 
   // the fdd coverage badge follows
-  const refreshClients = () => dispatch(clientApi.util.invalidateTags(["Clients", "singleClient"]));
+  const refreshFranchisors = () => dispatch(franchisorApi.util.invalidateTags(["Franchisors", "singleFranchisor"]));
 
   const handleAddFdd = async (form) => {
     const response = await createFdd(toFddFormData(form)).unwrap();
     toast.success(response?.message);
-    refreshClients();
+    refreshFranchisors();
   };
 
   const handleUpdateFdd = async (form) => {
@@ -72,7 +72,7 @@ const AdminFdd = () => {
         body: toFddFormData(form),
       }).unwrap();
       toast.success(response?.message);
-      refreshClients();
+      refreshFranchisors();
       setDocumentToEdit(null);
     } catch (error) {
       console.error("Update FDD error:", error);
@@ -83,7 +83,7 @@ const AdminFdd = () => {
     try {
       const response = await deleteFdd(documentToDelete?._id).unwrap();
       toast.success(response?.message);
-      refreshClients();
+      refreshFranchisors();
       setDocumentToDelete(null);
     } catch (error) {
       console.error("Delete FDD error:", error);
@@ -113,14 +113,14 @@ const AdminFdd = () => {
         <FddHeading
           heading="FDD Document"
           subheading="Manage your Franchise Disclosure Documents versions."
-          clients={clients}
+          franchisors={franchisors}
           isSubmitting={isCreating}
           onAddFdd={handleAddFdd}
         />
       </section>
 
       <section className="mt-6">
-        <FddFilter filters={filters} setFilters={setFilters} clients={clients} />
+        <FddFilter filters={filters} setFilters={setFilters} franchisors={franchisors} />
       </section>
 
       <section className="mt-6 min-h-0 flex-1">
@@ -162,7 +162,7 @@ const AdminFdd = () => {
           onClose={() => setDocumentToEdit(null)}
           onSubmit={handleUpdateFdd}
           initialData={documentToEdit}
-          clients={clients}
+          franchisors={franchisors}
           isSubmitting={isUpdating}
           mode="edit"
         />

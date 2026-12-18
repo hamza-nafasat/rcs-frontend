@@ -3,9 +3,9 @@ import Input from "../../shared/Input";
 import Select from "../../shared/Select";
 import { FDD_STATE_OPTIONS } from "../../../utils/fddStateHelper";
 
-// clients are passed on admin only
-const FddFilter = ({ filters, setFilters, clients = [] }) => {
-  const hasRestaurantFilter = clients.length > 0;
+// franchisors are passed on admin only
+const FddFilter = ({ filters, setFilters, franchisors = [] }) => {
+  const hasRestaurantFilter = franchisors.length > 0;
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -31,7 +31,7 @@ const FddFilter = ({ filters, setFilters, clients = [] }) => {
           name="restaurant"
           value={filters.restaurant}
           onChange={handleChange}
-          options={clients}
+          options={franchisors}
           placeholder="All Restaurants"
           searchable
           clearable

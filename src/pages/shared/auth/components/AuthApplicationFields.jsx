@@ -5,7 +5,7 @@ import SegmentedControl from "../../../../components/shared/SegmentedControl";
 import FormSection from "../../../../components/shared/FormSection";
 import LocationFields from "../../../../components/global/LocationFields";
 import PhoneInput from "../../../../components/shared/PhoneInput";
-import { CLIENT_STATUS_OPTIONS, DENSITY_OPTIONS, YES_NO_OPTIONS } from "../utils/applicationScore";
+import { FRANCHISOR_STATUS_OPTIONS, DENSITY_OPTIONS, YES_NO_OPTIONS } from "../utils/applicationScore";
 import { PASSWORD_MIN_LENGTH } from "../utils/accountRules";
 
 const fieldLabel = "uppercase text-xs font-semibold tracking-wide text-tertiary";
@@ -265,7 +265,7 @@ const AuthApplicationFields = ({ form, onChange, onSelect, disabled = false, acc
             labelClassName="normal-case"
             value={form.status}
             onChange={(value) => onSelect("status", value)}
-            options={CLIENT_STATUS_OPTIONS}
+            options={FRANCHISOR_STATUS_OPTIONS}
             hint="Your own honest view"
             disabled={disabled}
             className="mt-3"

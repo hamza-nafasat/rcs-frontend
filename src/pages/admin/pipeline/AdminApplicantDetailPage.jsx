@@ -22,14 +22,16 @@ import {
   useUpdatePipelineRequestMutation,
   useUpdatePipelineStageMutation,
 } from "../../../store/apis/shared/pipeline.apis";
-import { useGetAllClientsQuery, useGetClientByIdQuery } from "../../../store/apis/admin/client.apis";
+import { useGetAllFranchisorsQuery, useGetFranchisorByIdQuery } from "../../../store/apis/admin/franchisor.apis";
+import { requestBlockOf } from "../../../utils/fddFill";
 import { PIPELINE_STAGES, stageOf } from "../../../utils/pipelineStage";
 import { withMapId } from "../../../utils/mapHelpers";
 import { firstNewFranchise, toRequestFormData } from "../../../utils/pipelineRequest";
 
 const AdminApplicantDetailPage = () => {
   const { id } = useParams();
-  const { data, isLoading } = useGetPipelineByIdQuery(id);
+  // the fdd wait may have ended
+  const { data, isLoading } = useGetPipelineByIdQuery(id, { refetchOnMountOrArgChange: true });
   const { data: requestsData, isFetching: isLoadingRequests } = useGetPipelineRequestsQuery(id, { skip: !id });
 
   const [updatePipelineStage, { isLoading: isUpdating }] = useUpdatePipelineStageMutation();
@@ -40,11 +42,11 @@ const AdminApplicantDetailPage = () => {
 
   const application = data?.data;
 
-  // pipeline client is an account
-  const clientAccountId = application?.client?._id;
-  const { data: clientsData } = useGetAllClientsQuery(undefined, { skip: !clientAccountId });
-  const restaurantId = clientsData?.data?.find((client) => client?.account?._id === clientAccountId)?._id;
-  const { data: clientData } = useGetClientByIdQuery(restaurantId, { skip: !restaurantId });
+  // pipeline franchisor is an account
+  const franchisorAccountId = application?.franchisor?._id;
+  const { data: franchisorsData } = useGetAllFranchisorsQuery(undefined, { skip: !franchisorAccountId });
+  const restaurantId = franchisorsData?.data?.find((franchisor) => franchisor?.account?._id === franchisorAccountId)?._id;
+  const { data: franchisorData } = useGetFranchisorByIdQuery(restaurantId, { skip: !restaurantId });
 
   const [mapData, setMapData] = useState(null);
   const [requestToView, setRequestToView] = useState(null);
@@ -56,8 +58,8 @@ const AdminApplicantDetailPage = () => {
 
   const requests = requestsData?.data ?? [];
   const isAssigningLocation = application.stage === PIPELINE_STAGES.ASSIGN_LOCATION;
-  const franchises = mapData?.franchises ?? withMapId(clientData?.data?.franchises ?? []);
-  const areas = mapData?.areas ?? withMapId(clientData?.data?.territories ?? []);
+  const franchises = mapData?.franchises ?? withMapId(franchisorData?.data?.franchises ?? []);
+  const areas = mapData?.areas ?? withMapId(franchisorData?.data?.territories ?? []);
 
   const scorecard = buildScorecard(application);
   const recommendation = getRecommendation(application.stage, scorecard.score);
@@ -111,7 +113,12 @@ const AdminApplicantDetailPage = () => {
 
   return (
     <article className="flex flex-col gap-6">
-      <PipelineApplicantProgress currentStage={application.stage} canRequest onMakeRequestSubmit={handleSendRequest} />
+      <PipelineApplicantProgress
+        currentStage={application.stage}
+        canRequest
+        requestBlock={requestBlockOf(application.fddWait)}
+        onMakeRequestSubmit={handleSendRequest}
+      />
 
       <section className="flex flex-col gap-5 rounded-2xl border color-border bg-white p-5 shadow-xs sm:p-6">
         {/* Applicant */}

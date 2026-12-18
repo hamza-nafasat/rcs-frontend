@@ -7,7 +7,14 @@ import { PIPELINE_STAGE, PIPELINE_STAGES } from "../../../utils/pipelineStage";
 // a denied application leaves the track
 const TRACK_STAGES = Object.entries(PIPELINE_STAGE).filter(([stage]) => stage !== PIPELINE_STAGES.DENIED);
 
-const PipelineApplicantProgress = ({ currentStage, canRequest = false, onMakeRequestSubmit, className = "" }) => {
+const PipelineApplicantProgress = ({
+  currentStage,
+  canRequest = false,
+  // a reason disables the button
+  requestBlock = "",
+  onMakeRequestSubmit,
+  className = "",
+}) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const activeIndex = TRACK_STAGES.findIndex(([stage]) => stage === currentStage);
@@ -26,14 +33,19 @@ const PipelineApplicantProgress = ({ currentStage, canRequest = false, onMakeReq
 
         {/* Admin only request action */}
         {canRequest && (
-          <Button
-            type="button"
-            icon={<MessageSquarePlus size={16} />}
-            onClick={() => setIsModalOpen(true)}
-            className="self-start px-4! py-2! text-xs font-semibold text-white sm:self-auto"
-          >
-            Make a Request
-          </Button>
+          <div className="flex flex-col items-start gap-1 sm:items-end">
+            <Button
+              variant={requestBlock ? "bare" : "primary"}
+              size="sm"
+              icon={<MessageSquarePlus size={16} />}
+              isDisabled={Boolean(requestBlock)}
+              onClick={() => setIsModalOpen(true)}
+              className={`text-xs font-semibold ${requestBlock ? "bg-gray-200 text-secondary" : ""}`}
+            >
+              Make a Request
+            </Button>
+            {requestBlock && <p className="text-xs text-secondary">{requestBlock}</p>}
+          </div>
         )}
       </div>
 

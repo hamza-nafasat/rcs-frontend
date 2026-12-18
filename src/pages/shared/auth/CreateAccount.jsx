@@ -15,7 +15,7 @@ const CreateAccount = () => {
   if (isLoading) return <Loader />;
 
   return (
-    <AuthLayout type="client">
+    <AuthLayout type="franchisor">
       <section className="px-4 py-6 sm:px-6">
         {error ? (
           <article className="w-full rounded-2xl bg-white px-5 py-10 shadow-xs sm:px-6">

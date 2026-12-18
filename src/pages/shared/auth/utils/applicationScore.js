@@ -29,7 +29,7 @@ export const DENSITY_OPTIONS = [
 
 export const DENSITY_SCORES = { low: 5, medium: 3, high: 1 };
 
-export const CLIENT_STATUS_OPTIONS = [
+export const FRANCHISOR_STATUS_OPTIONS = [
   { value: "active", label: "Active", activeClassName: "bg-(--color-revenue) text-white" },
   { value: "at_risk", label: "At Risk", activeClassName: "bg-(--color-text-remove) text-white" },
   { value: "on_hold", label: "On Hold", activeClassName: "bg-(--color-primary) text-tertiary" },

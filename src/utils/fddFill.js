@@ -28,6 +28,13 @@ const canReviewFill = (wait) => Boolean(wait?.isWaitOver);
 // shown only while the clock runs
 const waitLabelOf = (wait) => (wait && !wait?.isWaitOver ? `${dayWord(wait?.daysRemaining)} left` : "");
 
+// why documents cannot be requested yet
+const requestBlockOf = (wait) => {
+  if (!wait) return "Available after the applicant submits the FDD and the waiting period ends";
+  if (!wait?.isWaitOver) return `Available when the FDD waiting period ends, ${dayWord(wait?.daysRemaining)} left`;
+  return "";
+};
+
 export {
   canFillAgain,
   canReviewFill,
@@ -35,6 +42,7 @@ export {
   FDD_SIGN_STATUS,
   fillStatusOf,
   MY_FILL_STATUS,
+  requestBlockOf,
   signStatusOf,
   waitLabelOf,
 };

@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 import Button from "../../../../components/shared/Button";
 import FddAddEditModal from "../modals/FddAddEditModal";
 
-const FddHeading = ({ heading, subheading, emoji, clients = [], isSubmitting = false, onAddFdd }) => {
+const FddHeading = ({ heading, subheading, emoji, franchisors = [], isSubmitting = false, onAddFdd }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleAddFdd = async (formData) => {
@@ -38,7 +38,7 @@ const FddHeading = ({ heading, subheading, emoji, clients = [], isSubmitting = f
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           onSubmit={handleAddFdd}
-          clients={clients}
+          franchisors={franchisors}
           isSubmitting={isSubmitting}
           mode="add"
         />

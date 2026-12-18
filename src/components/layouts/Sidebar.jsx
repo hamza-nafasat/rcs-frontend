@@ -27,7 +27,7 @@ import { useGetAllFddsQuery } from "../../store/apis/shared/fdd.apis";
 
 const adminNavItems = [
   { label: "Dashboard", to: "/dashboard/admin", icon: LayoutDashboard },
-  { label: "Franchisors", to: "/dashboard/admin/clients", icon: Users },
+  { label: "Franchisors", to: "/dashboard/admin/franchisors", icon: Users },
   { label: "Messages", to: "/dashboard/admin/messages", icon: MessageSquare, badge: "messages" },
   { label: "Moderators", to: "/dashboard/admin/moderators", icon: Award, isOwnerOnly: true },
   { label: "FDD", to: "/dashboard/admin/fdd", icon: FileIcon },
@@ -44,19 +44,19 @@ const adminProfileItems = [
   { label: "Support", to: "/dashboard/admin/support", icon: HelpCircle },
 ];
 
-const clientNavItems = [
-  { label: "Overview", to: "/dashboard/client", icon: LayoutDashboard },
-  { label: "Pipeline", to: "/dashboard/client/pipeline", icon: Award },
-  { label: "Reports", to: "/dashboard/client/reports", icon: FileChartColumn },
-  { label: "Messages", to: "/dashboard/client/messages", icon: MessageSquare, badge: "messages" },
-  { label: "Moderators", to: "/dashboard/client/moderators", icon: Award, isOwnerOnly: true },
-  { label: "FDD", to: "/dashboard/client/fdd", icon: FileIcon },
-  { label: "Franchisee", to: "/dashboard/client/franchisee", icon: UserSquare },
+const franchisorNavItems = [
+  { label: "Overview", to: "/dashboard/franchisor", icon: LayoutDashboard },
+  { label: "Pipeline", to: "/dashboard/franchisor/pipeline", icon: Award },
+  { label: "Reports", to: "/dashboard/franchisor/reports", icon: FileChartColumn },
+  { label: "Messages", to: "/dashboard/franchisor/messages", icon: MessageSquare, badge: "messages" },
+  { label: "Moderators", to: "/dashboard/franchisor/moderators", icon: Award, isOwnerOnly: true },
+  { label: "FDD", to: "/dashboard/franchisor/fdd", icon: FileIcon },
+  { label: "Franchisee", to: "/dashboard/franchisor/franchisee", icon: UserSquare },
 ];
 
-const clientProfileItems = [
-  { label: "Notifications", to: "/dashboard/client/notifications", icon: Bell },
-  { label: "Support", to: "/dashboard/client/support", icon: HelpCircle },
+const franchisorProfileItems = [
+  { label: "Notifications", to: "/dashboard/franchisor/notifications", icon: Bell },
+  { label: "Support", to: "/dashboard/franchisor/support", icon: HelpCircle },
 ];
 
 const userNavItems = [
@@ -96,7 +96,7 @@ const Sidebar = ({
   type = "admin",
 }) => {
   const hideOnCollapse = isCollapsed ? "lg:hidden" : "";
-  const isClient = type === "client";
+  const isFranchisor = type === "franchisor";
   const isUser = type === "user";
 
   // moderators never see owner links
@@ -126,24 +126,24 @@ const Sidebar = ({
   const badgeCounts = { messages: unreadMessages };
 
   // menu items for this role
-  const navItems = isUser ? userNavItems : isClient ? clientNavItems : adminNavItems;
+  const navItems = isUser ? userNavItems : isFranchisor ? franchisorNavItems : adminNavItems;
   const menuItems = navItems.filter((item) => {
     if (isModerator && item.isOwnerOnly) return false;
     if (item.needsSignedFdd && !hasSignedFdd) return false;
     return true;
   });
-  const profileLinks = isUser ? userProfileItems : isClient ? clientProfileItems : adminProfileItems;
+  const profileLinks = isUser ? userProfileItems : isFranchisor ? franchisorProfileItems : adminProfileItems;
   const homePath = isUser
     ? hasSignedFdd
       ? "/dashboard/user"
       : "/dashboard/user/fdd"
-    : isClient
-      ? "/dashboard/client"
+    : isFranchisor
+      ? "/dashboard/franchisor"
       : "/dashboard/admin";
   const settingsPath = isUser
     ? "/dashboard/user/settings"
-    : isClient
-      ? "/dashboard/client/settings"
+    : isFranchisor
+      ? "/dashboard/franchisor/settings"
       : "/dashboard/admin/settings";
   return (
     <>

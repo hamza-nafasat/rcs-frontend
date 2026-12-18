@@ -29,7 +29,7 @@ const longDate = (value) =>
 const waitProgress = (wait) =>
   wait?.isWaitOver ? 100 : Math.round(((WAITING_DAYS - wait?.daysRemaining) / WAITING_DAYS) * 100);
 
-const FranchiseeDetailsModal = ({ isOpen, onClose, franchiseeId, showClient = false }) => {
+const FranchiseeDetailsModal = ({ isOpen, onClose, franchiseeId, showFranchisor = false }) => {
   const { data, isFetching } = useGetFranchiseeByIdQuery(franchiseeId, { skip: !franchiseeId });
   const [skipFddFillWait, { isLoading: isSkipping }] = useSkipFddFillWaitMutation();
   const [isConfirmingSkip, setIsConfirmingSkip] = useState(false);
@@ -62,7 +62,7 @@ const FranchiseeDetailsModal = ({ isOpen, onClose, franchiseeId, showClient = fa
     { icon: Phone, label: "Phone", value: formatPhone(franchisee?.phone) || "—" },
     { icon: MapPin, label: "Location", value: location },
     { icon: CalendarDays, label: "Applied On", value: longDate(franchisee?.createdAt) },
-    ...(showClient ? [{ icon: Store, label: "Franchisor", value: franchisee?.clientName ?? "—" }] : []),
+    ...(showFranchisor ? [{ icon: Store, label: "Franchisor", value: franchisee?.franchisorName ?? "—" }] : []),
   ];
 
   return (

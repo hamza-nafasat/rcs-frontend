@@ -4,13 +4,13 @@ import Avatar from "../shared/Avatar";
 import Input from "../shared/Input";
 import Select from "../shared/Select";
 import SegmentedControl from "../shared/SegmentedControl";
-import { useGetAllClientsQuery } from "../../store/apis/admin/client.apis";
+import { useGetAllFranchisorsQuery } from "../../store/apis/admin/franchisor.apis";
 import { USER_ROLES, USER_STATUSES } from "../../configs/constants";
 
 // tab order and wording
 const TABS = [
   { role: USER_ROLES.ADMIN, label: "Admins" },
-  { role: USER_ROLES.CLIENT, label: "Franchisors" },
+  { role: USER_ROLES.FRANCHISOR, label: "Franchisors" },
   { role: USER_ROLES.USER, label: "Users" },
 ];
 
@@ -58,36 +58,36 @@ const ContactRow = ({ contact, onSelect }) => (
 const MessageNewConversationModal = ({ isOpen, onClose, contacts = [], onSelect }) => {
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("");
-  const [clientId, setClientId] = useState("");
+  const [franchisorId, setFranchisorId] = useState("");
 
   const countOf = (role) => contacts.filter((contact) => contact?.role === role).length;
   const tabs = TABS.filter(({ role }) => countOf(role) > 0);
 
-  // admins and clients reach users
+  // admins and franchisors reach users
   const hasTabs = countOf(USER_ROLES.USER) > 0 && tabs.length > 1;
   const activeTab = tab || tabs[0]?.role;
-  const isAdminView = hasTabs && countOf(USER_ROLES.CLIENT) > 0;
-  const { data: clientData } = useGetAllClientsQuery(undefined, { skip: !isOpen || !isAdminView });
+  const isAdminView = hasTabs && countOf(USER_ROLES.FRANCHISOR) > 0;
+  const { data: franchisorData } = useGetAllFranchisorsQuery(undefined, { skip: !isOpen || !isAdminView });
 
   if (!isOpen) return null;
 
   const query = search.trim().toLowerCase();
 
-  // every signed up client
-  const clientOptions = (clientData?.data ?? [])
-    .filter((client) => client?.account?.status !== USER_STATUSES.INVITED)
-    .map((client) => ({
-      value: client?.account?._id,
-      label: client?.account?.fullName,
-      description: client?.account?.email,
-      status: ACCOUNT_STATUS[client?.account?.status] ?? ACCOUNT_STATUS[USER_STATUSES.INACTIVE],
+  // every signed up franchisor
+  const franchisorOptions = (franchisorData?.data ?? [])
+    .filter((franchisor) => franchisor?.account?.status !== USER_STATUSES.INVITED)
+    .map((franchisor) => ({
+      value: franchisor?.account?._id,
+      label: franchisor?.account?.fullName,
+      description: franchisor?.account?.email,
+      status: ACCOUNT_STATUS[franchisor?.account?.status] ?? ACCOUNT_STATUS[USER_STATUSES.INACTIVE],
     }));
 
   const tabContacts = contacts.filter(
     (contact) =>
       contact?.role === activeTab &&
       matchesSearch(contact, query) &&
-      (activeTab !== USER_ROLES.USER || !clientId || contact?.franchiser === clientId),
+      (activeTab !== USER_ROLES.USER || !franchisorId || contact?.franchisor === franchisorId),
   );
   const groups = Object.entries(groupContacts(contacts.filter((contact) => matchesSearch(contact, query))));
 
@@ -137,14 +137,14 @@ const MessageNewConversationModal = ({ isOpen, onClose, contacts = [], onSelect 
           icon={<Search size={16} />}
         />
 
-        {/* Users of one client */}
+        {/* Users of one franchisor */}
         {isAdminView && activeTab === USER_ROLES.USER && (
           <Select
             className="mt-3"
-            name="clientId"
-            value={clientId}
-            onChange={(event) => setClientId(event.target.value)}
-            options={clientOptions}
+            name="franchisorId"
+            value={franchisorId}
+            onChange={(event) => setFranchisorId(event.target.value)}
+            options={franchisorOptions}
             placeholder="All Franchisors"
             searchable
             clearable

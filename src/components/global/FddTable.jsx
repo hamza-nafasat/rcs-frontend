@@ -1,7 +1,7 @@
 import DataTable from "./DataTable";
-import { ChevronDown, Download, Eye, FileSignature, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, Download, Eye, FileSignature, Pencil, Trash2 } from "lucide-react";
 import Button from "../shared/Button";
-import Dropdown from "../shared/Dropdown";
+import ActionMenu from "../shared/ActionMenu";
 import { canFillAgain, fillStatusOf } from "../../utils/fddFill";
 import { formatClockTime, formatDate } from "../../utils/formatTime";
 
@@ -19,7 +19,7 @@ const buildColumns = ({ canManage, canFill, onView, onEdit, onFill, onDownload, 
   },
   {
     name: "Restaurant Brand",
-    // the api populates the linked client
+    // the api populates the linked franchisor
     selector: (row) => row.restaurant?.restaurantName ?? "",
     sortable: true,
     cell: (row) => <p className="wrap-break-word text-sm text-gray-900">{row.restaurant?.restaurantName ?? "—"}</p>,
@@ -57,7 +57,6 @@ const buildColumns = ({ canManage, canFill, onView, onEdit, onFill, onDownload, 
     name: "Created At",
     selector: (row) => row.createdAt,
     sortable: true,
-    minWidth: "140px",
     cell: (row) => (
       <div className="min-w-0 py-1">
         <p className="whitespace-nowrap text-sm text-gray-900">{formatDate(row.createdAt)}</p>
@@ -66,60 +65,45 @@ const buildColumns = ({ canManage, canFill, onView, onEdit, onFill, onDownload, 
     ),
   },
   {
-    name: <div className="pr-5">Actions</div>,
-    width: "90px",
-    style: {
-      paddingRight: "20px",
-    },
-    right: true,
+    name: "Actions",
+    minWidth: "130px",
     cell: (row) => (
-      <div className="flex justify-end">
-        <Dropdown
-          align="right"
-          portalClassName="max-w-12"
-          trigger={
-            <Button variant="menuTrigger">
-              <MoreHorizontal size={18} />
-            </Button>
-          }
-        >
-          <Button variant="menuItem" onClick={() => onView?.(row)}>
-            <Eye size={16} className="mt-0.5" />
-            View
+      <ActionMenu>
+        <Button variant="menuItem" onClick={() => onView?.(row)}>
+          <Eye size={16} className="mt-0.5" />
+          View
+        </Button>
+
+        {canManage && (
+          <Button variant="menuItem" onClick={() => onEdit?.(row)}>
+            <Pencil size={16} className="mt-0.5" />
+            Edit
           </Button>
+        )}
 
-          {canManage && (
-            <Button variant="menuItem" onClick={() => onEdit?.(row)}>
-              <Pencil size={16} className="mt-0.5" />
-              Edit
-            </Button>
-          )}
-
-          {/* the window closes a day after the first fill */}
-          {canFill && row.isFillRequired && canFillAgain(row.myFill) && (
-            <Button variant="menuItem" onClick={() => onFill?.(row)}>
-              <FileSignature size={16} className="mt-0.5" />
-              {row.myFill ? "Edit Sign" : "Fill FDD"}
-            </Button>
-          )}
-
-          <Button variant="menuItem" onClick={() => onDownload?.(row)}>
-            <Download size={16} className="mt-0.5" />
-            Download
+        {/* the window closes a day after the first fill */}
+        {canFill && row.isFillRequired && canFillAgain(row.myFill) && (
+          <Button variant="menuItem" onClick={() => onFill?.(row)}>
+            <FileSignature size={16} className="mt-0.5" />
+            {row.myFill ? "Edit Sign" : "Fill FDD"}
           </Button>
+        )}
 
-          {canManage && (
-            <Button variant="menuItemDanger" onClick={() => onDelete?.(row)}>
-              <Trash2 size={16} className="shrink-0" />
-              Delete
-            </Button>
-          )}
-        </Dropdown>
-      </div>
+        <Button variant="menuItem" onClick={() => onDownload?.(row)}>
+          <Download size={16} className="mt-0.5" />
+          Download
+        </Button>
+
+        {canManage && (
+          <Button variant="menuItemDanger" onClick={() => onDelete?.(row)}>
+            <Trash2 size={16} className="shrink-0" />
+            Delete
+          </Button>
+        )}
+      </ActionMenu>
     ),
     ignoreRowClick: true,
     allowOverflow: true,
-    button: true,
   },
 ];
 

@@ -7,7 +7,7 @@ import Button from "../../../../components/shared/Button";
 import LocationFields from "../../../../components/global/LocationFields";
 import PhoneInput from "../../../../components/shared/PhoneInput";
 import MapLocationAssign from "../../../../components/global/map/MapLocationAssign";
-import SettingsClientApplicationDetails from "./SettingsClientApplicationDetails";
+import SettingsFranchisorApplicationDetails from "./SettingsFranchisorApplicationDetails";
 import { PASSWORD_MIN_LENGTH } from "../../auth/utils/accountRules";
 import {
   RESTAURANT_FIELDS,
@@ -43,7 +43,7 @@ const toForm = (profile) => ({
 
 const SettingsProfileSetting = ({
   profile,
-  isClient = false,
+  isFranchisor = false,
   isSaving = false,
   isChangingPassword = false,
   franchises = [],
@@ -170,7 +170,7 @@ const SettingsProfileSetting = ({
           <div className="min-w-0">
             <h2 className="wrap-break-word text-xl font-bold">{profile?.fullName}</h2>
             <p className="wrap-break-word text-gray-500">{profile?.email}</p>
-            {isClient && profile?.apiKey && (
+            {isFranchisor && profile?.apiKey && (
               <Button
                 variant="bare"
                 onClick={() => copyApiKey(profile.apiKey)}
@@ -234,9 +234,9 @@ const SettingsProfileSetting = ({
           Send me email notifications
         </label>
 
-        {isClient && (
+        {isFranchisor && (
           <div className="md:col-span-2 flex flex-col gap-4">
-            <SettingsClientApplicationDetails
+            <SettingsFranchisorApplicationDetails
               form={form}
               onChange={handleChange}
               onSelect={handleSelect}

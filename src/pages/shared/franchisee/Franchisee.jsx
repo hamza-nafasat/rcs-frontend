@@ -12,7 +12,7 @@ import FranchiseeFddModal from "./modals/FranchiseeFddModal";
 import { franchiseeApi, useGetAllFranchiseesQuery } from "../../../store/apis/shared/franchisee.apis";
 import { useResetFddFillMutation, useReviewFddFillMutation } from "../../../store/apis/shared/fdd.apis";
 import { downloadFile } from "../../../utils/downloadFile";
-import { useGetAllClientsQuery } from "../../../store/apis/admin/client.apis";
+import { useGetAllFranchisorsQuery } from "../../../store/apis/admin/franchisor.apis";
 
 // how an account status reads
 const ACCOUNT_STATUS = {
@@ -20,7 +20,7 @@ const ACCOUNT_STATUS = {
   [USER_STATUSES.INACTIVE]: { label: "Inactive", color: "#6B7280", bg: "#F3F4F6" },
 };
 
-const initialFilters = { search: "", status: [], client: [] };
+const initialFilters = { search: "", status: [], franchisor: [] };
 
 const matches = (value, query) =>
   String(value ?? "")
@@ -72,17 +72,17 @@ const Franchisee = () => {
       console.error("Download signed FDD error:", error);
     }
   };
-  const { data: clientData } = useGetAllClientsQuery(undefined, { skip: !isAdmin });
+  const { data: franchisorData } = useGetAllFranchisorsQuery(undefined, { skip: !isAdmin });
 
-  // signed up clients only
-  const clientOptions = (clientData?.data ?? [])
-    .filter((client) => client?.account?.status !== USER_STATUSES.INVITED)
-    .map((client) => {
+  // signed up franchisors only
+  const franchisorOptions = (franchisorData?.data ?? [])
+    .filter((franchisor) => franchisor?.account?.status !== USER_STATUSES.INVITED)
+    .map((franchisor) => {
       return {
-        value: client?.account?._id,
-        label: client?.account?.fullName,
-        description: client?.account?.email,
-        status: ACCOUNT_STATUS[client?.account?.status] ?? ACCOUNT_STATUS[USER_STATUSES.INACTIVE],
+        value: franchisor?.account?._id,
+        label: franchisor?.account?.fullName,
+        description: franchisor?.account?.email,
+        status: ACCOUNT_STATUS[franchisor?.account?.status] ?? ACCOUNT_STATUS[USER_STATUSES.INACTIVE],
       };
     });
 
@@ -90,9 +90,9 @@ const Franchisee = () => {
     const name = `${franchisee?.firstName ?? ""} ${franchisee?.lastName ?? ""}`;
     const matchSearch = matches(name, filters.search) || matches(franchisee?.email, filters.search);
     const matchStatus = filters.status.length === 0 || filters.status.includes(franchisee?.franchiseStatus);
-    const matchClient = filters.client.length === 0 || filters.client.includes(franchisee?.franchiser);
+    const matchFranchisor = filters.franchisor.length === 0 || filters.franchisor.includes(franchisee?.franchisor);
 
-    return matchSearch && matchStatus && matchClient;
+    return matchSearch && matchStatus && matchFranchisor;
   });
 
   return (
@@ -107,14 +107,14 @@ const Franchisee = () => {
         className="mt-6"
         filters={filters}
         setFilters={setFilters}
-        clientOptions={isAdmin ? clientOptions : null}
+        franchisorOptions={isAdmin ? franchisorOptions : null}
       />
 
       <FranchiseeTable
         className="mt-5"
         franchisees={filteredFranchisees}
         isLoading={isLoading}
-        showClient={isAdmin}
+        showFranchisor={isAdmin}
         onView={setFranchiseeToView}
         onViewFdd={setFddToReview}
       />
@@ -133,7 +133,7 @@ const Franchisee = () => {
         isOpen={Boolean(franchiseeToView)}
         onClose={() => setFranchiseeToView(null)}
         franchiseeId={franchiseeToView?._id}
-        showClient={isAdmin}
+        showFranchisor={isAdmin}
       />
     </article>
   );

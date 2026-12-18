@@ -1,8 +1,8 @@
 import { useState } from "react";
 import DataTable from "../DataTable";
-import { CheckCircle2, Eye, MoreHorizontal, Pencil, RotateCcw, Trash2, XCircle } from "lucide-react";
+import { CheckCircle2, Eye, Pencil, RotateCcw, Trash2, XCircle } from "lucide-react";
 import Button from "../../shared/Button";
-import Dropdown from "../../shared/Dropdown";
+import ActionMenu from "../../shared/ActionMenu";
 import DeleteModal from "../../modals/DeleteModal";
 import SupportPill from "./SupportPill";
 import { isEditableTicket, SUPPORT_PRIORITY, SUPPORT_STATUS, SUPPORT_STATUSES } from "../../../utils/supportStatus";
@@ -40,129 +40,98 @@ const buildColumns = ({ onView, onEdit, onResolve, onClose, onReopen, onDelete, 
     name: "Ticket ID",
     selector: (row) => row.ticketId,
     sortable: true,
-    minWidth: "120px",
-    maxWidth: "150px",
-    wrap: true,
     cell: (row) => <span className="text-sm font-semibold text-primary">{row.ticketId}</span>,
   },
   {
     name: "Subject",
     selector: (row) => row.subject,
     sortable: true,
-    grow: 1,
-    minWidth: "210px",
-    maxWidth: "3000px",
-    wrap: true,
     cell: (row) => <p className="wrap-break-word text-subject">{row.subject}</p>,
   },
   {
     name: "Category",
     selector: (row) => row.category,
     sortable: true,
-    minWidth: "120px",
-    maxWidth: "150px",
-    wrap: true,
     cell: (row) => <p className="text-tablecell">{row.category}</p>,
   },
   {
     name: "Priority",
     selector: (row) => row.priority,
     sortable: true,
-    minWidth: "120px",
-    maxWidth: "120px",
-    wrap: true,
     cell: (row) => <SupportPill label={row.priority} {...(SUPPORT_PRIORITY[row.priority] ?? SUPPORT_PRIORITY.Low)} />,
   },
   {
     name: "Status",
     selector: (row) => row.status,
     sortable: true,
-    minWidth: "120px",
-    maxWidth: "120px",
-    wrap: true,
     cell: (row) => <SupportPill {...(SUPPORT_STATUS[row.status] ?? SUPPORT_STATUS.in_progress)} />,
   },
   {
     name: "Received On",
     selector: (row) => row.createdAt,
     sortable: true,
-    minWidth: "120px",
-    maxWidth: "120px",
-    wrap: true,
     cell: (row) => <p className="text-tablecell">{new Date(row.createdAt).toLocaleDateString()}</p>,
   },
   {
-    name: <div className="pr-5">Actions</div>,
-    width: "90px",
-    right: true,
+    name: "Actions",
+    minWidth: "130px",
     cell: (row) => (
-      <div className="flex w-full items-center justify-center">
-        <Dropdown
-          align="right"
-          portalClassName="max-w-12"
-          trigger={
-            <Button variant="menuTrigger">
-              <MoreHorizontal size={18} />
-            </Button>
-          }
-        >
-          {onView && (
-            <Button variant="menuItem" onClick={() => onView(row)}>
-              <Eye size={16} className="mt-0.5" />
-              View
-            </Button>
-          )}
+      <ActionMenu>
+        {onView && (
+          <Button variant="menuItem" onClick={() => onView(row)}>
+            <Eye size={16} className="mt-0.5" />
+            View
+          </Button>
+        )}
 
-          {/* only an open ticket can change */}
-          {onEdit && isEditableTicket(row) && (
-            <Button variant="menuItem" onClick={() => onEdit(row)}>
-              <Pencil size={16} className="mt-0.5" />
-              Edit
-            </Button>
-          )}
+        {/* only an open ticket can change */}
+        {onEdit && isEditableTicket(row) && (
+          <Button variant="menuItem" onClick={() => onEdit(row)}>
+            <Pencil size={16} className="mt-0.5" />
+            Edit
+          </Button>
+        )}
 
-          {onResolve && (
-            <Button
-              variant="menuItem"
-              isDisabled={row.status === SUPPORT_STATUSES.RESOLVED}
-              onClick={() => onAsk(row, "resolve")}
-            >
-              <CheckCircle2 size={16} className="mt-0.5" />
-              Resolve
-            </Button>
-          )}
+        {onResolve && (
+          <Button
+            variant="menuItem"
+            isDisabled={row.status === SUPPORT_STATUSES.RESOLVED}
+            onClick={() => onAsk(row, "resolve")}
+          >
+            <CheckCircle2 size={16} className="mt-0.5" />
+            Resolve
+          </Button>
+        )}
 
-          {onClose && (
-            <Button
-              variant="menuItem"
-              isDisabled={row.status === SUPPORT_STATUSES.CLOSED}
-              onClick={() => onAsk(row, "close")}
-            >
-              <XCircle size={16} className="mt-0.5" />
-              Close
-            </Button>
-          )}
+        {onClose && (
+          <Button
+            variant="menuItem"
+            isDisabled={row.status === SUPPORT_STATUSES.CLOSED}
+            onClick={() => onAsk(row, "close")}
+          >
+            <XCircle size={16} className="mt-0.5" />
+            Close
+          </Button>
+        )}
 
-          {/* a settled ticket can come back */}
-          {onReopen && !isEditableTicket(row) && (
-            <Button variant="menuItem" onClick={() => onAsk(row, "reopen")}>
-              <RotateCcw size={16} className="mt-0.5" />
-              Reopen
-            </Button>
-          )}
+        {/* a settled ticket can come back */}
+        {onReopen && !isEditableTicket(row) && (
+          <Button variant="menuItem" onClick={() => onAsk(row, "reopen")}>
+            <RotateCcw size={16} className="mt-0.5" />
+            Reopen
+          </Button>
+        )}
 
-          {onDelete && canDelete(row) && (
-            <Button variant="menuItemDanger" onClick={() => onAsk(row, "delete")}>
-              <Trash2 size={16} className="shrink-0" />
-              Delete
-            </Button>
-          )}
-        </Dropdown>
-      </div>
+        {onDelete && canDelete(row) && (
+          <Button variant="menuItemDanger" onClick={() => onAsk(row, "delete")}>
+            <Trash2 size={16} className="shrink-0" />
+            Delete
+          </Button>
+        )}
+      </ActionMenu>
     ),
     ignoreRowClick: true,
     allowOverflow: true,
-    button: true,
   },
 ];
 

@@ -37,7 +37,7 @@ const FddAddEditModal = ({
   initialData = null,
   mode = "add",
   isSubmitting = false,
-  clients = [],
+  franchisors = [],
 }) => {
   const isAdd = mode === "add";
   const [formData, setFormData] = useState(() => toForm(initialData));
@@ -57,8 +57,8 @@ const FddAddEditModal = ({
   const uploadedStates = new Set((brandFdds?.data ?? []).map((document) => document?.state));
 
   // the documents this brand's locations need
-  const selectedClient = clients.find((client) => client.value === formData.restaurant);
-  const requiredStates = new Set(requiredFddStates(selectedClient?.restaurantStates));
+  const selectedFranchisor = franchisors.find((franchisor) => franchisor.value === formData.restaurant);
+  const requiredStates = new Set(requiredFddStates(selectedFranchisor?.restaurantStates));
   const stateOptions = FDD_STATE_OPTIONS.map((state) =>
     requiredStates.has(state)
       ? { value: state, label: state, isRequired: true, isFulfilled: uploadedStates.has(state) }
@@ -140,8 +140,8 @@ const FddAddEditModal = ({
               name="restaurant"
               value={formData.restaurant}
               onChange={handleChange}
-              placeholder={clients.length === 0 ? "No franchisors yet" : "Select a restaurant"}
-              options={clients}
+              placeholder={franchisors.length === 0 ? "No franchisors yet" : "Select a restaurant"}
+              options={franchisors}
               searchable
               required
             />
@@ -178,7 +178,7 @@ const FddAddEditModal = ({
             />
           </section>
 
-          {/* Does the client have to sign it */}
+          {/* Does the franchisee have to sign it */}
           <section>
             <label
               className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition ${

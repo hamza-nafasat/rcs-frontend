@@ -16,7 +16,16 @@ createRoot(document.getElementById("root")).render(
     <Provider store={store}>
       <App />
       {/* stays above the fullscreen map */}
-      <Toaster position="top-right" containerStyle={{ zIndex: 10002 }} />
+      <Toaster
+        position="top-right"
+        containerStyle={{ zIndex: 10002 }}
+        toastOptions={{
+          error: {
+            style: { background: "#dc2626", color: "#ffffff" },
+            iconTheme: { primary: "#ffffff", secondary: "#dc2626" },
+          },
+        }}
+      />
     </Provider>
   </StrictMode>,
 );

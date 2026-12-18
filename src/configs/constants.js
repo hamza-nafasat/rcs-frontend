@@ -1,6 +1,6 @@
 const USER_ROLES = {
   ADMIN: "admin",
-  CLIENT: "client",
+  FRANCHISOR: "franchisor",
   USER: "user",
   MODERATOR: "moderator",
 };
@@ -31,7 +31,7 @@ const MESSAGE_EVENTS = [
 
 const ROLE_HOME = {
   [USER_ROLES.ADMIN]: "/dashboard/admin",
-  [USER_ROLES.CLIENT]: "/dashboard/client",
+  [USER_ROLES.FRANCHISOR]: "/dashboard/franchisor",
   [USER_ROLES.USER]: "/dashboard/user",
 };
 

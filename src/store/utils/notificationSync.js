@@ -1,9 +1,9 @@
 import { activityApi } from "../apis/admin/activity.apis";
-import { clientApi } from "../apis/admin/client.apis";
+import { franchisorApi } from "../apis/admin/franchisor.apis";
 import { dashboardApi } from "../apis/admin/dashboard.apis";
-import { clientDashboardApi } from "../apis/client/dashboard.apis";
+import { franchisorDashboardApi } from "../apis/franchisor/dashboard.apis";
 import { franchiseeApi } from "../apis/shared/franchisee.apis";
-import { reportApi } from "../apis/client/report.apis";
+import { reportApi } from "../apis/franchisor/report.apis";
 import { authApi } from "../apis/shared/auth.apis";
 import { fddApi } from "../apis/shared/fdd.apis";
 import { moderatorApi } from "../apis/shared/moderator.apis";
@@ -14,38 +14,42 @@ import { supportApi } from "../apis/shared/support.apis";
 const CACHES = {
   activities: [activityApi, ["Activities"]],
   adminDashboard: [dashboardApi, ["Dashboard"]],
-  clientDashboard: [clientDashboardApi, ["ClientDashboard"]],
-  clients: [clientApi, ["Clients", "singleClient"]],
+  franchisorDashboard: [franchisorDashboardApi, ["FranchisorDashboard"]],
+  franchisors: [franchisorApi, ["Franchisors", "singleFranchisor"]],
   fdds: [fddApi, ["Fdds", "singleFdd"]],
   franchisees: [franchiseeApi, ["Franchisees", "singleFranchisee"]],
   moderators: [moderatorApi, ["Moderators", "singleModerator"]],
   pipelines: [pipelineApi, ["Pipelines", "singlePipeline", "PipelineRequests"]],
+  declinedPipelines: [pipelineApi, ["DeclinedPipelines"]],
   profile: [authApi, ["Profile"]],
   report: [reportApi, ["Report"]],
   supports: [supportApi, ["Supports", "singleSupport"]],
 };
 
 // any notification moves a dashboard number
-const ALWAYS = ["activities", "adminDashboard", "clientDashboard"];
+const ALWAYS = ["activities", "adminDashboard", "franchisorDashboard"];
 
 // the module each notification belongs to
 const KIND_CACHES = {
-  client_onboarded: ["clients"],
+  franchisor_onboarded: ["franchisors"],
   ticket_raised: ["supports"],
   ticket_status_changed: ["supports"],
-  fdd_filled: ["fdds"],
+  fdd_filled: ["fdds", "pipelines"],
   fdd_received: ["fdds"],
-  fdd_wait_completed: ["fdds", "franchisees"],
+  fdd_wait_completed: ["fdds", "franchisees", "pipelines"],
   fdd_reviewed: ["fdds", "franchisees"],
   fdd_refill_requested: ["fdds", "franchisees"],
-  account_created: ["clients", "moderators"],
-  profile_updated: ["profile", "clients"],
+  account_created: ["franchisors", "moderators"],
+  profile_updated: ["profile", "franchisors"],
   pipeline_request_sent: ["pipelines"],
   pipeline_request_filled: ["pipelines"],
   pipeline_request_status_changed: ["pipelines"],
   pipeline_location_assigned: ["pipelines", "franchisees"],
   pipeline_application_received: ["pipelines", "franchisees", "report"],
   pipeline_application_new: ["pipelines", "franchisees", "report"],
+  pipeline_new_state_application: ["declinedPipelines"],
+  pipeline_application_declined: ["declinedPipelines"],
+  franchisor_state_added: ["declinedPipelines"],
   pipeline_stage_changed: ["pipelines", "franchisees", "report"],
 };
 

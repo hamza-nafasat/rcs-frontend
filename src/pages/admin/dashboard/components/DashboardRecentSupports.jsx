@@ -24,11 +24,11 @@ const DashboardRecentSupports = ({ tickets = [], isLoading = false, onViewAll })
           <table className="w-full min-w-[600px] table-fixed">
             <thead>
               <tr className="border-b color-border text-left text-xs text-secondary">
-                <th className="w-[20%] pb-2 pr-3 font-medium">Ticket ID</th>
-                <th className="w-[16%] pb-2 pr-3 font-medium">Category</th>
-                <th className="w-[18%] pb-2 pr-3 font-medium">Priority</th>
-                <th className="w-[22%] pb-2 pr-3 font-medium">Status</th>
-                <th className="w-[24%] pb-2 font-medium">Raised By</th>
+                <th className="pb-2 pr-3 font-medium">Ticket ID</th>
+                <th className="pb-2 pr-3 font-medium">Category</th>
+                <th className="pb-2 pr-3 font-medium">Priority</th>
+                <th className="pb-2 pr-3 font-medium">Status</th>
+                <th className="pb-2 font-medium">Raised By</th>
               </tr>
             </thead>
 

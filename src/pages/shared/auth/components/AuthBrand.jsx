@@ -7,7 +7,7 @@ import OrangeBriefcaseIcon from "../../../../assets/SVGs/svg-components/OrangeBr
 import OrangeDocumentIcon from "../../../../assets/SVGs/svg-components/OrangeDocumentIcon";
 
 const authContent = {
-  client: {
+  franchisor: {
     badge: "Franchise Lead & Approval Platform",
 
     heading: (
@@ -76,8 +76,8 @@ const authContent = {
   },
 };
 
-const AuthBrand = ({ type = "client" }) => {
-  const content = authContent[type] ?? authContent.client;
+const AuthBrand = ({ type = "franchisor" }) => {
+  const content = authContent[type] ?? authContent.franchisor;
 
   return (
     <section className="relative min-h-screen w-full overflow-hidden">

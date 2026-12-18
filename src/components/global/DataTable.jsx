@@ -2,8 +2,12 @@ import ReactDataTable from "react-data-table-component";
 import TableSkeleton from "./TableSkeleton";
 import { tableStyles } from "../../utils/tableStyles";
 
-// the library keeps cells on one line
-const wrapColumns = (columns) => columns.map((column) => ({ wrap: true, ...column }));
+// narrower than this, the table scrolls
+const MIN_COLUMN_WIDTH = "120px";
+
+// equal columns, long values wrap
+const equalColumns = (columns) =>
+  columns.map((column) => ({ wrap: true, minWidth: MIN_COLUMN_WIDTH, ...column, grow: 1 }));
 
 // one loading, empty and look for every table
 const DataTable = ({
@@ -15,7 +19,7 @@ const DataTable = ({
   ...rest
 }) => (
   <ReactDataTable
-    columns={wrapColumns(columns)}
+    columns={equalColumns(columns)}
     keyField="_id"
     highlightOnHover
     responsive

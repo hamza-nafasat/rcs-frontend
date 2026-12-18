@@ -23,8 +23,8 @@ const UserMenu = ({ type = "admin" }) => {
   const profilePath =
     type === "user"
       ? "/dashboard/user/settings"
-      : type === "client"
-        ? "/dashboard/client/settings"
+      : type === "franchisor"
+        ? "/dashboard/franchisor/settings"
         : "/dashboard/admin/settings";
   const options = [
     {

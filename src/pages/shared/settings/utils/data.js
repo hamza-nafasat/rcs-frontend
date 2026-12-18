@@ -12,7 +12,7 @@ export const PROFILE_FIELDS = [
   "isEmailNotificationEnabled",
 ];
 
-// what only a client edits
+// what only a franchisor edits
 export const RESTAURANT_FIELDS = [
   "restaurantStates",
   "restaurantName",

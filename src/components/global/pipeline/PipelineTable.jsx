@@ -11,7 +11,6 @@ const applicantName = (row) => row?.applicant?.fullName ?? "—";
 const buildColumns = () => [
   {
     name: "Applicant",
-    grow: 2,
     selector: (row) => applicantName(row),
     cell: (row) => (
       <div className="flex items-center gap-3 py-1">
@@ -44,12 +43,11 @@ const buildColumns = () => [
     name: "Stage",
     selector: (row) => row?.stage,
     sortable: true,
-    width: "200px",
     cell: (row) => {
       const { label, color, bg } = stageOf(row?.stage);
       return (
         <span
-          className="inline-flex w-44 items-center justify-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap"
+          className="inline-flex w-full max-w-44 items-center justify-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium"
           style={{ color, borderColor: color, backgroundColor: bg }}
         >
           <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
@@ -62,7 +60,6 @@ const buildColumns = () => [
     name: "Score",
     selector: (row) => row?.scores?.total ?? 0,
     sortable: true,
-    width: "120px",
     cell: (row) => {
       const total = row?.scores?.total ?? 0;
       const color = scoreColor(total);

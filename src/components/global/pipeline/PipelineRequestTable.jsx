@@ -1,9 +1,9 @@
 import { useState } from "react";
 import DataTable from "../DataTable";
-import { Eye, FileText, MoreHorizontal, Paperclip, Pencil, Trash2 } from "lucide-react";
+import { Eye, FileText, Paperclip, Pencil, Trash2 } from "lucide-react";
 import Badge from "../../shared/Badge";
 import Button from "../../shared/Button";
-import Dropdown from "../../shared/Dropdown";
+import ActionMenu from "../../shared/ActionMenu";
 import DeleteModal from "../../modals/DeleteModal";
 import { statusOf } from "../../../utils/requestStatus";
 
@@ -16,26 +16,17 @@ const buildColumns = ({ onView, onEdit, onAsk }) => {
       name: "Title",
       selector: (row) => row.title,
       sortable: false,
-      minWidth: "150px",
-      maxWidth: "250px",
-      wrap: true,
       cell: (row) => <p className="wrap-break-word font-semibold text-subject">{row.title}</p>,
     },
     {
       name: "Message",
       selector: (row) => row.message,
-      minWidth: "220px",
-      maxWidth: "250px",
-      wrap: true,
       cell: (row) => <p className="wrap-break-word text-tablecell">{row.message}</p>,
     },
     {
       name: "Attachments",
       selector: (row) => row.attachments?.length ?? 0,
       sortable: true,
-      minWidth: "150px",
-      maxWidth: "230px",
-      wrap: true,
       cell: (row) => {
         const attachments = row.attachments ?? [];
         if (attachments.length === 0) return <span className="text-muted">—</span>;
@@ -53,8 +44,6 @@ const buildColumns = ({ onView, onEdit, onAsk }) => {
       name: "Status",
       selector: (row) => row.status,
       sortable: true,
-      minWidth: "130px",
-      maxWidth: "140px",
       cell: (row) => {
         const { label, color } = statusOf(row.status);
         return <Badge text={label} dotColor={color} />;
@@ -64,62 +53,47 @@ const buildColumns = ({ onView, onEdit, onAsk }) => {
       name: "Sent On",
       selector: (row) => row.createdAt,
       sortable: true,
-      minWidth: "120px",
-      maxWidth: "140px",
       cell: (row) => <p className="text-tablecell">{new Date(row.createdAt).toLocaleDateString()}</p>,
     },
     {
-      name: <div className="pr-5">Actions</div>,
-      width: "90px",
-      right: true,
-      cell: (row) => (
-        <div className="flex w-full items-center justify-center">
-          {hasMenu ? (
-            <Dropdown
-              align="right"
-              portalClassName="max-w-12"
-              trigger={
-                <Button variant="menuTrigger">
-                  <MoreHorizontal size={18} />
-                </Button>
-              }
-            >
-              {onView && (
-                <Button variant="menuItem" onClick={() => onView(row)}>
-                  <Eye size={16} className="mt-0.5" />
-                  View
-                </Button>
-              )}
+      name: "Actions",
+      minWidth: "130px",
+      cell: (row) =>
+        hasMenu ? (
+          <ActionMenu>
+            {onView && (
+              <Button variant="menuItem" onClick={() => onView(row)}>
+                <Eye size={16} className="mt-0.5" />
+                View
+              </Button>
+            )}
 
-              {onEdit && (
-                <Button variant="menuItem" onClick={() => onEdit(row)}>
-                  <Pencil size={16} className="mt-0.5" />
-                  Edit
-                </Button>
-              )}
+            {onEdit && (
+              <Button variant="menuItem" onClick={() => onEdit(row)}>
+                <Pencil size={16} className="mt-0.5" />
+                Edit
+              </Button>
+            )}
 
-              {onAsk && (
-                <Button variant="menuItemDanger" onClick={() => onAsk(row)}>
-                  <Trash2 size={16} className="shrink-0" />
-                  Delete
-                </Button>
-              )}
-            </Dropdown>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onView?.(row)}
-              aria-label={`View ${row.title}`}
-              className="rounded-lg p-2 text-muted transition hover:bg-active hover:text-primary"
-            >
-              <Eye size={18} />
-            </button>
-          )}
-        </div>
-      ),
+            {onAsk && (
+              <Button variant="menuItemDanger" onClick={() => onAsk(row)}>
+                <Trash2 size={16} className="shrink-0" />
+                Delete
+              </Button>
+            )}
+          </ActionMenu>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onView?.(row)}
+            aria-label={`View ${row.title}`}
+            className="-ml-2 rounded-lg p-2 text-muted transition hover:bg-active hover:text-primary"
+          >
+            <Eye size={18} />
+          </button>
+        ),
       ignoreRowClick: true,
       allowOverflow: true,
-      button: true,
     },
   ];
 };

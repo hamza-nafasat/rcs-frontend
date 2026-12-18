@@ -12,11 +12,11 @@ import {
 } from "../../../store/apis/shared/auth.apis";
 
 // the image travels with the fields
-const toProfileFormData = (form, image, isClient, map) => {
+const toProfileFormData = (form, image, isFranchisor, map) => {
   const body = new FormData();
   PROFILE_FIELDS.forEach((field) => body.append(field, form?.[field] ?? ""));
   // a blank field cannot be cleared
-  if (isClient)
+  if (isFranchisor)
     RESTAURANT_FIELDS.forEach((field) => {
       const value = form?.[field];
       if (value === "" || value == null) return;
@@ -24,7 +24,7 @@ const toProfileFormData = (form, image, isClient, map) => {
     });
 
   // the map travels as json text
-  if (isClient && map) {
+  if (isFranchisor && map) {
     body.append("franchises", JSON.stringify((map?.franchises ?? []).map(franchisePayload)));
     body.append("areas", JSON.stringify((map?.areas ?? []).map(areaPayload)));
   }
@@ -41,12 +41,12 @@ const Settings = () => {
   const profile = data?.data;
   if (!profile) return <Loader />;
 
-  const isClient = profile?.role === USER_ROLES.CLIENT;
+  const isFranchisor = profile?.role === USER_ROLES.FRANCHISOR;
   const franchises = withMapId(profile?.restaurant?.franchises ?? []);
   const areas = withMapId(profile?.restaurant?.territories ?? []);
 
   const handleSaveProfile = async (form, image, map) => {
-    const response = await updateMyProfile(toProfileFormData(form, image, isClient, map)).unwrap();
+    const response = await updateMyProfile(toProfileFormData(form, image, isFranchisor, map)).unwrap();
     toast.success(response?.message);
   };
 
@@ -60,7 +60,7 @@ const Settings = () => {
       <section>
         <SettingsProfileSetting
           profile={profile}
-          isClient={isClient}
+          isFranchisor={isFranchisor}
           isSaving={isSaving}
           isChangingPassword={isChangingPassword}
           franchises={franchises}

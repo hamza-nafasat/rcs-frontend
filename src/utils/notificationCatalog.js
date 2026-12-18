@@ -20,7 +20,7 @@ const place = ({ city, state }) => join([city, state], ", ");
 
 // every sentence lives here once
 const NOTIFICATION_KINDS = {
-  client_onboarded: {
+  franchisor_onboarded: {
     icon: UserPlus,
     style: ICON_STYLES.account,
     title: ({ name }) => `${name ?? "A franchisor"} completed onboarding`,
@@ -112,8 +112,8 @@ const NOTIFICATION_KINDS = {
     icon: FileText,
     style: ICON_STYLES.document,
     title: ({ name }) => `New application from ${name ?? "an applicant"}`,
-    description: ({ clientName, franchiseName }) => {
-      const detail = join([franchiseName && `Applied to ${franchiseName}`, clientName && `through ${clientName}`], " ");
+    description: ({ franchisorName, franchiseName }) => {
+      const detail = join([franchiseName && `Applied to ${franchiseName}`, franchisorName && `through ${franchisorName}`], " ");
       return detail ? `${detail}.` : "Received through a franchisor's website.";
     },
   },
@@ -131,11 +131,11 @@ const NOTIFICATION_KINDS = {
     description: ({ name, from }) =>
       join([`${name ?? "An admin"} updated your application`, from && `from ${stageOf(from).label}`], " ") + ".",
   },
-  client_state_added: {
+  franchisor_state_added: {
     icon: MapPin,
     style: ICON_STYLES.document,
-    title: ({ clientName, state }) =>
-      join([clientName ?? "A franchisor", state ? `now operates in ${state}` : "reached a new state"], " "),
+    title: ({ franchisorName, state }) =>
+      join([franchisorName ?? "A franchisor", state ? `now operates in ${state}` : "reached a new state"], " "),
     description: ({ franchiseName, state }) =>
       `${franchiseName ?? "A new location"} was assigned there. ` +
       `This state needs the ${state ? fddStateFor(state) : "General"} FDD.`,
@@ -144,9 +144,17 @@ const NOTIFICATION_KINDS = {
     icon: MapPin,
     style: ICON_STYLES.support,
     title: ({ state }) => `Application declined for ${state ?? "an unserved state"}`,
-    description: ({ name, clientName, state }) =>
-      `${name ?? "Someone"} applied to ${clientName ?? "a franchisor"} from ${state ?? "a state"}. ` +
+    description: ({ name, franchisorName, state }) =>
+      `${name ?? "Someone"} applied to ${franchisorName ?? "a franchisor"} from ${state ?? "a state"}. ` +
       "That state is not in their operating states, so no account was created and the applicant has been emailed.",
+  },
+  pipeline_application_declined: {
+    icon: MapPin,
+    style: ICON_STYLES.support,
+    title: ({ state }) => `Application declined for ${state ?? "an unserved state"}`,
+    description: ({ name, state }) =>
+      `${name ?? "Someone"} applied from ${state ?? "a state"}, where you do not operate yet. ` +
+      "The applicant has been emailed and their details are saved in your pipeline.",
   },
   pipeline_location_assigned: {
     icon: MapPin,

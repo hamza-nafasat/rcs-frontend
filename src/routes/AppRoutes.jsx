@@ -7,7 +7,7 @@ import ResetPassword from "../pages/shared/auth/ResetPassword";
 import Dashboard from "../components/layouts/Dashboard";
 import DashboardNotFound from "../components/layouts/DashboardNotFound";
 import AdminDashboard from "../pages/admin/dashboard/AdminDashboard";
-import ClientManagement from "../pages/admin/client-management/ClientManagement";
+import FranchisorManagement from "../pages/admin/franchisor-management/FranchisorManagement";
 import AdminModerators from "../pages/admin/moderators/AdminModerators";
 import AdminFdd from "../pages/admin/fdd/AdminFdd";
 import ResetPasswordSuccess from "../pages/shared/auth/ResetPasswordSuccess";
@@ -19,13 +19,14 @@ import AdminPipeline from "../pages/admin/pipeline/AdminPipeline";
 import AdminApplicantDetailPage from "../pages/admin/pipeline/AdminApplicantDetailPage";
 import ViewAllActivity from "../pages/admin/view-all-activity/ViewAllActivity";
 import CreateAccount from "../pages/shared/auth/CreateAccount";
-import ClientDashboard from "../pages/client/dashboard/ClientDashboard";
-import ClientPipeline from "../pages/client/pipeline/ClientPipeline";
-import ClientApplicantDetailPage from "../pages/client/pipeline/ClientApplicantDetailPage";
-import Reports from "../pages/client/reports/Reports";
-import ClientFdd from "../pages/client/fdd/ClientFDD";
-import ClientModerators from "../pages/client/moderators/ClientModerators";
-import ClientSupport from "../pages/client/support/ClientSupport";
+import FranchisorDashboard from "../pages/franchisor/dashboard/FranchisorDashboard";
+import PipelineDeclined from "../pages/shared/pipeline/PipelineDeclined";
+import FranchisorPipeline from "../pages/franchisor/pipeline/FranchisorPipeline";
+import FranchisorApplicantDetailPage from "../pages/franchisor/pipeline/FranchisorApplicantDetailPage";
+import Reports from "../pages/franchisor/reports/Reports";
+import FranchisorFdd from "../pages/franchisor/fdd/FranchisorFDD";
+import FranchisorModerators from "../pages/franchisor/moderators/FranchisorModerators";
+import FranchisorSupport from "../pages/franchisor/support/FranchisorSupport";
 import Application from "../pages/user/application/Application";
 import UserFdd from "../pages/user/fdd/UserFdd";
 import Franchisee from "../pages/shared/franchisee/Franchisee";
@@ -58,7 +59,7 @@ const AppRoutes = () => {
         <Route element={<ProtectedRoute role={USER_ROLES.ADMIN} />}>
           <Route path="/dashboard/admin" element={<Dashboard type="admin" />}>
             <Route index element={<AdminDashboard />} />
-            <Route path="clients" element={<ClientManagement />} />
+            <Route path="franchisors" element={<FranchisorManagement />} />
             <Route path="messages" element={<Messages />} />
             <Route element={<NoModeratorRoute />}>
               <Route path="moderators" element={<AdminModerators />} />
@@ -69,26 +70,28 @@ const AppRoutes = () => {
             <Route path="settings" element={<Settings />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="pipeline" element={<AdminPipeline />} />
+            <Route path="pipeline/declined" element={<PipelineDeclined />} />
             <Route path="pipeline/:id" element={<AdminApplicantDetailPage />} />
             <Route path="view-all-activity" element={<ViewAllActivity />} />
           </Route>
         </Route>
 
-        {/* client only */}
-        <Route element={<ProtectedRoute role={USER_ROLES.CLIENT} />}>
-          <Route path="/dashboard/client" element={<Dashboard type="client" />}>
-            <Route index element={<ClientDashboard />} />
-            {/* ClientPipeline */}
-            <Route path="pipeline" element={<ClientPipeline />} />
-            <Route path="pipeline/:id" element={<ClientApplicantDetailPage />} />
+        {/* franchisor only */}
+        <Route element={<ProtectedRoute role={USER_ROLES.FRANCHISOR} />}>
+          <Route path="/dashboard/franchisor" element={<Dashboard type="franchisor" />}>
+            <Route index element={<FranchisorDashboard />} />
+            {/* FranchisorPipeline */}
+            <Route path="pipeline" element={<FranchisorPipeline />} />
+            <Route path="pipeline/declined" element={<PipelineDeclined />} />
+            <Route path="pipeline/:id" element={<FranchisorApplicantDetailPage />} />
             <Route path="reports" element={<Reports />} />
-            <Route path="fdd" element={<ClientFdd />} />
+            <Route path="fdd" element={<FranchisorFdd />} />
             <Route element={<NoModeratorRoute />}>
-              <Route path="moderators" element={<ClientModerators />} />
+              <Route path="moderators" element={<FranchisorModerators />} />
             </Route>
             <Route path="settings" element={<Settings />} />
             <Route path="notifications" element={<Notifications />} />
-            <Route path="support" element={<ClientSupport />} />
+            <Route path="support" element={<FranchisorSupport />} />
             <Route path="messages" element={<Messages />} />
             <Route path="franchisee" element={<Franchisee />} />
           </Route>

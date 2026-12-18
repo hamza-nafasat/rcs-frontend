@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import {
@@ -68,6 +68,7 @@ const MIN_AREA_DISTANCE_MILES = 0.1;
 const MIN_AREA_RADIUS_MILES = 0.1;
 
 const PIN_DROP_MS = 450;
+const AUTO_OPEN_MS = 2000;
 
 // load every third zoom while flying
 const FLIGHT_TILE_STEP = 3;
@@ -220,6 +221,7 @@ const MapTerritoryDrawing = ({
   const [searchedPlace, setSearchedPlace] = useState(null);
   const [pinDrop, setPinDrop] = useState(0);
   const [isOverPin, setIsOverPin] = useState(false);
+  const [willAutoOpen, setWillAutoOpen] = useState(false);
 
   const pointerDownInfo = useRef(null);
 
@@ -441,6 +443,7 @@ const MapTerritoryDrawing = ({
   // fills the address once found
   const openFranchiseForm = async (place) => {
     latestDrop.current = place;
+    setHoverViolation(null);
     setPendingFranchise(place);
     setEditingFranchiseId(null);
     setEditingFranchiseDbId(null);
@@ -458,6 +461,24 @@ const MapTerritoryDrawing = ({
     // never overwrite a typed answer
     if (found?.state) setFranchiseForm((prev) => (prev.state || prev.city ? prev : { ...prev, ...found }));
   };
+
+  const openSearchedPlace = () => {
+    setWillAutoOpen(false);
+    // the pin keeps its exact address
+    openFranchiseForm({ lat: searchedPlace.lat, lng: searchedPlace.lng });
+  };
+
+  // a searched pin opens itself
+  const handleAutoOpen = useEffectEvent(openSearchedPlace);
+
+  useEffect(() => {
+    if (!willAutoOpen || !searchedPlace || isFlying) return;
+    const id = setTimeout(() => handleAutoOpen(), AUTO_OPEN_MS);
+    return () => clearTimeout(id);
+  }, [willAutoOpen, searchedPlace, isFlying]);
+
+  // the user took over
+  const handleCancelAutoOpen = () => setWillAutoOpen(false);
 
   const isPinAt = (canvas, point) => {
     if (!canEdit || isAddingArea || isFlying || !searchedPlace) return false;
@@ -565,9 +586,8 @@ const MapTerritoryDrawing = ({
       return;
     }
 
-    // the pin keeps its exact address
     if (isPinAt(dc, pt)) {
-      openFranchiseForm({ lat: searchedPlace.lat, lng: searchedPlace.lng });
+      openSearchedPlace();
       return;
     }
 
@@ -612,6 +632,7 @@ const MapTerritoryDrawing = ({
     if (box) preloadTiles(box.width, box.height, place, view.zoom, tileCache, mapLayer);
     setPinDrop(0);
     setSearchedPlace({ ...place, label });
+    setWillAutoOpen(canEdit && !isAddingArea);
     flyTo(view);
   };
 
@@ -802,6 +823,7 @@ const MapTerritoryDrawing = ({
   };
 
   const handleEditFranchise = (franchise) => {
+    setHoverViolation(null);
     setEditingFranchiseId(franchise.id);
     setEditingFranchiseDbId(franchise._id ?? null);
     setPendingFranchise({ lat: franchise.lat, lng: franchise.lng });
@@ -824,6 +846,9 @@ const MapTerritoryDrawing = ({
 
   return createPortal(
     <div
+      onPointerDownCapture={handleCancelAutoOpen}
+      onWheelCapture={handleCancelAutoOpen}
+      onKeyDownCapture={handleCancelAutoOpen}
       style={{
         position: "fixed",
         inset: 0,
@@ -1104,7 +1129,7 @@ const MapTerritoryDrawing = ({
       )}
 
       {/* the franchise details form */}
-      {pendingFranchise && (
+      {pendingFranchise && !franchiseToRemove && (
         <MapFranchiseFormModal
           form={franchiseForm}
           location={pendingFranchise}
@@ -1117,7 +1142,7 @@ const MapTerritoryDrawing = ({
         />
       )}
 
-      {showDataModal && (
+      {showDataModal && !franchiseToRemove && (
         <MapDataModal
           franchises={franchises}
           areas={completedAreas}
@@ -1133,6 +1158,7 @@ const MapTerritoryDrawing = ({
         />
       )}
 
+      {/* stands in for the open form */}
       <DeleteModal
         isOpen={Boolean(franchiseToRemove)}
         onClose={() => setFranchiseToRemove(null)}

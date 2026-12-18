@@ -22,6 +22,10 @@ const Select = ({
   creatable = false,
   isLoading = false,
   disabled = false,
+  // opens the list, changes nothing
+  readOnly = false,
+  // replaces the closed box text
+  summary = "",
   required = false,
   className = "",
   labelClassName = "",
@@ -99,8 +103,9 @@ const Select = ({
   }, [open]);
 
   // emits an event like object
-  const emit = (nextValue) =>
-    onChange?.({ target: { name, value: nextValue } });
+  const emit = (nextValue) => {
+    if (!readOnly) onChange?.({ target: { name, value: nextValue } });
+  };
 
   const handleSelect = (optionValue) => {
     if (multiple) {
@@ -142,9 +147,11 @@ const Select = ({
 
   const triggerText = !hasSelection
     ? placeholder
-    : multiple && selectedValues.length > 0
-      ? `${selectedValues.length} selected`
-      : selectedLabels.join(", ");
+    : summary
+      ? summary
+      : multiple && selectedValues.length > 0
+        ? `${selectedValues.length} selected`
+        : selectedLabels.join(", ");
 
   return (
     <section className="w-full min-w-40" ref={containerRef}>
@@ -163,10 +170,12 @@ const Select = ({
           type="button"
           disabled={disabled}
           onClick={() => (open ? closeMenu() : setOpen(true))}
-          aria-haspopup="listbox"
+          aria-haspopup={readOnly ? "true" : "listbox"}
           aria-expanded={open}
           aria-required={required}
-          className={`flex h-10 w-full cursor-pointer items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 text-left text-sm outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-gray-50 ${className}`}
+          className={`flex h-10 w-full cursor-pointer items-center gap-2 rounded-xl border border-[#E5E7EB] px-4 text-left text-sm outline-none focus:border-primary disabled:cursor-not-allowed disabled:bg-gray-50 ${
+            readOnly ? "bg-gray-50" : "bg-white"
+          } ${className}`}
         >
           <span
             className={`min-w-0 flex-1 truncate ${hasSelection ? "text-tertiary" : "text-muted"}`}
@@ -177,7 +186,7 @@ const Select = ({
             )}
           </span>
 
-          {clearable && hasSelection && !disabled && (
+          {clearable && hasSelection && !disabled && !readOnly && (
             <span
               role="button"
               tabIndex={-1}
@@ -197,8 +206,8 @@ const Select = ({
 
         {open && (
           <div
-            role="listbox"
-            aria-multiselectable={multiple}
+            role={readOnly ? undefined : "listbox"}
+            aria-multiselectable={readOnly ? undefined : multiple}
             className={`absolute left-0 right-0 z-30 mt-1 rounded-xl border border-gray-100 bg-white p-1 shadow-lg ${menuClassName}`}
           >
             {searchable && (
@@ -248,6 +257,14 @@ const Select = ({
                     No options found
                   </p>
                 )
+              ) : readOnly ? (
+                <ul>
+                  {renderedOptions.map((option) => (
+                    <li key={option.value} className="truncate px-3 py-2 text-sm text-tertiary">
+                      {option.label}
+                    </li>
+                  ))}
+                </ul>
               ) : (
                 renderedOptions.map((option) => {
                   const isSelected = selectedValues.includes(option.value);

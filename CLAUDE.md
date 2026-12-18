@@ -9,8 +9,8 @@ The most important section. Names are the map of the codebase.
 ```
 src/
   pages/
-    <role>/                     admin | client | user | shared
-      <module>/                 auth, moderators, fdd, pipeline, client-management, …
+    <role>/                     admin | franchisor | user | shared
+      <module>/                 auth, moderators, fdd, pipeline, franchisor-management, …
         <Page>.jsx              page files, directly inside the module folder
         components/             components used ONLY by this module
         modals/                 modals used ONLY by this module
@@ -28,8 +28,11 @@ src/
   assets/
 ```
 
+**Who is who:** `franchisor` is the restaurant brand owner. `user` is the franchisee, the person applying to
+that brand. The two words differ by two letters, so check which one you mean. Never call either one "client".
+
 - `shared/` holds pages used by two or more roles — `auth`, `settings`, `notifications`.
-- Feature/module folders are **kebab-case**: `client-management`, `view-all-activity`.
+- Feature/module folders are **kebab-case**: `franchisor-management`, `view-all-activity`.
 - The components folder is **always `components/`**, never `component/`.
 
 ## 1.2 Where does this file go?
@@ -74,15 +77,15 @@ other hand, tells a reader at a glance which module a component belongs to once 
 | Static data      | `utils/data.js`              | `auth/utils/data.js`                           |
 
 ```
-✅ pages/client/moderators/components/ModeratorTable.jsx     module prefix, no role
-❌ pages/client/moderators/components/ClientModeratorTable.jsx   role prefix — forbidden
+✅ pages/franchisor/moderators/components/ModeratorTable.jsx     module prefix, no role
+❌ pages/franchisor/moderators/components/FranchisorModeratorTable.jsx   role prefix — forbidden
 ❌ pages/admin/pipeline/components/FranchisePipelineFilter.jsx   folder is already pipeline/
 ❌ pages/shared/auth/components/BackLink.jsx                     missing module prefix → AuthBackLink
 ```
 
 - **Page files are the one exception to the no-role-prefix rule.** When the same module exists for
   more than one role, the page file keeps the role prefix so import names stay unique and match the
-  filename: `admin/dashboard/AdminDashboard.jsx`, `client/dashboard/ClientDashboard.jsx`,
+  filename: `admin/dashboard/AdminDashboard.jsx`, `franchisor/dashboard/FranchisorDashboard.jsx`,
   `user/dashboard/UserDashboard.jsx`. **Components inside those modules still drop it** —
   `components/DashboardHeading.jsx`, never `components/AdminDashboardHeading.jsx`.
 - **The page file name matches its folder** where the module has only one page and one role:
@@ -106,10 +109,10 @@ other hand, tells a reader at a glance which module a component belongs to once 
 | --------------------------------- | ------------------------ | ------------------------------------------------- |
 | Config, lookup maps, option lists | `SCREAMING_SNAKE_CASE`   | `STATUS_STYLES`, `ROLES`, `PIPELINE_STAGES`       |
 | Seed / mock data, style objects   | `camelCase`              | `initialModerators`, `initialFilters`, `cardData` |
-| Handler inside a component        | `handleX`                | `handleSubmit`, `handleAddClient`                 |
+| Handler inside a component        | `handleX`                | `handleSubmit`, `handleAddFranchisor`                 |
 | Prop that receives a handler      | `onX`                    | `onClose`, `onAddModerator`                       |
 | Boolean                           | reads as a question      | `isOpen`, `hasMore`, `isDragging`                 |
-| Narrowed list                     | `filteredX` / `visibleX` | `filteredClients`, `visibleMembers`               |
+| Narrowed list                     | `filteredX` / `visibleX` | `filteredFranchisors`, `visibleMembers`               |
 
 ---
 
@@ -119,7 +122,7 @@ other hand, tells a reader at a glance which module a component belongs to once 
 child could not take, or a real meaning? If not, delete it.
 
 - **A component that always renders inside a container adds no wrapper of its own** — return a
-  Fragment `<>...</>`. See `RecentActivity.jsx` (parent supplies `<Card>`) and `ClientManagement.jsx`.
+  Fragment `<>...</>`. See `RecentActivity.jsx` (parent supplies `<Card>`) and `FranchisorManagement.jsx`.
 - **Never wrap a child just to give it a class** it could accept via `className`.
 - **Never nest a single-child div inside a single-child div.** Collapse into one element.
 - Never wrap a single element in a Fragment.
@@ -157,7 +160,7 @@ row, a grid cell, a positioning context. Do not rename every `div` to `section`.
 | `<aside>`               | Tangential or dismissible side content                | `ApplicationNotice.jsx`                            |
 | `<form>`                | Anything submitted — always with `onSubmit`           | Auth forms, add/edit modals                        |
 | `<label>`               | Every form control, always                            | `Input`, `Select`, `SegmentedControl`              |
-| `<table>`               | Real tabular data only                                | `LeadsPerClient.jsx`                               |
+| `<table>`               | Real tabular data only                                | `LeadsPerFranchisor.jsx`                               |
 | `<div>`                 | Pure layout                                           | Avatar+name rows, overlay backdrops                |
 
 **Headings follow a real hierarchy, never chosen for size:** `h1` page title (one per page, inside
@@ -175,8 +178,8 @@ duplicates, and adding another makes it worse.
 
 - **Used in 2+ files, same meaning** → its own file in the narrowest shared scope
   (`components/shared/` if app-wide, the feature's `components/` if feature-wide).
-- **Used only inside one file** → a local `const` in that file. `StatusPill` in `LeadsPerClient.jsx`
-  and `getHealthColor` in `ClientTable.jsx` are used twice each, in one file, and stay there.
+- **Used only inside one file** → a local `const` in that file. `StatusPill` in `LeadsPerFranchisor.jsx`
+  and `getHealthColor` in `FranchisorTable.jsx` are used twice each, in one file, and stay there.
   Do **not** promote them "just in case".
 - **Used once** → inline it. Never create a component for a single piece of markup.
 - **Never split a page into components just to shorten the file.** Split on a real boundary:
@@ -190,8 +193,10 @@ alike today will drift apart tomorrow.
 ## 4.2 What already exists — use it, don't rebuild it
 
 **`components/shared/`** — small primitives:
-`Button` · `Input` · `Select` · `Card` · `Badge` · `Avatar` · `Dropdown` · `ProgressBar` ·
+`Button` · `ActionMenu` (row actions in a table) · `Input` · `Select` · `Card` · `Badge` · `Avatar` · `Dropdown` · `ProgressBar` ·
 `FileUpload` · `SegmentedControl` · `Toggle` · `Table` · `Breadcrumb`
+
+Table columns are equal width and left aligned; `DataTable` handles it. Do not set `grow`, `width` or `right` on a column.
 
 **`components/modals/`** — cross-module modals: `DeleteModal` · `MakeRequestModal`
 
@@ -336,9 +341,9 @@ longer class strings.
 |---|---|---|
 | `primary` *(default)* | Filled orange CTA | `bg-(--color-primary) text-white` |
 | `bare` | No fill — the caller styles it | nothing |
-| `menuTrigger` | The `⋯` button that opens a `Dropdown` | its own padding + width |
+| `menuTrigger` | The "Action" button inside `ActionMenu` | border, padding, open state |
 | `menuItem` | A row inside a `Dropdown` | row padding, hover, text style |
-| `menuItemDanger` | A destructive row inside a `Dropdown` | `menuItem` + top border + red text |
+| `menuItemDanger` | A destructive row inside a `Dropdown` | `menuItem` + red text |
 
 Five variants, covering 20 of the 35 current call sites. The rest — modal close buttons, the
 quick-action tiles, the "View all" link — stay `bare` plus a `className`, because they are genuinely
@@ -480,22 +485,22 @@ Do not copy these patterns; correct them when you're already in the file.
 - Modals still live in module `components/` folders. Move module-only modals into the module's
   `modals/` folder: `moderators/components/AddEditModeratorModal.jsx` → `moderators/modals/ModeratorAddEditModal.jsx`.
 - Static data sits in three different places — `dashboard/data/activityData.js`,
-  `client-management/components/clientsData.js`, `pipeline/components/pipelineApplicants.js`.
+  `franchisor-management/components/franchisorsData.js`, `pipeline/components/pipelineApplicants.js`.
   All should be `<module>/utils/data.js`.
-- `client/franchisee/component/` is singular — rename to `components/`.
+- `franchisor/franchisee/component/` is singular — rename to `components/`.
 - Several pages hold their mock data inline in the page file (`AdminDashboard.jsx`, `Moderators.jsx`,
   `FDD.jsx`). Move it to the module's `utils/data.js`.
 
 **Duplication** — 19 file pairs are byte-identical:
 
-- `admin/messages/**` and `client/messages/**` — the entire tree, including `Messages.jsx`
+- `admin/messages/**` and `franchisor/messages/**` — the entire tree, including `Messages.jsx`
 - `admin/pipeline/components/scorecard/**` and `user/dashboard/components/scorecard/**`
-- `admin/fdd/components/FddTable.jsx` and `client/fdd/components/ClientFddTable.jsx`
+- `admin/fdd/components/FddTable.jsx` and `franchisor/fdd/components/FranchisorFddTable.jsx`
   → Move to `components/global/` and delete the copies.
 
 **Naming**
 
-- `client/**` uses `Client*` role prefixes throughout (`ClientModeratorTable`, `ClientFddHeading`) — drop them.
+- `franchisor/**` uses `Franchisor*` role prefixes throughout (`FranchisorModeratorTable`, `FranchisorFddHeading`) — drop them.
 - `admin/pipeline/components/` mixes four conventions: `FranchisePipelineFilter`,
   `PipelineStageOverview`, `AdminPipelineStageOverview`, `StatsCard`.
 - `AdminInlineLocationMap.jsx` and `AdminLocationAssignModal.jsx` sit inside `user/dashboard/`.
@@ -514,7 +519,7 @@ Do not copy these patterns; correct them when you're already in the file.
 **Size**
 
 - `shared/auth/components/LocationAssign.jsx` is 1187 lines.
-- `ModeratorTable.jsx` / `ClientTable.jsx` hold ~110-line `columns` arrays inside the component body.
+- `ModeratorTable.jsx` / `FranchisorTable.jsx` hold ~110-line `columns` arrays inside the component body.
 - `console.log` in `admin/fdd/FDD.jsx`; `alert()` in `AdminPipelineStageOverview.jsx`.
 
 ---

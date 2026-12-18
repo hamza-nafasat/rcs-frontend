@@ -81,6 +81,24 @@ const MapDataModal = ({
 
   const hasAnything = franchises.length > 0 || areas.length > 0;
 
+  // one dialog at a time
+  if (isClearConfirmOpen) {
+    return (
+      <DeleteModal
+        isOpen
+        onClose={() => setIsClearConfirmOpen(false)}
+        onConfirm={() => {
+          onClearAll();
+          setIsClearConfirmOpen(false);
+        }}
+        heading="Clear All Data"
+        text="Are you sure you want to clear every franchise and area from the map? This action cannot be undone."
+        confirmText="Clear"
+        className="z-10001"
+      />
+    );
+  }
+
   return (
     <div
       className="fixed inset-0 flex items-center justify-center p-4"
@@ -286,19 +304,6 @@ const MapDataModal = ({
           </button>
         </footer>
       </div>
-
-      <DeleteModal
-        isOpen={isClearConfirmOpen}
-        onClose={() => setIsClearConfirmOpen(false)}
-        onConfirm={() => {
-          onClearAll();
-          setIsClearConfirmOpen(false);
-        }}
-        heading="Clear All Data"
-        text="Are you sure you want to clear every franchise and area from the map? This action cannot be undone."
-        confirmText="Clear"
-        className="z-10001"
-      />
     </div>
   );
 };

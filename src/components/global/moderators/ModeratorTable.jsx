@@ -1,10 +1,10 @@
 import { useState } from "react";
 import DataTable from "../DataTable";
 import toast from "react-hot-toast";
-import { ChevronDown, Eye, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, Eye, Pencil, Trash2 } from "lucide-react";
 import Avatar from "../../shared/Avatar";
 import Button from "../../shared/Button";
-import Dropdown from "../../shared/Dropdown";
+import ActionMenu from "../../shared/ActionMenu";
 import DeleteModal from "../../modals/DeleteModal";
 import ModeratorAddEditModal from "../../modals/ModeratorAddEditModal";
 import ModeratorDetailsModal from "../../modals/ModeratorDetailsModal";
@@ -16,8 +16,6 @@ const buildColumns = ({ setMemberToEdit, setViewMember, setMemberToRemove }) => 
     name: "Member",
     selector: (row) => row.fullName,
     sortable: true,
-    minWidth: "240px",
-    grow: 2,
     cell: (row) => (
       <div className="flex min-w-0 items-center gap-2">
         <Avatar name={row.fullName} src={row.image?.url} size={32} rounded="rounded-lg" color="#f2b233" />
@@ -31,13 +29,11 @@ const buildColumns = ({ setMemberToEdit, setViewMember, setMemberToRemove }) => 
   {
     name: "Role",
     selector: () => "Moderator",
-    grow: 1,
   },
   {
     name: "Status",
     selector: (row) => row.status,
     sortable: true,
-    grow: 1,
     cell: (row) => {
       const { label, pill, dot } = MODERATOR_STATUS[row.status] ?? MODERATOR_STATUS.inactive;
 
@@ -55,43 +51,29 @@ const buildColumns = ({ setMemberToEdit, setViewMember, setMemberToRemove }) => 
     name: "Joined",
     selector: (row) => row.createdAt,
     sortable: true,
-    minWidth: "160px",
-    grow: 1,
     cell: (row) => new Date(row.createdAt).toLocaleDateString(),
   },
   {
-    name: <div className="pr-5">Actions</div>,
-    width: "90px",
-    right: true,
+    name: "Actions",
+    minWidth: "130px",
     cell: (row) => (
-      <div className="flex justify-end pr-6">
-        <Dropdown
-          align="right"
-          portalClassName="max-w-12"
-          trigger={
-            <Button variant="menuTrigger">
-              <MoreHorizontal size={18} />
-            </Button>
-          }
-        >
-          <Button variant="menuItem" onClick={() => setMemberToEdit(row)}>
-            <Pencil size={16} className="mt-0.5" />
-            Edit
-          </Button>
-          <Button variant="menuItem" onClick={() => setViewMember(row)}>
-            <Eye size={16} className="mt-0.5" />
-            View
-          </Button>
-          <Button variant="menuItemDanger" onClick={() => setMemberToRemove(row)}>
-            <Trash2 size={16} className="shrink-0" />
-            Delete
-          </Button>
-        </Dropdown>
-      </div>
+      <ActionMenu>
+        <Button variant="menuItem" onClick={() => setMemberToEdit(row)}>
+          <Pencil size={16} className="mt-0.5" />
+          Edit
+        </Button>
+        <Button variant="menuItem" onClick={() => setViewMember(row)}>
+          <Eye size={16} className="mt-0.5" />
+          View
+        </Button>
+        <Button variant="menuItemDanger" onClick={() => setMemberToRemove(row)}>
+          <Trash2 size={16} className="shrink-0" />
+          Delete
+        </Button>
+      </ActionMenu>
     ),
     ignoreRowClick: true,
     allowOverflow: true,
-    button: true,
   },
 ];
 

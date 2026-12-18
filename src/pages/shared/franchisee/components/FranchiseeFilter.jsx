@@ -3,7 +3,7 @@ import Input from "../../../../components/shared/Input";
 import Select from "../../../../components/shared/Select";
 import { FRANCHISE_STATUS_OPTIONS } from "../../../../utils/franchiseStatus";
 
-const FranchiseeFilter = ({ filters, setFilters, clientOptions, className = "" }) => {
+const FranchiseeFilter = ({ filters, setFilters, franchisorOptions, className = "" }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
@@ -11,7 +11,7 @@ const FranchiseeFilter = ({ filters, setFilters, clientOptions, className = "" }
 
   return (
     <section
-      className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${clientOptions ? "lg:grid-cols-[40fr_30fr_30fr]" : "lg:grid-cols-[70fr_30fr]"} ${className}`}
+      className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${franchisorOptions ? "lg:grid-cols-[40fr_30fr_30fr]" : "lg:grid-cols-[70fr_30fr]"} ${className}`}
     >
       {/* Applicant */}
       <Input
@@ -23,14 +23,14 @@ const FranchiseeFilter = ({ filters, setFilters, clientOptions, className = "" }
         icon={<Search size={16} />}
       />
 
-      {/* Client, admin only */}
-      {clientOptions && (
+      {/* Franchisor, admin only */}
+      {franchisorOptions && (
         <Select
           label="Franchisor"
-          name="client"
-          value={filters.client}
+          name="franchisor"
+          value={filters.franchisor}
           onChange={handleChange}
-          options={clientOptions}
+          options={franchisorOptions}
           placeholder="All Franchisors"
           multiple
           searchable
