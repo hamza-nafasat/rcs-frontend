@@ -196,6 +196,12 @@ alike today will drift apart tomorrow.
 `Button` · `ActionMenu` (row actions in a table) · `Input` · `Select` · `Card` · `Badge` · `Avatar` · `Dropdown` · `ProgressBar` ·
 `FileUpload` · `SegmentedControl` · `Toggle` · `Table` · `Breadcrumb`
 
+**One action is a button, two or more are a dropdown.** Never open a menu that holds a single option.
+In a table wrap the row actions in `ActionMenu`; it counts the visible ones and picks the right look itself.
+
+**A notification opens the page it is about.** A new kind needs its page in `src/utils/notificationLink.js`,
+for every role that receives it. Only "View all notifications" opens the full list.
+
 Table columns are equal width and left aligned; `DataTable` handles it. Do not set `grow`, `width` or `right` on a column.
 
 **`components/modals/`** — cross-module modals: `DeleteModal` · `MakeRequestModal`
@@ -341,7 +347,7 @@ longer class strings.
 |---|---|---|
 | `primary` *(default)* | Filled orange CTA | `bg-(--color-primary) text-white` |
 | `bare` | No fill — the caller styles it | nothing |
-| `menuTrigger` | The "Action" button inside `ActionMenu` | border, padding, open state |
+| `menuTrigger` | The "Action" button, or the single action, inside `ActionMenu` | border, padding, open state |
 | `menuItem` | A row inside a `Dropdown` | row padding, hover, text style |
 | `menuItemDanger` | A destructive row inside a `Dropdown` | `menuItem` + red text |
 

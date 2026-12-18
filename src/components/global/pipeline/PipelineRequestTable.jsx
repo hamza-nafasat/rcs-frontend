@@ -1,102 +1,89 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import DataTable from "../DataTable";
 import { Eye, FileText, Paperclip, Pencil, Trash2 } from "lucide-react";
 import Badge from "../../shared/Badge";
 import Button from "../../shared/Button";
 import ActionMenu from "../../shared/ActionMenu";
 import DeleteModal from "../../modals/DeleteModal";
+import { REQUESTS_HASH } from "../../../utils/notificationLink";
 import { statusOf } from "../../../utils/requestStatus";
 
-const buildColumns = ({ onView, onEdit, onAsk }) => {
-  // one action needs no menu
-  const hasMenu = Boolean(onEdit || onAsk);
+const buildColumns = ({ onView, onEdit, onAsk }) => [
+  {
+    name: "Title",
+    selector: (row) => row.title,
+    sortable: false,
+    cell: (row) => <p className="wrap-break-word font-semibold text-subject">{row.title}</p>,
+  },
+  {
+    name: "Message",
+    selector: (row) => row.message,
+    cell: (row) => <p className="wrap-break-word text-tablecell">{row.message}</p>,
+  },
+  {
+    name: "Attachments",
+    selector: (row) => row.attachments?.length ?? 0,
+    sortable: true,
+    cell: (row) => {
+      const attachments = row.attachments ?? [];
+      if (attachments.length === 0) return <span className="text-muted">—</span>;
 
-  return [
-    {
-      name: "Title",
-      selector: (row) => row.title,
-      sortable: false,
-      cell: (row) => <p className="wrap-break-word font-semibold text-subject">{row.title}</p>,
+      return (
+        <span className="flex min-w-0 items-center gap-1.5 text-tablecell">
+          <Paperclip size={14} className="shrink-0 text-muted" />
+          <span className="min-w-0 wrap-break-word">{attachments[0].name}</span>
+          {attachments.length > 1 && <span className="shrink-0 text-muted">+{attachments.length - 1}</span>}
+        </span>
+      );
     },
-    {
-      name: "Message",
-      selector: (row) => row.message,
-      cell: (row) => <p className="wrap-break-word text-tablecell">{row.message}</p>,
+  },
+  {
+    name: "Status",
+    selector: (row) => row.status,
+    sortable: true,
+    cell: (row) => {
+      const { label, color } = statusOf(row.status);
+      return <Badge text={label} dotColor={color} />;
     },
-    {
-      name: "Attachments",
-      selector: (row) => row.attachments?.length ?? 0,
-      sortable: true,
-      cell: (row) => {
-        const attachments = row.attachments ?? [];
-        if (attachments.length === 0) return <span className="text-muted">—</span>;
+  },
+  {
+    name: "Sent On",
+    selector: (row) => row.createdAt,
+    sortable: true,
+    cell: (row) => <p className="text-tablecell">{new Date(row.createdAt).toLocaleDateString()}</p>,
+  },
+  {
+    name: "Actions",
+    minWidth: "130px",
+    cell: (row) => (
+      <ActionMenu>
+        {onView && (
+          <Button variant="menuItem" onClick={() => onView(row)}>
+            <Eye size={16} className="mt-0.5" />
+            View
+          </Button>
+        )}
 
-        return (
-          <span className="flex min-w-0 items-center gap-1.5 text-tablecell">
-            <Paperclip size={14} className="shrink-0 text-muted" />
-            <span className="min-w-0 wrap-break-word">{attachments[0].name}</span>
-            {attachments.length > 1 && <span className="shrink-0 text-muted">+{attachments.length - 1}</span>}
-          </span>
-        );
-      },
-    },
-    {
-      name: "Status",
-      selector: (row) => row.status,
-      sortable: true,
-      cell: (row) => {
-        const { label, color } = statusOf(row.status);
-        return <Badge text={label} dotColor={color} />;
-      },
-    },
-    {
-      name: "Sent On",
-      selector: (row) => row.createdAt,
-      sortable: true,
-      cell: (row) => <p className="text-tablecell">{new Date(row.createdAt).toLocaleDateString()}</p>,
-    },
-    {
-      name: "Actions",
-      minWidth: "130px",
-      cell: (row) =>
-        hasMenu ? (
-          <ActionMenu>
-            {onView && (
-              <Button variant="menuItem" onClick={() => onView(row)}>
-                <Eye size={16} className="mt-0.5" />
-                View
-              </Button>
-            )}
+        {onEdit && (
+          <Button variant="menuItem" onClick={() => onEdit(row)}>
+            <Pencil size={16} className="mt-0.5" />
+            Edit
+          </Button>
+        )}
 
-            {onEdit && (
-              <Button variant="menuItem" onClick={() => onEdit(row)}>
-                <Pencil size={16} className="mt-0.5" />
-                Edit
-              </Button>
-            )}
-
-            {onAsk && (
-              <Button variant="menuItemDanger" onClick={() => onAsk(row)}>
-                <Trash2 size={16} className="shrink-0" />
-                Delete
-              </Button>
-            )}
-          </ActionMenu>
-        ) : (
-          <button
-            type="button"
-            onClick={() => onView?.(row)}
-            aria-label={`View ${row.title}`}
-            className="-ml-2 rounded-lg p-2 text-muted transition hover:bg-active hover:text-primary"
-          >
-            <Eye size={18} />
-          </button>
-        ),
-      ignoreRowClick: true,
-      allowOverflow: true,
-    },
-  ];
-};
+        {onAsk && (
+          <Button variant="menuItemDanger" onClick={() => onAsk(row)}>
+            <Trash2 size={16} className="shrink-0" />
+            Delete
+          </Button>
+        )}
+      </ActionMenu>
+    ),
+    ignoreRowClick: true,
+    allowOverflow: true,
+  },
+];
 
 const PipelineRequestTable = ({
   requests = [],
@@ -110,6 +97,16 @@ const PipelineRequestTable = ({
   className = "",
 }) => {
   const [requestToDelete, setRequestToDelete] = useState(null);
+  const { hash, key } = useLocation();
+  const sectionRef = useRef(null);
+  const scrolledKeyRef = useRef(null);
+
+  // once per click, never on refetch
+  useEffect(() => {
+    if (hash !== REQUESTS_HASH || isLoading || scrolledKeyRef.current === key) return;
+    scrolledKeyRef.current = key;
+    sectionRef.current?.scrollIntoView();
+  }, [hash, key, isLoading]);
 
   const handleConfirm = () => {
     onDelete?.(requestToDelete);
@@ -117,7 +114,7 @@ const PipelineRequestTable = ({
   };
 
   return (
-    <section className={`flex flex-col gap-4 rounded-2xl border color-border bg-white p-5 ${className}`}>
+    <section ref={sectionRef} className={`flex flex-col gap-4 rounded-2xl border color-border bg-white p-5 ${className}`}>
       <header className="flex items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-info">
           <FileText size={18} className="text-info" />

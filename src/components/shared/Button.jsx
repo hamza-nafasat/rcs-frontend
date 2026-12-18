@@ -23,6 +23,7 @@ const VARIANT_CLASSES = {
 
 // padding inside keeps rows clickable
 const VARIANT_TEXT_CLASSES = {
+  menuTrigger: "flex gap-2",
   menuItem:
     "flex w-full px-3 py-2 h-full gap-2 text-sm text-gray-700 transition hover:bg-gray-100",
   menuItemDanger:

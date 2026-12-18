@@ -1,7 +1,5 @@
-import { MoreVertical, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import Avatar from "../../../shared/Avatar";
-import Button from "../../../shared/Button";
-import Dropdown from "../../../shared/Dropdown";
 
 // preview when there are no words
 const ATTACHMENT_PREVIEW = {
@@ -38,23 +36,15 @@ const ConversationItem = ({ conversation, isSelected, onSelect, onDelete }) => {
         )}
       </button>
 
-      <Dropdown
-        align="right"
-        trigger={
-          <Button
-            variant="bare"
-            aria-label="Conversation options"
-            className="shrink-0 rounded-lg p-1! text-gray-400 hover:text-gray-600"
-          >
-            <MoreVertical size={16} />
-          </Button>
-        }
+      <button
+        type="button"
+        onClick={() => onDelete?.(conversation)}
+        aria-label={`Delete conversation with ${contact?.fullName}`}
+        title="Delete conversation"
+        className="shrink-0 cursor-pointer rounded-lg p-2 text-muted transition hover:bg-red-50 hover:text-red-600"
       >
-        <Button variant="menuItemDanger" onClick={() => onDelete?.(conversation)}>
-          <Trash2 size={16} className="shrink-0" />
-          Delete conversation
-        </Button>
-      </Dropdown>
+        <Trash2 size={16} />
+      </button>
     </div>
   );
 };

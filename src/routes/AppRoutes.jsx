@@ -68,7 +68,7 @@ const AppRoutes = () => {
             <Route path="franchisee" element={<Franchisee />} />
             <Route path="support" element={<AdminSupport />} />
             <Route path="settings" element={<Settings />} />
-            <Route path="notifications" element={<Notifications />} />
+            <Route path="notifications" element={<Notifications type="admin" />} />
             <Route path="pipeline" element={<AdminPipeline />} />
             <Route path="pipeline/declined" element={<PipelineDeclined />} />
             <Route path="pipeline/:id" element={<AdminApplicantDetailPage />} />
@@ -90,7 +90,7 @@ const AppRoutes = () => {
               <Route path="moderators" element={<FranchisorModerators />} />
             </Route>
             <Route path="settings" element={<Settings />} />
-            <Route path="notifications" element={<Notifications />} />
+            <Route path="notifications" element={<Notifications type="franchisor" />} />
             <Route path="support" element={<FranchisorSupport />} />
             <Route path="messages" element={<Messages />} />
             <Route path="franchisee" element={<Franchisee />} />
@@ -103,7 +103,7 @@ const AppRoutes = () => {
             <Route index element={<Application />} />
             <Route path="fdd" element={<UserFdd />} />
             <Route path="messages" element={<Messages />} />
-            <Route path="notifications" element={<Notifications />} />
+            <Route path="notifications" element={<Notifications type="user" />} />
             <Route path="settings" element={<Settings />} />
           </Route>
         </Route>

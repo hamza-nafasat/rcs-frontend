@@ -1,6 +1,6 @@
 import NotificationItem from "./NotificationItem";
 
-const NotificationList = ({ notifications, emptyText = "No notifications yet", onMarkRead, onDelete }) => {
+const NotificationList = ({ notifications, emptyText = "No notifications yet", onOpen, onMarkRead, onDelete }) => {
   if (notifications.length === 0) {
     return (
       <section className="rounded-2xl border color-border bg-white p-10 text-center">
@@ -15,6 +15,7 @@ const NotificationList = ({ notifications, emptyText = "No notifications yet", o
         <NotificationItem
           key={notification._id}
           notification={notification}
+          onOpen={onOpen}
           onMarkRead={onMarkRead}
           onDelete={onDelete}
         />

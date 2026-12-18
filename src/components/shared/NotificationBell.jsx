@@ -6,6 +6,7 @@ import Dropdown from "./Dropdown";
 import Button from "./Button";
 import CountBadge from "./CountBadge";
 import { readNotification } from "../../utils/notificationCatalog";
+import { notificationPath } from "../../utils/notificationLink";
 import { formatRelativeTime } from "../../utils/formatTime";
 import { onSocketEvent } from "../../utils/socket";
 import { SOCKET_EVENTS } from "../../configs/constants";
@@ -39,7 +40,7 @@ const NotificationBell = ({ type = "admin" }) => {
   const unreadLabel = unreadCount > 99 ? "99+" : unreadCount;
 
   const handleSelect = async (notification) => {
-    navigate(notificationsPath);
+    navigate(notificationPath(notification, type));
     if (notification?.isRead) return;
 
     try {

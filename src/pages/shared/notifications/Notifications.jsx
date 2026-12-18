@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import NotificationHeading from "./components/NotificationHeading";
 import NotificationTabs from "./components/NotificationTabs";
 import NotificationList from "./components/NotificationList";
 import Loader from "../../../components/shared/Loader";
+import { notificationPath } from "../../../utils/notificationLink";
 import {
   useDeleteNotificationMutation,
   useGetMyNotificationsQuery,
@@ -18,7 +20,8 @@ const EMPTY_TEXT = {
   read: "Nothing read yet",
 };
 
-const Notifications = () => {
+const Notifications = ({ type = "admin" }) => {
+  const navigate = useNavigate();
   const { data, isLoading } = useGetMyNotificationsQuery();
   const [markNotificationRead] = useMarkNotificationReadMutation();
   const [markAllNotificationsRead, { isLoading: isMarkingAll }] = useMarkAllNotificationsReadMutation();
@@ -42,6 +45,11 @@ const Notifications = () => {
     } catch (error) {
       console.error("Mark notification read error:", error);
     }
+  };
+
+  const handleOpen = (notification) => {
+    navigate(notificationPath(notification, type));
+    if (!notification?.isRead) handleMarkRead(notification?._id);
   };
 
   const handleMarkAllRead = async () => {
@@ -84,6 +92,7 @@ const Notifications = () => {
         <NotificationList
           notifications={filteredNotifications}
           emptyText={emptyText}
+          onOpen={handleOpen}
           onMarkRead={handleMarkRead}
           onDelete={handleDelete}
         />

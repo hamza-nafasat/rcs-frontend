@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 
 const Dashboard = ({ children, title, type = "admin" }) => {
+  const { pathname } = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -25,7 +26,8 @@ const Dashboard = ({ children, title, type = "admin" }) => {
         />
 
         <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6">
-          {children ?? <Outlet />}
+          {/* another applicant starts fresh */}
+          {children ?? <Outlet key={pathname} />}
         </main>
       </div>
     </div>

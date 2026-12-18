@@ -80,7 +80,7 @@ const buildColumns = ({ onView, onViewFdd, showFranchisor }) => [
       <ActionMenu ariaLabel={`Actions for ${fullName(row)}`}>
         <Button variant="menuItem" onClick={() => onView?.(row)}>
           <Eye size={16} className="mt-0.5" />
-          View Franchisee
+          View
         </Button>
 
         {/* the signed copy is judged after the wait */}
