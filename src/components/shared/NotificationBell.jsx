@@ -32,7 +32,7 @@ const NotificationBell = ({ type = "admin" }) => {
     [dispatch],
   );
 
-  const notificationsPath = `/${type}/dashboard/notifications`;
+  const notificationsPath = `/dashboard/${type}/notifications`;
   const notifications = data?.data?.notifications ?? [];
   const unreadCount = data?.data?.unreadCount ?? 0;
   const recent = notifications.slice(0, RECENT_LIMIT);
