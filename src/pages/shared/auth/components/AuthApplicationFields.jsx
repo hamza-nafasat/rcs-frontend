@@ -46,7 +46,7 @@ const SECTION_INFO = {
         text: "The number on your credit report. Lenders use it to set your interest rate. Most banks let you check it for free.",
       },
     ],
-    footnote: "Only our review team sees these numbers. We never show them to other clients or applicants.",
+    footnote: "Only our review team sees these numbers. We never show them to other franchisors or applicants.",
   },
 
   experience: {
@@ -110,11 +110,11 @@ const AuthApplicationFields = ({ form, onChange, onSelect, disabled = false, acc
 
   return (
     <div className="grid grid-cols-1 items-stretch gap-4">
-      {/* Who you are */}
+      {/* You and your restaurant */}
       <FormSection
         icon={User}
         iconClassName="text-secondary"
-        title="About You"
+        title="About Franchisor"
         description="Who we will be dealing with day to day."
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -205,70 +205,72 @@ const AuthApplicationFields = ({ form, onChange, onSelect, disabled = false, acc
             </div>
           </>
         )}
-      </FormSection>
 
-      {/* The restaurant itself */}
-      <FormSection
-        icon={Utensils}
-        iconClassName="text-info"
-        title="Your Restaurant"
-        description="The brand you are bringing to RCS."
-        info={SECTION_INFO.restaurant}
-      >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Input
-            name="restaurantName"
-            label="Restaurant Name *"
-            labelClassName={fieldLabel}
-            placeholder="e.g. The Harbor Kitchen"
-            value={form.restaurantName}
-            onChange={onChange}
+        {/* The restaurant itself */}
+        <FormSection
+          variant="plain"
+          icon={Utensils}
+          iconClassName="text-info"
+          title="Your Restaurant"
+          description="The brand you are bringing to RCS."
+          info={SECTION_INFO.restaurant}
+          className="mt-5 border-t color-border pt-5"
+        >
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Input
+              name="restaurantName"
+              label="Restaurant Name *"
+              labelClassName={fieldLabel}
+              placeholder="e.g. The Harbor Kitchen"
+              value={form.restaurantName}
+              onChange={onChange}
+              disabled={disabled}
+              className={inputClassName}
+              hint="The name customers know"
+              required
+            />
+
+            <Input
+              name="restaurantCuisine"
+              label="Main Cuisine *"
+              labelClassName={fieldLabel}
+              placeholder="e.g. Italian"
+              value={form.restaurantCuisine}
+              onChange={onChange}
+              disabled={disabled}
+              className={inputClassName}
+              hint="What you are known for"
+              required
+            />
+
+            <Input
+              name="healthScore"
+              type="number"
+              min="0"
+              max="100"
+              label="Health Score *"
+              labelClassName={fieldLabel}
+              placeholder="0 - 100"
+              value={form.healthScore}
+              onChange={onChange}
+              disabled={disabled}
+              className={inputClassName}
+              hint="Your latest hygiene rating"
+              required
+            />
+          </div>
+
+          <SegmentedControl
+            label="How is the business doing?"
+            labelClassName="normal-case"
+            value={form.status}
+            onChange={(value) => onSelect("status", value)}
+            options={CLIENT_STATUS_OPTIONS}
+            hint="Your own honest view"
             disabled={disabled}
-            className={inputClassName}
-            hint="The name customers know"
-            required
+            className="mt-3"
           />
-
-          <Input
-            name="restaurantCuisine"
-            label="Main Cuisine *"
-            labelClassName={fieldLabel}
-            placeholder="e.g. Italian"
-            value={form.restaurantCuisine}
-            onChange={onChange}
-            disabled={disabled}
-            className={inputClassName}
-            hint="What you are known for"
-            required
-          />
-
-          <Input
-            name="healthScore"
-            type="number"
-            min="0"
-            max="100"
-            label="Health Score *"
-            labelClassName={fieldLabel}
-            placeholder="0 - 100"
-            value={form.healthScore}
-            onChange={onChange}
-            disabled={disabled}
-            className={inputClassName}
-            hint="Your latest hygiene rating"
-            required
-          />
-        </div>
-
-        <SegmentedControl
-          label="How is the business doing?"
-          labelClassName="normal-case"
-          value={form.status}
-          onChange={(value) => onSelect("status", value)}
-          options={CLIENT_STATUS_OPTIONS}
-          hint="Your own honest view"
-          disabled={disabled}
-          className="mt-3"
-        />
+        </FormSection>
       </FormSection>
 
       {/* Money behind the business */}

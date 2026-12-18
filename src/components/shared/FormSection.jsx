@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { Info, X } from "lucide-react";
 
+// plain sits inside another box
+const VARIANTS = {
+  boxed: { section: "h-full rounded-xl border color-border bg-white p-4 sm:p-5", Heading: "h2" },
+  plain: { section: "", Heading: "h3" },
+};
+
 // the long explanation lives behind the icon
 const SectionInfoModal = ({ title, info, onClose }) => {
   // escape closes it like any overlay
@@ -66,17 +72,27 @@ const SectionInfoModal = ({ title, info, onClose }) => {
   );
 };
 
-const FormSection = ({ icon: Icon, iconClassName = "", title, description, info, children }) => {
+const FormSection = ({
+  icon: Icon,
+  iconClassName = "",
+  title,
+  description,
+  info,
+  variant = "boxed",
+  className = "",
+  children,
+}) => {
   const [isInfoOpen, setIsInfoOpen] = useState(false);
+  const { section, Heading } = VARIANTS[variant] ?? VARIANTS.boxed;
 
   return (
-    <section className="h-full rounded-xl border color-border bg-white p-4 sm:p-5">
+    <section className={`${section} ${className}`}>
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-tertiary">
+          <Heading className="flex items-center gap-2 text-sm font-semibold text-tertiary">
             {Icon && <Icon size={16} className={iconClassName} />}
             {title}
-          </h2>
+          </Heading>
 
           {description && <p className="mt-1 text-xs leading-relaxed text-secondary">{description}</p>}
         </div>

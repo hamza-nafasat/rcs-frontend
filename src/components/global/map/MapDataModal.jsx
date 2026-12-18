@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Building2, CircleDot, Layers, MapPin, Pencil, Ruler, Trash2, X } from "lucide-react";
+import { Building2, CircleDot, Layers, MapPin, Pencil, PenTool, Ruler, Trash2, X } from "lucide-react";
 import DeleteModal from "../../modals/DeleteModal";
-import { AREA_COLORS, circleAreaKm2 } from "../../../utils/mapHelpers";
+import { AREA_COLORS, getAreaSizeKm2, isDrawnArea } from "../../../utils/mapHelpers";
 import { formatAreaSize, formatMiles } from "../../../utils/distance";
 
 const TAB_FRANCHISES = "franchises";
@@ -200,11 +200,13 @@ const MapDataModal = ({
               <EmptyState
                 icon={CircleDot}
                 title="No areas yet"
-                hint="Use Add Area, search the place it centres on, then set its radius."
+                hint="Use Add Area to draw one on the map, or to circle a searched place."
               />
             ) : (
               areas.map((area, index) => {
                 const color = AREA_COLORS[index % AREA_COLORS.length];
+                const isDrawn = isDrawnArea(area);
+                const AreaIcon = isDrawn ? PenTool : CircleDot;
 
                 return (
                   <article
@@ -217,13 +219,13 @@ const MapDataModal = ({
                           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
                           style={{ backgroundColor: color.badgeBg }}
                         >
-                          <CircleDot size={16} style={{ color: color.stroke }} />
+                          <AreaIcon size={16} style={{ color: color.stroke }} />
                         </span>
 
                         <div className="min-w-0">
                           <p className="truncate text-sm font-bold text-tertiary">{area.name}</p>
                           <p className="truncate text-[11px] text-secondary">
-                            Circle around {coordinates(area.lat, area.lng)}
+                            {isDrawn ? "Drawn around" : "Circle around"} {coordinates(area.lat, area.lng)}
                           </p>
                         </div>
                       </div>
@@ -242,10 +244,14 @@ const MapDataModal = ({
                       </div>
                     </div>
 
-                    {/* what the radius works out to */}
+                    {/* what the shape works out to */}
                     <div className="grid grid-cols-3 gap-3 border-t color-border bg-gray-50/60 px-3.5 py-2.5">
-                      <Stat icon={Ruler} label="Radius" value={formatMiles(area.radiusKm)} />
-                      <Stat icon={Layers} label="Covers" value={formatAreaSize(circleAreaKm2(area.radiusKm))} />
+                      {isDrawn ? (
+                        <Stat icon={PenTool} label="Points" value={area.points.length} />
+                      ) : (
+                        <Stat icon={Ruler} label="Radius" value={formatMiles(area.radiusKm)} />
+                      )}
+                      <Stat icon={Layers} label="Covers" value={formatAreaSize(getAreaSizeKm2(area))} />
                       <Stat icon={Building2} label="Min gap" value={formatMiles(area.distanceKm)} />
                     </div>
                   </article>

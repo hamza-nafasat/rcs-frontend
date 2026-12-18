@@ -13,8 +13,8 @@ import {
   lngToPixel,
   pixelToLat,
   pixelToLng,
-  searchLocation,
 } from "../../utils/mapHelpers";
+import { searchLocation } from "../../utils/placeSearch";
 import { INITIAL_BRANCHES } from "./locationBranches";
 
 const findConflictAt = (point, branches) => {

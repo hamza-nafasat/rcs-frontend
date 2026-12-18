@@ -1,3 +1,5 @@
+import { calcPolygonAreaKm2 } from "./canvasDrawing";
+
 // openstreetmap and esri tiles
 
 export const TILE_SIZE = 256;
@@ -64,6 +66,7 @@ export const serializeMapData = (franchises = [], areas = []) =>
       name: item?.name,
       distanceKm: item?.distanceKm,
       radiusKm: item?.radiusKm,
+      points: item?.points,
       lat: item?.lat,
       lng: item?.lng,
     })),
@@ -104,8 +107,43 @@ export const circleRing = (area) => {
   });
 };
 
+export const MIN_AREA_POINTS = 3;
+
+export const isDrawnArea = (area) => area?.points?.length >= MIN_AREA_POINTS;
+
+// drawn corners or the circle
+export const getAreaOutline = (area) => (isDrawnArea(area) ? area.points : circleRing(area));
+
+export const getAreaSizeKm2 = (area) =>
+  isDrawnArea(area) ? calcPolygonAreaKm2(area.points) : circleAreaKm2(area?.radiusKm);
+
+// which side of a line
+const getTurn = (from, to, point) =>
+  Math.sign((to.lng - from.lng) * (point.lat - from.lat) - (to.lat - from.lat) * (point.lng - from.lng));
+
+const isCrossing = ([a, b], [c, d]) =>
+  getTurn(a, b, c) * getTurn(a, b, d) < 0 && getTurn(c, d, a) * getTurn(c, d, b) < 0;
+
+// a crossed shape has no inside
+export const hasCrossingLines = (points, { isClosed = false } = {}) => {
+  const lines = points.slice(1).map((point, index) => [points[index], point]);
+  if (isClosed) lines.push([points.at(-1), points[0]]);
+  return lines.some((line, index) => lines.slice(index + 1).some((other) => isCrossing(line, other)));
+};
+
+// counts the edges a ray crosses
+const isPointInPolygon = (point, points) =>
+  points.reduce((isInside, from, index) => {
+    const to = points[(index + 1) % points.length];
+    if (from.lat > point.lat === to.lat > point.lat) return isInside;
+
+    const crossingLng = from.lng + ((point.lat - from.lat) / (to.lat - from.lat)) * (to.lng - from.lng);
+    return point.lng < crossingLng ? !isInside : isInside;
+  }, false);
+
 // true distance, not the drawn ring
 export const isPointInArea = (point, area) => {
+  if (point?.lat != null && isDrawnArea(area)) return isPointInPolygon(point, area.points);
   if (point?.lat == null || area?.lat == null || !(area?.radiusKm > 0)) return false;
   return getDistanceKm(point.lat, point.lng, area.lat, area.lng) <= area.radiusKm;
 };
@@ -132,6 +170,21 @@ export const zoomForRadius = (radiusKm, lat, width, height) => {
   return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom));
 };
 
+// street level, buildings still readable
+const PLACE_MAX_ZOOM = 17;
+const BOUNDS_VIEW_PADDING = 1.2;
+
+// an address sits closer than a city
+export const zoomForBounds = (bounds, width, height) => {
+  if (!bounds || !width || !height) return PLACE_MAX_ZOOM;
+
+  const spanX = Math.abs(lngToPixel(bounds.east, 0) - lngToPixel(bounds.west, 0)) * BOUNDS_VIEW_PADDING;
+  const spanY = Math.abs(latToPixel(bounds.south, 0) - latToPixel(bounds.north, 0)) * BOUNDS_VIEW_PADDING;
+  const zoom = Math.floor(Math.log2(Math.min(width / spanX, height / spanY)));
+
+  return Math.max(MIN_ZOOM, Math.min(PLACE_MAX_ZOOM, zoom));
+};
+
 // the area rule this pin breaks
 export const findSpacingViolation = (franchise, franchises = [], areas = []) => {
   if (!franchise || franchise.lat == null || franchise.lng == null) return null;
@@ -154,43 +207,104 @@ export const findSpacingViolation = (franchise, franchises = [], areas = []) => 
   return { area, nearest: nearest.item, distanceKm: nearest.km, requiredKm: area.distanceKm };
 };
 
-export const drawTiles = (ctx, width, height, center, zoom, tileCache, layer = LAYER_STREET) => {
-  const z = Math.round(zoom);
-  const cx = lngToPixel(center.lng, z);
-  const cy = latToPixel(center.lat, z);
-  const offsetX = width / 2 - cx;
-  const offsetY = height / 2 - cy;
+// blurred parents cover loading tiles
+const MAX_PARENT_LEVELS = 8;
 
-  const startTileX = Math.floor(-offsetX / TILE_SIZE);
-  const startTileY = Math.floor(-offsetY / TILE_SIZE);
-  const endTileX = Math.ceil((width - offsetX) / TILE_SIZE);
-  const endTileY = Math.ceil((height - offsetY) / TILE_SIZE);
+// every tile the view touches
+const getVisibleTiles = (width, height, center, zoom) => {
+  const z = Math.min(Math.round(zoom), MAX_ZOOM);
+  // tiles stretch between whole zooms
+  const size = TILE_SIZE * Math.pow(2, zoom - z);
+  const offsetX = width / 2 - lngToPixel(center.lng, zoom);
+  const offsetY = height / 2 - latToPixel(center.lat, zoom);
   const maxTile = Math.pow(2, z);
+  const tiles = [];
 
+  for (let tx = Math.floor(-offsetX / size); tx < Math.ceil((width - offsetX) / size); tx++) {
+    for (let ty = Math.floor(-offsetY / size); ty < Math.ceil((height - offsetY) / size); ty++) {
+      if (ty < 0 || ty >= maxTile) continue;
+
+      // whole pixels leave no seams
+      const left = Math.round(tx * size + offsetX);
+      const top = Math.round(ty * size + offsetY);
+      tiles.push({
+        z,
+        x: ((tx % maxTile) + maxTile) % maxTile,
+        y: ty,
+        left,
+        top,
+        width: Math.round((tx + 1) * size + offsetX) - left,
+        height: Math.round((ty + 1) * size + offsetY) - top,
+      });
+    }
+  }
+
+  return tiles;
+};
+
+const getLoadedTile = (tileCache, layer, z, x, y) => {
+  const image = tileCache.current.get(`${layer}/${z}/${x}/${y}`);
+  return image?.complete && image.naturalWidth > 0 ? image : null;
+};
+
+const requestTile = (tileCache, layer, { z, x, y }) => {
+  const key = `${layer}/${z}/${x}/${y}`;
+  if (tileCache.current.has(key)) return;
+
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src = getTileUrl(layer, z, x, y);
+  tileCache.current.set(key, img);
+  img.onerror = () => tileCache.current.delete(key);
+};
+
+// warms the cache before arriving
+export const preloadTiles = (width, height, center, zoom, tileCache, layer = LAYER_STREET) =>
+  getVisibleTiles(width, height, center, zoom).forEach((tile) => requestTile(tileCache, layer, tile));
+
+const drawParentTile = (ctx, tile, tileCache, layer) => {
+  for (let level = 1; level <= Math.min(MAX_PARENT_LEVELS, tile.z); level++) {
+    const span = Math.pow(2, level);
+    const parent = getLoadedTile(
+      tileCache,
+      layer,
+      tile.z - level,
+      Math.floor(tile.x / span),
+      Math.floor(tile.y / span),
+    );
+    if (!parent) continue;
+
+    const crop = TILE_SIZE / span;
+    const cropX = (tile.x % span) * crop;
+    const cropY = (tile.y % span) * crop;
+    ctx.drawImage(parent, cropX, cropY, crop, crop, tile.left, tile.top, tile.width, tile.height);
+    return;
+  }
+};
+
+export const drawTiles = (
+  ctx,
+  width,
+  height,
+  center,
+  zoom,
+  tileCache,
+  layer = LAYER_STREET,
+  { canRequest = true } = {},
+) => {
   ctx.fillStyle = layer === LAYER_SATELLITE ? "#1a1a2e" : "#e8ecf1";
   ctx.fillRect(0, 0, width, height);
 
-  for (let tx = startTileX; tx < endTileX; tx++) {
-    for (let ty = startTileY; ty < endTileY; ty++) {
-      if (ty < 0 || ty >= maxTile) continue;
-      const wrappedTx = ((tx % maxTile) + maxTile) % maxTile;
-      const key = `${layer}/${z}/${wrappedTx}/${ty}`;
-      const screenX = tx * TILE_SIZE + offsetX;
-      const screenY = ty * TILE_SIZE + offsetY;
-
-      const cached = tileCache.current.get(key);
-      if (cached && cached.complete && cached.naturalWidth > 0) {
-        ctx.drawImage(cached, screenX, screenY, TILE_SIZE, TILE_SIZE);
-      } else if (!cached) {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.src = getTileUrl(layer, z, wrappedTx, ty);
-        tileCache.current.set(key, img);
-        img.onload = () => tileCache.current.set(key, img);
-        img.onerror = () => tileCache.current.delete(key);
-      }
+  getVisibleTiles(width, height, center, zoom).forEach((tile) => {
+    const image = getLoadedTile(tileCache, layer, tile.z, tile.x, tile.y);
+    if (image) {
+      ctx.drawImage(image, tile.left, tile.top, tile.width, tile.height);
+      return;
     }
-  }
+
+    drawParentTile(ctx, tile, tileCache, layer);
+    if (canRequest) requestTile(tileCache, layer, tile);
+  });
 };
 
 // the ring a breach must clear
@@ -207,8 +321,106 @@ export const drawSpacingRing = (ctx, point, radius) => {
   ctx.restore();
 };
 
+const PIN_LABEL_HEIGHT = 20;
+
+const getPinLabelWidth = (ctx, label) => {
+  ctx.save();
+  ctx.font = "bold 11px Inter, system-ui, sans-serif";
+  const width = ctx.measureText(label).width + 16;
+  ctx.restore();
+  return width;
+};
+
+// the white name tag under pins
+const drawPinLabel = (ctx, x, top, label) => {
+  const boxWidth = getPinLabelWidth(ctx, label);
+  const boxHeight = PIN_LABEL_HEIGHT;
+
+  ctx.save();
+  ctx.font = "bold 11px Inter, system-ui, sans-serif";
+
+  ctx.shadowColor = "rgba(0,0,0,0.15)";
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 2;
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(x - boxWidth / 2, top, boxWidth, boxHeight, 5);
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.stroke();
+
+  ctx.fillStyle = "#0f172a";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, x, top + boxHeight / 2);
+  ctx.restore();
+};
+
+const PLACE_PIN = { color: "#2563eb", radius: 14, height: 38, dropHeight: 70, labelGap: 8 };
+
+// the searched address, tip on point
+export const drawPlacePin = (ctx, point, label, dropProgress = 1) => {
+  const { color, radius, height, dropHeight } = PLACE_PIN;
+  // overshoots slightly, then settles
+  const rest = dropProgress - 1;
+  const eased = 1 + 2.7 * rest ** 3 + 1.7 * rest ** 2;
+  const tipY = point.y - dropHeight * (1 - eased);
+  const headY = tipY - height + radius;
+
+  ctx.save();
+  ctx.globalAlpha = Math.min(dropProgress * 3, 1);
+
+  // the shadow on the ground
+  ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+  ctx.beginPath();
+  ctx.ellipse(point.x, point.y, 8 * dropProgress, 3 * dropProgress, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(point.x, headY, radius, Math.PI * 0.85, Math.PI * 0.15);
+  ctx.quadraticCurveTo(point.x + radius * 0.55, headY + radius, point.x, tipY);
+  ctx.quadraticCurveTo(point.x - radius * 0.55, headY + radius, point.x - radius * 0.891, headY + radius * 0.454);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#ffffff";
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(point.x, headY, 5, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.restore();
+
+  if (label && dropProgress === 1) drawPinLabel(ctx, point.x, point.y + PLACE_PIN.labelGap, label);
+};
+
+// the pin or its label
+export const isOnPlacePin = (ctx, point, pin, label = "") => {
+  const offsetX = Math.abs(point.x - pin.x);
+  const offsetY = point.y - pin.y;
+  const { radius, height, labelGap } = PLACE_PIN;
+
+  if (offsetY >= -height && offsetY < labelGap) return offsetX <= radius;
+  return offsetY >= labelGap && offsetY <= labelGap + PIN_LABEL_HEIGHT && offsetX <= getPinLabelWidth(ctx, label) / 2;
+};
+
+const FRANCHISE_PIN = { radius: 14, labelGap: 5 };
+
+// the round pin or its label
+export const isOnFranchisePin = (ctx, point, pin, label = "") => {
+  const { radius, labelGap } = FRANCHISE_PIN;
+  if (Math.hypot(point.x - pin.x, point.y - pin.y) <= radius) return true;
+
+  const belowLabelTop = point.y - pin.y - radius - labelGap;
+  const isInLabelRow = belowLabelTop >= 0 && belowLabelTop <= PIN_LABEL_HEIGHT;
+  return Boolean(label) && isInLabelRow && Math.abs(point.x - pin.x) <= getPinLabelWidth(ctx, label) / 2;
+};
+
 // a franchise pin with its label
-export const drawFranchisePin = (ctx, point, label, { color = "#1e293b", radius = 14 } = {}) => {
+export const drawFranchisePin = (ctx, point, label, { color = "#1e293b", radius = FRANCHISE_PIN.radius } = {}) => {
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.25)";
   ctx.shadowBlur = 8;
@@ -234,31 +446,7 @@ export const drawFranchisePin = (ctx, point, label, { color = "#1e293b", radius 
   ctx.fillRect(point.x - 1.5, point.y + 2, 3, 4);
   ctx.restore();
 
-  if (!label) return;
-
-  ctx.save();
-  ctx.font = "bold 11px Inter, system-ui, sans-serif";
-  const boxWidth = ctx.measureText(label).width + 16;
-  const boxHeight = 20;
-  const boxX = point.x - boxWidth / 2;
-  const boxY = point.y + radius + 5;
-
-  ctx.shadowColor = "rgba(0,0,0,0.15)";
-  ctx.shadowBlur = 6;
-  ctx.shadowOffsetY = 2;
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 5);
-  ctx.fill();
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = "#cbd5e1";
-  ctx.stroke();
-
-  ctx.fillStyle = "#0f172a";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(label, point.x, boxY + boxHeight / 2);
-  ctx.restore();
+  if (label) drawPinLabel(ctx, point.x, point.y + radius + FRANCHISE_PIN.labelGap, label);
 };
 
 export const sizeCanvas = (container, ...canvases) => {
@@ -273,20 +461,4 @@ export const sizeCanvas = (container, ...canvases) => {
     c.style.height = `${height}px`;
     c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
   });
-};
-
-export const searchLocation = async (query) => {
-  if (!query.trim()) return [];
-  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=5&countrycodes=us`;
-  try {
-    const res = await fetch(url, { headers: { "Accept-Language": "en" } });
-    const data = await res.json();
-    return data.map((item) => ({
-      name: item.display_name,
-      lat: parseFloat(item.lat),
-      lng: parseFloat(item.lon),
-    }));
-  } catch {
-    return [];
-  }
 };

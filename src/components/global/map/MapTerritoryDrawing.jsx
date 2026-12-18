@@ -1,18 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import toast from "react-hot-toast";
 import {
+  calcBoundingBox,
+  calcCentroid,
   clearCanvas,
   drawAreaLabel,
   drawDot,
   fillPolygon,
   getCanvasPoint,
+  isNearPoint,
+  redrawPolygon,
   strokePolygon,
 } from "../../../utils/canvasDrawing";
 import {
   AREA_COLORS,
   DEFAULT_CENTER,
-  circleAreaKm2,
-  circleRing,
   zoomForRadius,
   DRAG_THRESHOLD,
   FULLSCREEN_ZOOM,
@@ -22,38 +25,73 @@ import {
   MIN_ZOOM,
   TILE_SIZE,
   drawFranchisePin,
+  drawPlacePin,
   drawSpacingRing,
   drawTiles,
   findSpacingViolation,
+  getAreaOutline,
+  getAreaSizeKm2,
+  isDrawnArea,
+  isOnFranchisePin,
+  isOnPlacePin,
   latToPixel,
   lngToPixel,
   pixelToLat,
   pixelToLng,
-  searchLocation,
+  preloadTiles,
   serializeMapData,
   sizeCanvas,
+  zoomForBounds,
 } from "../../../utils/mapHelpers";
 import { ArrowLeft, Check, Layers, MapPin, PenTool, Search, Store, X } from "lucide-react";
+import DeleteModal from "../../modals/DeleteModal";
 import MapFranchiseFormModal from "./MapFranchiseFormModal";
+import MapAddAreaMenu from "./MapAddAreaMenu";
+import MapAreaFormModal from "./MapAreaFormModal";
 import MapDataModal from "./MapDataModal";
-import { formatAreaSize, formatMiles, kmToMiles, milesToKm } from "../../../utils/distance";
+import MapDrawingStatus from "./MapDrawingStatus";
+import MapSearchResults from "./MapSearchResults";
+import useAreaDrawing from "./useAreaDrawing";
+import useMapFlight from "./useMapFlight";
+import { animate } from "../../../utils/mapFlight";
+import { SEARCH_STATUSES, findCityAndState, searchLocation } from "../../../utils/placeSearch";
+import { formatMiles, kmToMiles, milesToKm } from "../../../utils/distance";
 
 const FRANCHISE_PIN_RADIUS = 14;
 const BREACH_RING_RADIUS = FRANCHISE_PIN_RADIUS + 10;
 
 const MODE_IDLE = "idle";
 const MODE_AREA = "area";
+const MODE_DRAW = "draw";
 const MODE_LOCATION = "location";
 const MIN_AREA_DISTANCE_MILES = 0.1;
 const MIN_AREA_RADIUS_MILES = 0.1;
 
-// close enough to read a city and its neighbours
-const AREA_ZOOM = 9;
+const PIN_DROP_MS = 450;
 
-const DEFAULT_AREA_RADIUS_MILES = "25";
+// load every third zoom while flying
+const FLIGHT_TILE_STEP = 3;
 
-// no minus or exponent
-const BLOCKED_NUMBER_KEYS = ["-", "+", "e", "E"];
+// a double click adds one corner
+const SAME_POINT_PX = 4;
+
+const EMPTY_AREA = { name: "", distance: "5", radius: "25" };
+
+const toMilesText = (km) => (km > 0 ? String(Number(kmToMiles(km).toFixed(2))) : "");
+
+const getAreaErrors = (form, isDrawn) => ({
+  radius:
+    isDrawn || parseFloat(form.radius) >= MIN_AREA_RADIUS_MILES
+      ? ""
+      : `Radius must be at least ${MIN_AREA_RADIUS_MILES} mi`,
+  distance:
+    parseFloat(form.distance) >= MIN_AREA_DISTANCE_MILES
+      ? ""
+      : `Distance must be at least ${MIN_AREA_DISTANCE_MILES} mi`,
+});
+
+const getSpacingMessage = ({ area, nearest, requiredKm, distanceKm }) =>
+  `This location is not allowed here. ${area.name} needs at least ${formatMiles(requiredKm)} between locations, but ${nearest.name} is only ${formatMiles(distanceKm)} away.`;
 
 const EMPTY_FRANCHISE = { name: "", country: "United States", state: "", city: "" };
 
@@ -72,20 +110,54 @@ const MapTerritoryDrawing = ({
   const drawCanvasRef = useRef(null);
   const tileCache = useRef(new Map());
 
-  const [center, setCenter] = useState(DEFAULT_CENTER);
-  const [zoom, setZoom] = useState(FULLSCREEN_ZOOM);
+  const { center, zoom, isFlying, setCenter, setZoom, flyTo, jumpTo, stopFlight } = useMapFlight({
+    containerRef,
+    initialCenter: DEFAULT_CENTER,
+    initialZoom: FULLSCREEN_ZOOM,
+  });
   const [mapLayer, setMapLayer] = useState(LAYER_STREET);
 
   // saved areas, franchises, active drawing
   const [completedAreas, setCompletedAreas] = useState(initialAreas);
   const [franchises, setFranchises] = useState(initialFranchises);
-  const [pendingCenter, setPendingCenter] = useState(null);
+  const [pendingArea, setPendingArea] = useState(null);
+  // the area before its shape changed
+  const [reshapedArea, setReshapedArea] = useState(null);
   const [mode, setMode] = useState(MODE_IDLE);
   const [cursor, setCursor] = useState(null);
   const [hoverViolation, setHoverViolation] = useState(null);
 
   const isPickingArea = mode === MODE_AREA;
+  const isDrawingArea = mode === MODE_DRAW;
+  const isAddingArea = isPickingArea || isDrawingArea;
+  const isReshapingArea = Boolean(reshapedArea);
   const isPlacingFranchise = mode === MODE_LOCATION;
+  const nextAreaName = `Area #${completedAreas.length + 1}`;
+
+  // cancelling a reshape reopens the form
+  const handleCancelArea = () => {
+    drawing.reset();
+    if (reshapedArea) setPendingArea(reshapedArea);
+    setReshapedArea(null);
+    setMode(MODE_IDLE);
+    setCursor(null);
+  };
+
+  // a closed shape opens the form
+  const handleFinishDrawing = (points) => {
+    setPendingArea({ ...calcCentroid(points), points });
+    if (!reshapedArea) setAreaForm({ ...EMPTY_AREA, name: nextAreaName });
+    setReshapedArea(null);
+    setMode(MODE_IDLE);
+    setCursor(null);
+  };
+
+  const drawing = useAreaDrawing({
+    isDrawing: isDrawingArea,
+    onFinish: handleFinishDrawing,
+    onCancel: handleCancelArea,
+  });
+  const drawnPoints = drawing.points;
 
   // pins too close inside an area
   const violationById = useMemo(() => {
@@ -107,7 +179,7 @@ const MapTerritoryDrawing = ({
 
   // a fresh pin has no id
   const hasNewFranchise = franchises.some((franchise) => !franchise._id);
-  const canSave = isDirty && !hasViolation && (!requireNewFranchise || hasNewFranchise);
+  const canSave = isDirty && !hasViolation && !isReshapingArea && (!requireNewFranchise || hasNewFranchise);
 
   // the franchise form modal
   const [pendingFranchise, setPendingFranchise] = useState(null);
@@ -115,23 +187,22 @@ const MapTerritoryDrawing = ({
   // keeps the saved database id
   const [editingFranchiseDbId, setEditingFranchiseDbId] = useState(null);
   const [franchiseForm, setFranchiseForm] = useState(EMPTY_FRANCHISE);
+  const [isLocating, setIsLocating] = useState(false);
+  const [franchiseToRemove, setFranchiseToRemove] = useState(null);
+  const latestDrop = useRef(null);
 
-  // Save Area Form Modal State
-  const [showSaveModal, setShowSaveModal] = useState(false);
+  // the area form modal
   const [editingAreaId, setEditingAreaId] = useState(null);
   // keeps the saved area id
   const [editingAreaDbId, setEditingAreaDbId] = useState(null);
-  const [formAreaName, setFormAreaName] = useState("");
-  const [formAreaDistance, setFormAreaDistance] = useState("5");
-  const [formAreaRadius, setFormAreaRadius] = useState(DEFAULT_AREA_RADIUS_MILES);
-  const isDistanceValid = parseFloat(formAreaDistance) >= MIN_AREA_DISTANCE_MILES;
-  const isRadiusValid = parseFloat(formAreaRadius) >= MIN_AREA_RADIUS_MILES;
+  const [areaForm, setAreaForm] = useState(EMPTY_AREA);
+  const areaErrors = getAreaErrors(areaForm, isDrawnArea(pendingArea));
 
-  // the circle the modal is previewing
-  const previewArea = useMemo(
-    () => (pendingCenter && isRadiusValid ? { ...pendingCenter, radiusKm: milesToKm(parseFloat(formAreaRadius)) } : null),
-    [pendingCenter, isRadiusValid, formAreaRadius],
-  );
+  // the shape the modal is previewing
+  const previewArea = useMemo(() => {
+    if (!pendingArea || isDrawnArea(pendingArea)) return pendingArea;
+    return { ...pendingArea, radiusKm: milesToKm(parseFloat(areaForm.radius) || 0) };
+  }, [pendingArea, areaForm.radius]);
 
   // the manage data modal
   const [showDataModal, setShowDataModal] = useState(false);
@@ -140,8 +211,15 @@ const MapTerritoryDrawing = ({
   const searchInputRef = useRef(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
+  const [searchStatus, setSearchStatus] = useState(SEARCH_STATUSES.IDLE);
   const [showResults, setShowResults] = useState(false);
   const searchTimeout = useRef(null);
+  const latestSearch = useRef("");
+
+  // the pin on the searched address
+  const [searchedPlace, setSearchedPlace] = useState(null);
+  const [pinDrop, setPinDrop] = useState(0);
+  const [isOverPin, setIsOverPin] = useState(false);
 
   const pointerDownInfo = useRef(null);
 
@@ -204,14 +282,21 @@ const MapTerritoryDrawing = ({
     if (!mc) return;
     const ctx = mc.getContext("2d");
     const { width, height } = mc.getBoundingClientRect();
-    drawTiles(ctx, width, height, center, zoom, tileCache, mapLayer);
-  }, [center, zoom, mapLayer]);
+    const canRequest = !isFlying || Math.round(zoom) % FLIGHT_TILE_STEP === 0;
+    drawTiles(ctx, width, height, center, zoom, tileCache, mapLayer, { canRequest });
+  }, [center, zoom, mapLayer, isFlying]);
 
   useEffect(() => {
     paintMapTiles();
     const id = setInterval(paintMapTiles, 200);
     return () => clearInterval(id);
   }, [paintMapTiles]);
+
+  // the pin drops after landing
+  useEffect(() => {
+    if (!searchedPlace || isFlying) return;
+    return animate(PIN_DROP_MS, setPinDrop);
+  }, [searchedPlace, isFlying]);
 
   // redraw areas and active drawing
   useEffect(() => {
@@ -224,8 +309,11 @@ const MapTerritoryDrawing = ({
 
     // 1. Draw all completed areas
     completedAreas.forEach((area, index) => {
+      // the preview stands in for it
+      if (area.id === editingAreaId) return;
+
       const color = AREA_COLORS[index % AREA_COLORS.length];
-      const pxPoints = circleRing(area).map((g) => latLngToCanvas(g.lat, g.lng));
+      const pxPoints = getAreaOutline(area).map((g) => latLngToCanvas(g.lat, g.lng));
 
       fillPolygon(ctx, pxPoints, { color: color.fill });
       strokePolygon(ctx, pxPoints, { color: color.stroke, width: 2.5 });
@@ -236,6 +324,10 @@ const MapTerritoryDrawing = ({
       const displayLabel = area.distanceKm > 0 ? `${area.name} (${formatMiles(area.distanceKm)})` : area.name;
       drawAreaLabel(ctx, centroidPx, displayLabel, color.stroke);
     });
+
+    if (searchedPlace && !isFlying && pinDrop > 0) {
+      drawPlacePin(ctx, latLngToCanvas(searchedPlace.lat, searchedPlace.lng), searchedPlace.label, pinDrop);
+    }
 
     // saved franchise pins
     franchises.forEach((franchise) => {
@@ -251,17 +343,41 @@ const MapTerritoryDrawing = ({
       drawFranchisePin(ctx, cursor, "Click to drop", { color: "#ea580c", radius: 16 });
     }
 
-    // 2. the circle the modal is previewing
+    // an edited area keeps its colour
+    const editingIndex = completedAreas.findIndex((area) => area.id === editingAreaId);
+    const colorIndex = editingIndex === -1 ? completedAreas.length : editingIndex;
+    const color = AREA_COLORS[colorIndex % AREA_COLORS.length];
+
+    // the corners drawn so far
+    if (isDrawingArea) {
+      const activePx = drawnPoints.map((g) => latLngToCanvas(g.lat, g.lng));
+      redrawPolygon(ctx, width, height, activePx, false, cursor, color.stroke, color.fill);
+    }
+
+    // 2. the shape the modal is previewing
     if (previewArea) {
-      const color = AREA_COLORS[completedAreas.length % AREA_COLORS.length];
-      const previewPx = circleRing(previewArea).map((g) => latLngToCanvas(g.lat, g.lng));
+      const previewPx = getAreaOutline(previewArea).map((g) => latLngToCanvas(g.lat, g.lng));
       const centerPx = latLngToCanvas(previewArea.lat, previewArea.lng);
 
       fillPolygon(ctx, previewPx, { color: color.fill });
       strokePolygon(ctx, previewPx, { color: color.stroke, width: 2.5 });
       drawDot(ctx, centerPx, { fill: color.stroke, stroke: "#ffffff", radius: 5 });
     }
-  }, [completedAreas, franchises, isPlacingFranchise, previewArea, cursor, latLngToCanvas, violationById]);
+  }, [
+    completedAreas,
+    franchises,
+    isPlacingFranchise,
+    previewArea,
+    cursor,
+    latLngToCanvas,
+    violationById,
+    searchedPlace,
+    isFlying,
+    pinDrop,
+    isDrawingArea,
+    drawnPoints,
+    editingAreaId,
+  ]);
 
 // scroll zoom and trackpad handlers
 
@@ -275,6 +391,7 @@ const MapTerritoryDrawing = ({
 
     const onWheel = (e) => {
       e.preventDefault();
+      stopFlight();
 
       const now = Date.now();
 
@@ -319,12 +436,50 @@ const MapTerritoryDrawing = ({
 
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [zoom]);
+  }, [zoom, setCenter, setZoom, stopFlight]);
+
+  // fills the address once found
+  const openFranchiseForm = async (place) => {
+    latestDrop.current = place;
+    setPendingFranchise(place);
+    setEditingFranchiseId(null);
+    setEditingFranchiseDbId(null);
+    setFranchiseForm(EMPTY_FRANCHISE);
+    setMode(MODE_IDLE);
+    setCursor(null);
+    setIsOverPin(false);
+
+    setIsLocating(true);
+    const found = await findCityAndState(place).catch(() => null);
+
+    // the form moved on
+    if (latestDrop.current !== place) return;
+    setIsLocating(false);
+    // never overwrite a typed answer
+    if (found?.state) setFranchiseForm((prev) => (prev.state || prev.city ? prev : { ...prev, ...found }));
+  };
+
+  const isPinAt = (canvas, point) => {
+    if (!canEdit || isAddingArea || isFlying || !searchedPlace) return false;
+    const pin = latLngToCanvas(searchedPlace.lat, searchedPlace.lng);
+    return isOnPlacePin(canvas.getContext("2d"), point, pin, searchedPlace.label);
+  };
+
+  // the top pin wins overlaps
+  const findFranchiseAt = (canvas, point) => {
+    if (!canEdit || isAddingArea || isPlacingFranchise || isFlying) return null;
+    return franchises.findLast(
+      (franchise) =>
+        (canEditSavedFranchises || !franchise._id) &&
+        isOnFranchisePin(canvas.getContext("2d"), point, latLngToCanvas(franchise.lat, franchise.lng), franchise.name),
+    );
+  };
 
 // pointer drag versus click
 
   const handlePointerDown = (e) => {
     if (e.button !== 0) return;
+    stopFlight();
     pointerDownInfo.current = {
       x: e.clientX,
       y: e.clientY,
@@ -353,7 +508,10 @@ const MapTerritoryDrawing = ({
       return;
     }
 
-    if (isPickingArea || isPlacingFranchise) {
+    const hoverPoint = getCanvasPoint(dc, e);
+    setIsOverPin(isPinAt(dc, hoverPoint) || Boolean(findFranchiseAt(dc, hoverPoint)));
+
+    if (isAddingArea || isPlacingFranchise) {
       setCursor(getCanvasPoint(dc, e));
       setHoverViolation(null);
       return;
@@ -374,6 +532,17 @@ const MapTerritoryDrawing = ({
     setHoverViolation(hovered ? { point, breach: violationById.get(hovered.id) } : null);
   };
 
+  // the first corner closes the shape
+  const handleDrawClick = (point) => {
+    const corners = drawnPoints.map((corner) => latLngToCanvas(corner.lat, corner.lng));
+    if (drawing.canFinish && isNearPoint(point, corners[0])) {
+      drawing.finish();
+      return;
+    }
+    if (corners.length && isNearPoint(point, corners.at(-1), SAME_POINT_PX)) return;
+    drawing.addPoint(canvasToLatLng(point.x, point.y));
+  };
+
   const handlePointerUp = (e) => {
     const info = pointerDownInfo.current;
     pointerDownInfo.current = null;
@@ -384,20 +553,32 @@ const MapTerritoryDrawing = ({
     if (!dc) return;
     const pt = getCanvasPoint(dc, e);
 
-    // drop a franchise where clicked
-    if (isPlacingFranchise) {
-      setPendingFranchise(canvasToLatLng(pt.x, pt.y));
-      setEditingFranchiseId(null);
-      setFranchiseForm(EMPTY_FRANCHISE);
-      setMode(MODE_IDLE);
-      setCursor(null);
+    if (isDrawingArea) {
+      handleDrawClick(pt);
       return;
     }
 
+    const clickedFranchise = findFranchiseAt(dc, pt);
+    if (clickedFranchise) {
+      setIsOverPin(false);
+      handleEditFranchise(clickedFranchise);
+      return;
+    }
+
+    // the pin keeps its exact address
+    if (isPinAt(dc, pt)) {
+      openFranchiseForm({ lat: searchedPlace.lat, lng: searchedPlace.lng });
+      return;
+    }
+
+    // drop a franchise where clicked
+    if (isPlacingFranchise) openFranchiseForm(canvasToLatLng(pt.x, pt.y));
   };
 
   const handleDoubleClick = (e) => {
     e.preventDefault();
+    // drawing clicks never zoom
+    if (isDrawingArea) return;
     const dc = drawCanvasRef.current;
     if (!dc) return;
     const pt = getCanvasPoint(dc, e);
@@ -409,68 +590,110 @@ const MapTerritoryDrawing = ({
   // ── Search Handlers ───────────────────────────────────────────────────────
 
   // frame a circle with a little room around it
-  const fitToRadius = (place, radiusKm) => {
-    setCenter(place);
-
+  const getRadiusView = (place, radiusKm) => {
     const box = containerRef.current?.getBoundingClientRect();
-    setZoom(box ? zoomForRadius(radiusKm, place?.lat, box.width, box.height) : AREA_ZOOM);
+    return { lat: place.lat, lng: place.lng, zoom: zoomForRadius(radiusKm, place.lat, box?.width, box?.height) };
+  };
+
+  const getPointsView = (points) => {
+    const box = containerRef.current?.getBoundingClientRect();
+    const bounds = calcBoundingBox(points);
+    return {
+      lat: (bounds.north + bounds.south) / 2,
+      lng: (bounds.east + bounds.west) / 2,
+      zoom: zoomForBounds(bounds, box?.width, box?.height),
+    };
+  };
+
+  const showPlace = (place, { label, bounds }) => {
+    const box = containerRef.current?.getBoundingClientRect();
+    const view = { ...place, zoom: zoomForBounds(bounds, box?.width, box?.height) };
+
+    if (box) preloadTiles(box.width, box.height, place, view.zoom, tileCache, mapLayer);
+    setPinDrop(0);
+    setSearchedPlace({ ...place, label });
+    flyTo(view);
   };
 
   const handleSearchInput = (e) => {
     const val = e.target.value;
     setSearchQuery(val);
     clearTimeout(searchTimeout.current);
+    latestSearch.current = val;
     if (!val.trim()) {
       setSearchResults([]);
+      setSearchStatus(SEARCH_STATUSES.IDLE);
       setShowResults(false);
+      setSearchedPlace(null);
       return;
     }
+
+    setSearchStatus(SEARCH_STATUSES.LOADING);
+    setShowResults(true);
     searchTimeout.current = setTimeout(async () => {
-      const results = await searchLocation(val);
+      let results = [];
+      let status = SEARCH_STATUSES.DONE;
+      try {
+        results = await searchLocation(val);
+      } catch {
+        status = SEARCH_STATUSES.FAILED;
+      }
+
+      // a newer search already started
+      if (latestSearch.current !== val) return;
       setSearchResults(results);
-      setShowResults(results.length > 0);
+      setSearchStatus(status);
     }, 400);
   };
 
   const handleSelectResult = (result) => {
     const place = { lat: result.lat, lng: result.lng };
-    setSearchQuery(result.name.split(",")[0]);
+    // drop any search still running
+    clearTimeout(searchTimeout.current);
+    latestSearch.current = "";
+    setSearchStatus(SEARCH_STATUSES.DONE);
+    setSearchQuery(result.label);
     setShowResults(false);
 
     if (!isPickingArea) {
-      setCenter(place);
-      setZoom(AREA_ZOOM);
+      showPlace(place, result);
       return;
     }
 
     // the picked place opens the area form
-    setPendingCenter(place);
-    setFormAreaName(result.name.split(",")[0] || `Area #${completedAreas.length + 1}`);
-    setFormAreaDistance("5");
-    setFormAreaRadius(DEFAULT_AREA_RADIUS_MILES);
-    setShowSaveModal(true);
+    setSearchedPlace(null);
+    setPendingArea(place);
+    setAreaForm({ ...EMPTY_AREA, name: result.label || nextAreaName });
     setMode(MODE_IDLE);
-    fitToRadius(place, milesToKm(parseFloat(DEFAULT_AREA_RADIUS_MILES)));
+    flyTo(getRadiusView(place, milesToKm(parseFloat(EMPTY_AREA.radius))));
   };
 
   // ── Actions ───────────────────────────────────────────────────────────────
 
   const handleCloseAreaForm = () => {
-    setShowSaveModal(false);
-    setPendingCenter(null);
+    setPendingArea(null);
     setEditingAreaId(null);
     setEditingAreaDbId(null);
   };
 
-  // an area starts from a searched place
-  const handleToggleDrawMode = () => {
-    if (isPickingArea) {
-      setMode(MODE_IDLE);
-      return;
-    }
+  // a circle starts from a search
+  const handleStartAreaSearch = () => {
     setMode(MODE_AREA);
     setShowResults(searchResults.length > 0);
     searchInputRef.current?.focus();
+  };
+
+  const handleStartDrawing = () => {
+    drawing.reset();
+    setMode(MODE_DRAW);
+  };
+
+  const handleEditShape = () => {
+    setReshapedArea(pendingArea);
+    drawing.start(pendingArea.points);
+    setPendingArea(null);
+    setCursor(null);
+    setMode(MODE_DRAW);
   };
 
   const handleTogglePlaceMode = () => {
@@ -485,7 +708,8 @@ const MapTerritoryDrawing = ({
   const handleClearAll = () => {
     setCompletedAreas([]);
     setFranchises([]);
-    setPendingCenter(null);
+    setPendingArea(null);
+    drawing.reset();
     setMode(MODE_IDLE);
     setCursor(null);
   };
@@ -496,64 +720,56 @@ const MapTerritoryDrawing = ({
     onClose();
   };
 
-  const handleConfirmSaveArea = (e) => {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-    if (!pendingCenter || !isDistanceValid || !isRadiusValid) return;
+  const handleConfirmSaveArea = () => {
+    if (!pendingArea || areaErrors.radius || areaErrors.distance) return;
 
-    const areaNumber = completedAreas.length + 1;
-
-    const updatedArea = {
+    const area = {
+      ...previewArea,
       ...(editingAreaDbId && { _id: editingAreaDbId }),
       id: editingAreaId || `area-${Date.now()}`,
-      name: formAreaName.trim() || `Area #${areaNumber}`,
-      distanceKm: milesToKm(parseFloat(formAreaDistance)),
-      radiusKm: milesToKm(parseFloat(formAreaRadius)),
-      lat: pendingCenter.lat,
-      lng: pendingCenter.lng,
+      name: areaForm.name.trim() || nextAreaName,
+      distanceKm: milesToKm(parseFloat(areaForm.distance)),
     };
 
-    setCompletedAreas((prev) => {
-      if (editingAreaId) {
-        const exists = prev.some((a) => a.id === editingAreaId);
-        if (exists) {
-          return prev.map((a) => (a.id === editingAreaId ? updatedArea : a));
-        }
-      }
-      return [...prev, updatedArea];
-    });
-
+    setCompletedAreas((prev) =>
+      editingAreaId ? prev.map((item) => (item.id === editingAreaId ? area : item)) : [...prev, area],
+    );
     handleCloseAreaForm();
   };
 
-  // the view follows the radius as it is typed
-  const handleRadiusChange = (event) => {
-    const miles = event.target.value;
-    setFormAreaRadius(miles);
+  const handleAreaFormChange = ({ target }) => {
+    setAreaForm((prev) => ({ ...prev, [target.name]: target.value }));
 
-    const radiusKm = milesToKm(parseFloat(miles));
-    if (pendingCenter && radiusKm > 0) fitToRadius(pendingCenter, radiusKm);
+    // the view follows the radius
+    const radiusKm = target.name === "radius" ? milesToKm(parseFloat(target.value)) : 0;
+    if (radiusKm > 0) jumpTo(getRadiusView(pendingArea, radiusKm));
   };
 
-  const handleEditAreaShape = (area) => {
+  const handleEditArea = (area) => {
+    const isDrawn = isDrawnArea(area);
     setEditingAreaId(area.id);
     setEditingAreaDbId(area._id ?? null);
-    setCompletedAreas((prev) => prev.filter((a) => a.id !== area.id));
-    setPendingCenter({ lat: area.lat, lng: area.lng });
-    setFormAreaName(area.name);
-    setFormAreaDistance(area.distanceKm ? String(Number(kmToMiles(area.distanceKm).toFixed(2))) : "5");
-    setFormAreaRadius(area.radiusKm ? String(Number(kmToMiles(area.radiusKm).toFixed(2))) : DEFAULT_AREA_RADIUS_MILES);
-    fitToRadius({ lat: area.lat, lng: area.lng }, area.radiusKm);
-    setShowSaveModal(true);
+    setPendingArea({ lat: area.lat, lng: area.lng, ...(isDrawn && { points: area.points }) });
+    setAreaForm({
+      name: area.name,
+      distance: toMilesText(area.distanceKm) || EMPTY_AREA.distance,
+      radius: toMilesText(area.radiusKm) || EMPTY_AREA.radius,
+    });
+    flyTo(isDrawn ? getPointsView(area.points) : getRadiusView(area, area.radiusKm));
     setShowDataModal(false);
+  };
+
+  const handleZoomStep = (step) => {
+    stopFlight();
+    setZoom((prev) => Math.min(Math.max(prev + step, MIN_ZOOM), MAX_ZOOM));
   };
 
   const handleFranchiseFormChange = ({ target }) =>
     setFranchiseForm((prev) => ({ ...prev, [target.name]: target.value }));
 
   const handleCloseFranchiseForm = () => {
+    latestDrop.current = null;
+    setIsLocating(false);
     setPendingFranchise(null);
     setEditingFranchiseId(null);
     setEditingFranchiseDbId(null);
@@ -576,6 +792,12 @@ const MapTerritoryDrawing = ({
     setFranchises((prev) =>
       editingFranchiseId ? prev.map((item) => (item.id === editingFranchiseId ? franchise : item)) : [...prev, franchise],
     );
+
+    const breach = findSpacingViolation(franchise, franchises, completedAreas);
+    if (breach) toast.error(getSpacingMessage(breach), { duration: 6000 });
+
+    // the franchise pin replaces it
+    if (searchedPlace?.lat === franchise.lat && searchedPlace?.lng === franchise.lng) setSearchedPlace(null);
     handleCloseFranchiseForm();
   };
 
@@ -592,7 +814,13 @@ const MapTerritoryDrawing = ({
     setShowDataModal(false);
   };
 
-  const handleDeleteFranchise = (id) => setFranchises((prev) => prev.filter((item) => item.id !== id));
+  const handleAskRemoveFranchise = (id) => setFranchiseToRemove(franchises.find((item) => item.id === id) ?? null);
+
+  const handleConfirmRemoveFranchise = () => {
+    setFranchises((prev) => prev.filter((item) => item.id !== franchiseToRemove.id));
+    setFranchiseToRemove(null);
+    handleCloseFranchiseForm();
+  };
 
   return createPortal(
     <div
@@ -631,7 +859,11 @@ const MapTerritoryDrawing = ({
         </div>
 
         {/* Location Search Bar */}
-        <div className="relative order-last w-full lg:order-none lg:max-w-md lg:flex-1">
+        <div
+          className="relative order-last w-full lg:order-none lg:max-w-md lg:flex-1"
+          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setShowResults(false)}
+          onKeyDown={(e) => e.key === "Escape" && setShowResults(false)}
+        >
           <div className="relative">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
             <input
@@ -639,7 +871,7 @@ const MapTerritoryDrawing = ({
               type="text"
               value={searchQuery}
               onChange={handleSearchInput}
-              onFocus={() => searchResults.length > 0 && setShowResults(true)}
+              onFocus={() => searchStatus !== SEARCH_STATUSES.IDLE && setShowResults(true)}
               placeholder={
                 isPickingArea ? "Search the place this area centres on..." : "Search city, state, address (e.g. Austin, TX)..."
               }
@@ -650,22 +882,12 @@ const MapTerritoryDrawing = ({
           </div>
 
           {showResults && (
-            <div
-              className="absolute top-full left-0 right-0 mt-1.5 rounded-xl border color-border bg-white shadow-xl overflow-hidden"
-              style={{ zIndex: 30 }}
-            >
-              {searchResults.map((result, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => handleSelectResult(result)}
-                  className="w-full flex items-start gap-2.5 px-3 py-2 text-left text-xs hover:bg-gray-50 cursor-pointer transition border-b last:border-b-0 color-border"
-                >
-                  <MapPin size={13} className="text-primary shrink-0 mt-0.5" />
-                  <span className="text-tertiary leading-snug line-clamp-2">{result.name}</span>
-                </button>
-              ))}
-            </div>
+            <MapSearchResults
+              results={searchResults}
+              status={searchStatus}
+              onSelect={handleSelectResult}
+              className="absolute inset-x-0 top-full z-30 mt-1.5"
+            />
           )}
         </div>
 
@@ -676,7 +898,8 @@ const MapTerritoryDrawing = ({
             <button
               type="button"
               onClick={() => setShowDataModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border color-border bg-white px-3 py-1.5 text-xs font-medium text-tertiary cursor-pointer hover:bg-gray-50 transition"
+              disabled={isReshapingArea}
+              className="inline-flex items-center gap-1.5 rounded-lg border color-border bg-white px-3 py-1.5 text-xs font-medium text-tertiary cursor-pointer hover:bg-gray-50 transition disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Layers size={13} className="text-primary" />
               {canEdit ? "Manage Data" : "View Data"}
@@ -689,8 +912,9 @@ const MapTerritoryDrawing = ({
               <button
                 type="button"
                 onClick={handleTogglePlaceMode}
+                disabled={isReshapingArea}
                 title="Click the map to drop a franchise"
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition disabled:cursor-not-allowed disabled:opacity-50 ${
                   isPlacingFranchise
                     ? "bg-orange-600 text-tertiary shadow-xs"
                     : "border color-border bg-white text-tertiary hover:bg-gray-50"
@@ -700,35 +924,36 @@ const MapTerritoryDrawing = ({
                 {isPlacingFranchise ? "Click Map To Drop" : "Add Location"}
               </button>
 
-              {/* draw a territory polygon */}
-              {canDrawArea && (
-                <button
-                  type="button"
-                  onClick={handleToggleDrawMode}
-                  title={isPickingArea ? "Cancel picking a place" : "Add an area around a place"}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition ${
-                    isPickingArea
-                      ? "bg-red-500 text-white shadow-xs"
-                      : "border color-border bg-white text-tertiary hover:bg-gray-50"
-                  }`}
-                >
-                  <PenTool size={13} />
-                  {isPickingArea ? "Cancel" : "Add Area"}
-                </button>
-              )}
+              {/* draw or circle an area */}
+              {canDrawArea &&
+                (isAddingArea ? (
+                  <button
+                    type="button"
+                    onClick={handleCancelArea}
+                    title={isReshapingArea ? "Keep the old shape" : "Stop adding this area"}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition"
+                  >
+                    <X size={13} />
+                    Cancel
+                  </button>
+                ) : (
+                  <MapAddAreaMenu onDraw={handleStartDrawing} onSearch={handleStartAreaSearch} />
+                ))}
 
               <button
                 type="button"
                 onClick={handleSaveAndExit}
                 disabled={!canSave}
                 title={
-                  hasViolation
-                    ? "Move the red franchise before saving"
-                    : !isDirty
-                      ? "Make a change before saving"
-                      : !canSave
-                        ? "Add a franchise location before saving"
-                        : undefined
+                  isReshapingArea
+                    ? "Finish the shape before saving"
+                    : hasViolation
+                      ? "Move the red franchise before saving"
+                      : !isDirty
+                        ? "Make a change before saving"
+                        : !canSave
+                          ? "Add a franchise location before saving"
+                          : undefined
                 }
                 className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-white transition ${
                   canSave
@@ -759,7 +984,7 @@ const MapTerritoryDrawing = ({
         style={{
           flex: 1,
           position: "relative",
-          cursor: isPlacingFranchise ? "pointer" : "grab",
+          cursor: isDrawingArea ? "crosshair" : isPlacingFranchise || isOverPin ? "pointer" : "grab",
           touchAction: "none",
         }}
         onContextMenu={(e) => e.preventDefault()}
@@ -780,19 +1005,27 @@ const MapTerritoryDrawing = ({
             className="pointer-events-none absolute z-20 max-w-[calc(100vw-2rem)] sm:max-w-xs rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white shadow-lg"
             style={{ left: hoverViolation.point.x + 16, top: hoverViolation.point.y + 16 }}
           >
-            You cannot add a franchise under this area. {hoverViolation.breach.area.name} needs at least{" "}
-            {formatMiles(hoverViolation.breach.requiredKm)} between franchises, but the nearest is{" "}
-            {formatMiles(hoverViolation.breach.distanceKm)} away.
+            {getSpacingMessage(hoverViolation.breach)}
           </div>
         )}
 
         {/* Top-left floating status */}
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none">
+        <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5 pointer-events-none">
           {isPickingArea && (
             <span className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 text-white px-3.5 py-1.5 text-xs font-semibold shadow-md">
               <PenTool size={13} />
               Pick a place for this area
             </span>
+          )}
+
+          {isDrawingArea && (
+            <MapDrawingStatus
+              pointCount={drawnPoints.length}
+              hasCrossing={drawing.hasCrossing}
+              canFinish={drawing.canFinish}
+              onUndo={drawing.undoPoint}
+              onFinish={drawing.finish}
+            />
           )}
 
           {isPlacingFranchise && (
@@ -840,14 +1073,14 @@ const MapTerritoryDrawing = ({
         <div className="absolute bottom-4 right-4 flex flex-col gap-1">
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.min(z + 1, MAX_ZOOM))}
+            onClick={() => handleZoomStep(1)}
             className="w-9 h-9 flex items-center justify-center rounded-lg border color-border bg-white text-base font-bold text-tertiary cursor-pointer shadow-md hover:bg-gray-50 transition"
           >
             +
           </button>
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.max(z - 1, MIN_ZOOM))}
+            onClick={() => handleZoomStep(-1)}
             className="w-9 h-9 flex items-center justify-center rounded-lg border color-border bg-white text-base font-bold text-tertiary cursor-pointer shadow-md hover:bg-gray-50 transition"
           >
             −
@@ -855,145 +1088,19 @@ const MapTerritoryDrawing = ({
         </div>
       </div>
 
-      {/* ── SAVE AREA DETAILS FORM MODAL ── */}
-      {showSaveModal && pendingCenter && (
-        <div
-          className="fixed inset-0 flex items-center justify-center p-4"
-          style={{ zIndex: 10000, background: "rgba(0,0,0,0.5)" }}
-        >
-          <div
-            className="bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col"
-            style={{ width: 440, maxWidth: "100%" }}
-          >
-            <div className="flex items-center justify-between px-5 py-4 border-b color-border">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
-                  <MapPin size={16} className="text-primary" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-tertiary">Area Details</h3>
-                  <p className="text-xs text-secondary">Name the area and set how far it reaches.</p>
-                </div>
-              </div>
-              <button
-                aria-label="Close"
-                type="button"
-                onClick={handleCloseAreaForm}
-                className="p-1.5 rounded-full hover:bg-gray-100 cursor-pointer text-secondary transition"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <div className="p-5 flex flex-col gap-4">
-              {/* Area name */}
-              <div>
-                <label className="block text-xs font-semibold text-tertiary uppercase tracking-wide mb-1.5">
-                  Area Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formAreaName}
-                  onChange={(e) => setFormAreaName(e.target.value)}
-                  placeholder="e.g. Downtown Territory"
-                  className="w-full h-10 rounded-xl border color-border bg-white px-3.5 text-sm outline-none focus:border-(--color-primary) transition"
-                />
-              </div>
-
-              {/* How far the circle reaches */}
-              <div>
-                <label className="block text-xs font-semibold text-tertiary uppercase tracking-wide mb-1.5">
-                  Radius *
-                </label>
-                <div className="relative flex items-center">
-                  <input
-                    type="number"
-                    required
-                    min="0.1"
-                    step="0.1"
-                    value={formAreaRadius}
-                    onChange={handleRadiusChange}
-                    onKeyDown={(e) => BLOCKED_NUMBER_KEYS.includes(e.key) && e.preventDefault()}
-                    placeholder="e.g. 25"
-                    className="w-full h-10 rounded-xl border color-border bg-white pl-3.5 pr-14 text-sm font-semibold text-tertiary outline-none focus:border-(--color-primary) transition"
-                  />
-                  <span className="absolute right-3 text-xs font-bold text-secondary bg-gray-100 px-2.5 py-1 rounded-md">
-                    mi
-                  </span>
-                </div>
-                {isRadiusValid ? (
-                  <p className="mt-1 text-[11px] text-muted">The circle this area covers around the place you picked</p>
-                ) : (
-                  <p className="mt-1 text-[11px] text-red-500">Radius must be at least {MIN_AREA_RADIUS_MILES} mi</p>
-                )}
-              </div>
-
-              {/* Gap between branches inside it */}
-              <div>
-                <label className="block text-xs font-semibold text-tertiary uppercase tracking-wide mb-1.5">
-                  Distance Allowed between branches *
-                </label>
-                <div className="relative flex items-center">
-                  <input
-                    type="number"
-                    required
-                    min="0.1"
-                    step="0.1"
-                    value={formAreaDistance}
-                    onChange={(e) => setFormAreaDistance(e.target.value)}
-                    onKeyDown={(e) => BLOCKED_NUMBER_KEYS.includes(e.key) && e.preventDefault()}
-                    placeholder="e.g. 5"
-                    className="w-full h-10 rounded-xl border color-border bg-white pl-3.5 pr-14 text-sm font-semibold text-tertiary outline-none focus:border-(--color-primary) transition"
-                  />
-                  <span className="absolute right-3 text-xs font-bold text-secondary bg-gray-100 px-2.5 py-1 rounded-md">
-                    mi
-                  </span>
-                </div>
-                {isDistanceValid ? (
-                  <p className="mt-1 text-[11px] text-muted">Two branches inside this area must be at least this far apart</p>
-                ) : (
-                  <p className="mt-1 text-[11px] text-red-500">Distance must be at least {MIN_AREA_DISTANCE_MILES} mi</p>
-                )}
-              </div>
-
-              {/* What the circle works out to */}
-              <div className="rounded-xl border color-border bg-gray-50/70 p-3.5 grid grid-cols-2 gap-2 text-center">
-                <div>
-                  <p className="text-[10px] font-semibold text-secondary uppercase">Surface Area</p>
-                  <p className="text-sm font-bold text-primary mt-0.5">
-                    {isRadiusValid ? formatAreaSize(circleAreaKm2(milesToKm(parseFloat(formAreaRadius)))) : "—"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] font-semibold text-secondary uppercase">Center</p>
-                  <p className="text-[11px] font-semibold text-tertiary mt-0.5 leading-tight">
-                    {pendingCenter.lat.toFixed(3)}°, {pendingCenter.lng.toFixed(3)}°
-                  </p>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center">
-                <button
-                  type="button"
-                  onClick={handleCloseAreaForm}
-                  className="h-10 shrink-0 sm:flex-1 rounded-xl border color-border bg-white text-xs font-semibold text-cancel hover:bg-gray-50 transition cursor-pointer"
-                >
-                  Discard
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirmSaveArea}
-                  disabled={!isDistanceValid || !isRadiusValid}
-                  className="h-10 shrink-0 sm:flex-1 rounded-xl bg-(--color-primary) text-tertiary text-xs font-bold hover:opacity-90 transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Save Area Details
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* the area details form */}
+      {pendingArea && (
+        <MapAreaFormModal
+          form={areaForm}
+          center={pendingArea}
+          areaKm2={getAreaSizeKm2(previewArea)}
+          isDrawn={isDrawnArea(pendingArea)}
+          errors={areaErrors}
+          onChange={handleAreaFormChange}
+          onEditShape={handleEditShape}
+          onSubmit={handleConfirmSaveArea}
+          onClose={handleCloseAreaForm}
+        />
       )}
 
       {/* the franchise details form */}
@@ -1002,8 +1109,10 @@ const MapTerritoryDrawing = ({
           form={franchiseForm}
           location={pendingFranchise}
           isEditing={Boolean(editingFranchiseId)}
+          isLocating={isLocating}
           onChange={handleFranchiseFormChange}
           onSubmit={handleConfirmFranchise}
+          onRemove={() => handleAskRemoveFranchise(editingFranchiseId)}
           onClose={handleCloseFranchiseForm}
         />
       )}
@@ -1016,13 +1125,22 @@ const MapTerritoryDrawing = ({
           canEditAreas={canDrawArea}
           canEditSavedFranchises={canEditSavedFranchises}
           onEditFranchise={handleEditFranchise}
-          onDeleteFranchise={handleDeleteFranchise}
-          onEditArea={handleEditAreaShape}
+          onDeleteFranchise={handleAskRemoveFranchise}
+          onEditArea={handleEditArea}
           onDeleteArea={handleDeleteArea}
           onClearAll={handleClearAll}
           onClose={() => setShowDataModal(false)}
         />
       )}
+
+      <DeleteModal
+        isOpen={Boolean(franchiseToRemove)}
+        onClose={() => setFranchiseToRemove(null)}
+        onConfirm={handleConfirmRemoveFranchise}
+        heading="Remove Location"
+        text={`Are you sure you want to remove ${franchiseToRemove?.name} from the map?`}
+        className="z-10001"
+      />
     </div>,
     document.body,
   );

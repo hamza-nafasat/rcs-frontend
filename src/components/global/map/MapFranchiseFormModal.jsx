@@ -1,11 +1,11 @@
-import { Store, X } from "lucide-react";
+import { Store, Trash2, X } from "lucide-react";
 import Input from "../../shared/Input";
 import LocationFields from "../LocationFields";
 
 // needs a name and state
 const isComplete = (form) => Boolean(form?.name?.trim() && form?.state);
 
-const MapFranchiseFormModal = ({ form, location, isEditing = false, onChange, onSubmit, onClose }) => (
+const MapFranchiseFormModal = ({ form, location, isEditing = false, isLocating = false, onChange, onSubmit, onRemove, onClose }) => (
   <div
     className="fixed inset-0 flex items-center justify-center p-4"
     style={{ zIndex: 10000, background: "rgba(0,0,0,0.5)" }}
@@ -60,7 +60,23 @@ const MapFranchiseFormModal = ({ form, location, isEditing = false, onChange, on
           <p className="mt-0.5 text-xs font-semibold text-tertiary">
             {location.lat.toFixed(5)}°, {location.lng.toFixed(5)}°
           </p>
+          {isLocating && (
+            <p role="status" className="mt-1 text-xs text-secondary">
+              Finding the state and city...
+            </p>
+          )}
         </div>
+
+        {isEditing && onRemove && (
+          <button
+            type="button"
+            onClick={onRemove}
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 text-xs font-semibold text-remove hover:underline"
+          >
+            <Trash2 size={13} />
+            Remove this location
+          </button>
+        )}
 
         <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center">
           <button

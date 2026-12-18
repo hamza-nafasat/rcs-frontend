@@ -15,7 +15,8 @@ createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Provider store={store}>
       <App />
-      <Toaster position="top-right" />
+      {/* stays above the fullscreen map */}
+      <Toaster position="top-right" containerStyle={{ zIndex: 10002 }} />
     </Provider>
   </StrictMode>,
 );
