@@ -24,7 +24,7 @@ const buildCharts = (stats) => {
   return {
     months: stats?.months ?? [],
     clientsVsApplications: [
-      { label: "Clients", data: series.clients ?? [], backgroundColor: "#f2b233" },
+      { label: "Franchisors", data: series.clients ?? [], backgroundColor: "#f2b233" },
       { label: "Applications", data: series.pipelines ?? [], backgroundColor: "#2563EB" },
     ],
     fddVsFranchises: [
@@ -96,7 +96,7 @@ const AdminDashboard = () => {
         <Card
           className="flex flex-col lg:col-span-3"
           header={
-            <DashboardHeading heading="Clients vs Applications" subheading="Monthly clients against applications" />
+            <DashboardHeading heading="Franchisors vs Applications" subheading="Monthly franchisors against applications" />
           }
         >
           <DashboardBarChart labels={charts.months} datasets={charts.clientsVsApplications} isLoading={isLoadingStats} />

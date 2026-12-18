@@ -57,7 +57,7 @@ const SupportCreateTicketForm = ({
           name="description"
           value={form.description}
           onChange={onChange}
-          placeholder="Describe your issue in detail. Please include steps to reproduce, client website domain, and expected vs actual behavior."
+          placeholder="Describe your issue in detail. Please include steps to reproduce, your website domain, and expected vs actual behavior."
           rows={6}
           className="w-full resize-none rounded-xl border border-[#E5E7EB] bg-white px-4 py-3 text-sm outline-none placeholder:text-[#9CA3AF] focus:border-primary"
         />

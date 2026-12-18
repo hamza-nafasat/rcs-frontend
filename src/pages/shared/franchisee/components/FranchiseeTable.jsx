@@ -11,7 +11,7 @@ import { titleCase } from "../../../../utils/titleCase";
 const fullName = (row) => `${row?.firstName ?? ""} ${row?.lastName ?? ""}`.trim() || "—";
 
 const CLIENT_COLUMN = {
-  name: "Client",
+  name: "Franchisor",
   selector: (row) => row?.clientName ?? "",
   sortable: true,
   minWidth: "160px",

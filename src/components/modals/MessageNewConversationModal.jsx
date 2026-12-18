@@ -10,7 +10,7 @@ import { USER_ROLES, USER_STATUSES } from "../../configs/constants";
 // tab order and wording
 const TABS = [
   { role: USER_ROLES.ADMIN, label: "Admins" },
-  { role: USER_ROLES.CLIENT, label: "Clients" },
+  { role: USER_ROLES.CLIENT, label: "Franchisors" },
   { role: USER_ROLES.USER, label: "Users" },
 ];
 
@@ -145,7 +145,7 @@ const MessageNewConversationModal = ({ isOpen, onClose, contacts = [], onSelect 
             value={clientId}
             onChange={(event) => setClientId(event.target.value)}
             options={clientOptions}
-            placeholder="All clients"
+            placeholder="All Franchisors"
             searchable
             clearable
           />

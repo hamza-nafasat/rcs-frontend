@@ -40,8 +40,8 @@ const ClientManagement = () => {
     <>
       <section className="">
         <ClientManagementHeading
-          heading="Client Management"
-          subheading="Manage your clients and their information"
+          heading="Franchisor Management"
+          subheading="Manage your franchisors and their information"
         />
       </section>
 

@@ -23,13 +23,13 @@ const NOTIFICATION_KINDS = {
   client_onboarded: {
     icon: UserPlus,
     style: ICON_STYLES.account,
-    title: ({ name }) => `${name ?? "A client"} completed onboarding`,
+    title: ({ name }) => `${name ?? "A franchisor"} completed onboarding`,
     description: () => "The invite was accepted and the account is now active.",
   },
   ticket_raised: {
     icon: LifeBuoy,
     style: ICON_STYLES.support,
-    title: ({ name }) => `New support ticket from ${name ?? "a client"}`,
+    title: ({ name }) => `New support ticket from ${name ?? "a franchisor"}`,
     description: ({ ticketId, subject }) => join([ticketId, subject]) || "Open the ticket to read the details.",
   },
   ticket_status_changed: {
@@ -114,7 +114,7 @@ const NOTIFICATION_KINDS = {
     title: ({ name }) => `New application from ${name ?? "an applicant"}`,
     description: ({ clientName, franchiseName }) => {
       const detail = join([franchiseName && `Applied to ${franchiseName}`, clientName && `through ${clientName}`], " ");
-      return detail ? `${detail}.` : "Received through a client's website.";
+      return detail ? `${detail}.` : "Received through a franchisor's website.";
     },
   },
   pipeline_application_new: {
@@ -135,7 +135,7 @@ const NOTIFICATION_KINDS = {
     icon: MapPin,
     style: ICON_STYLES.document,
     title: ({ clientName, state }) =>
-      join([clientName ?? "A client", state ? `now operates in ${state}` : "reached a new state"], " "),
+      join([clientName ?? "A franchisor", state ? `now operates in ${state}` : "reached a new state"], " "),
     description: ({ franchiseName, state }) =>
       `${franchiseName ?? "A new location"} was assigned there. ` +
       `This state needs the ${state ? fddStateFor(state) : "General"} FDD.`,
@@ -145,7 +145,7 @@ const NOTIFICATION_KINDS = {
     style: ICON_STYLES.support,
     title: ({ state }) => `Application declined for ${state ?? "an unserved state"}`,
     description: ({ name, clientName, state }) =>
-      `${name ?? "Someone"} applied to ${clientName ?? "a client"} from ${state ?? "a state"}. ` +
+      `${name ?? "Someone"} applied to ${clientName ?? "a franchisor"} from ${state ?? "a state"}. ` +
       "That state is not in their operating states, so no account was created and the applicant has been emailed.",
   },
   pipeline_location_assigned: {

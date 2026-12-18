@@ -205,10 +205,10 @@ const ClientTable = ({ className, clients = [], isLoading = false }) => {
       const status = isActivating ? USER_STATUSES.ACTIVE : USER_STATUSES.INACTIVE;
       await updateAccountStatus({ id: clientToToggle?.account?._id, status }).unwrap();
       dispatch(clientApi.util.invalidateTags(["Clients", { type: "singleClient", id: clientToToggle?._id }]));
-      toast.success(isActivating ? "Client Activated Successfully" : "Client Deactivated Successfully");
+      toast.success(isActivating ? "Franchisor Activated Successfully" : "Franchisor Deactivated Successfully");
       setClientToToggle(null);
     } catch (error) {
-      console.error("Update client status error:", error);
+      console.error("Update franchisor status error:", error);
     }
   };
 
@@ -259,11 +259,11 @@ const ClientTable = ({ className, clients = [], isLoading = false }) => {
         onClose={() => setClientToToggle(null)}
         onConfirm={handleToggleStatus}
         icon={<Power size={26} />}
-        heading={isActivating ? "Activate Client" : "Deactivate Client"}
+        heading={isActivating ? "Activate Franchisor" : "Deactivate Franchisor"}
         text={
           isActivating
-            ? `Activate ${clientToToggle?.restaurantName ?? "this client"}? They and their moderators can sign in again.`
-            : `Deactivate ${clientToToggle?.restaurantName ?? "this client"}? They and their moderators will not be able to sign in until activated again.`
+            ? `Activate ${clientToToggle?.restaurantName ?? "this franchisor"}? They and their moderators can sign in again.`
+            : `Deactivate ${clientToToggle?.restaurantName ?? "this franchisor"}? They and their moderators will not be able to sign in until activated again.`
         }
         confirmText={isActivating ? "Activate" : "Deactivate"}
         isLoading={isTogglingStatus}
@@ -274,8 +274,8 @@ const ClientTable = ({ className, clients = [], isLoading = false }) => {
         onClose={() => setClientToDelete(null)}
         onConfirm={handleDeleteClient}
         icon={<Trash2 size={26} />}
-        heading="Delete Client"
-        text={`Are you sure you want to delete ${clientToDelete?.restaurantName ?? "this client"}? Their invite link will stop working. This action cannot be undone.`}
+        heading="Delete Franchisor"
+        text={`Are you sure you want to delete ${clientToDelete?.restaurantName ?? "this franchisor"}? Their invite link will stop working. This action cannot be undone.`}
         confirmText="Delete"
         isLoading={isDeleting}
       />

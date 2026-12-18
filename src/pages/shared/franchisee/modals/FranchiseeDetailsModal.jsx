@@ -62,7 +62,7 @@ const FranchiseeDetailsModal = ({ isOpen, onClose, franchiseeId, showClient = fa
     { icon: Phone, label: "Phone", value: formatPhone(franchisee?.phone) || "—" },
     { icon: MapPin, label: "Location", value: location },
     { icon: CalendarDays, label: "Applied On", value: longDate(franchisee?.createdAt) },
-    ...(showClient ? [{ icon: Store, label: "Client", value: franchisee?.clientName ?? "—" }] : []),
+    ...(showClient ? [{ icon: Store, label: "Franchisor", value: franchisee?.clientName ?? "—" }] : []),
   ];
 
   return (

@@ -7,7 +7,7 @@ const DashboardRecentSupports = ({ tickets = [], isLoading = false, onViewAll })
   return (
     <>
       <header className="mb-5 flex items-start justify-between gap-3">
-        <DashboardHeading heading="Recent Supports" subheading="Latest tickets from clients" />
+        <DashboardHeading heading="Recent Supports" subheading="Latest tickets from franchisors" />
 
         {onViewAll && (
           <Button type="button" onClick={onViewAll} className="shrink-0 px-4! py-2! text-xs text-white">

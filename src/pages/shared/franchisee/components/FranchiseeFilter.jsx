@@ -26,12 +26,12 @@ const FranchiseeFilter = ({ filters, setFilters, clientOptions, className = "" }
       {/* Client, admin only */}
       {clientOptions && (
         <Select
-          label="Client"
+          label="Franchisor"
           name="client"
           value={filters.client}
           onChange={handleChange}
           options={clientOptions}
-          placeholder="All Clients"
+          placeholder="All Franchisors"
           multiple
           searchable
           clearable

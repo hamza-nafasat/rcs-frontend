@@ -33,7 +33,7 @@ const ClientManagementHeading = ({ heading, subheading, emoji }) => {
         icon={<Plus size={18} />}
         className="shrink-0 text-sm whitespace-nowrap px-3! py-2! sm:px-4! sm:py-2.5! sm:text-base w-full sm:w-auto"
       >
-        Add Client
+        Add Franchisor
       </Button>
 
       {isModalOpen && (

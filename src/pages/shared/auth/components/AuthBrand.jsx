@@ -18,7 +18,7 @@ const authContent = {
     ),
 
     description:
-      "Every franchise applicant scored the moment they apply. Clients see their pipeline live, so nobody waits for a monthly report.",
+      "Every franchise applicant scored the moment they apply. Franchisors see their pipeline live, so nobody waits for a monthly report.",
 
     icons: [
       <OrangeCircleIcon />,
@@ -28,14 +28,14 @@ const authContent = {
     ],
 
     features: [
-      "Live client dashboard with real time pipeline visibility",
+      "Live franchisor dashboard with real time pipeline visibility",
       "Automated scoring across financial, experience, legal and market",
       "Export a report whenever you need one, not just at month end",
-      "One RCS admin panel holding every client's pipeline",
+      "One RCS admin panel holding every franchisor's pipeline",
     ],
 
     stats: [
-      { label: "Restaurant Clients", value: "200+" },
+      { label: "Restaurant Franchisors", value: "200+" },
       { label: "Revenue Generated", value: "$12M+" },
       { label: "Client Satisfaction", value: "98%" },
     ],
@@ -52,7 +52,7 @@ const authContent = {
     ),
 
     description:
-      "Manage clients, consulting projects, reports, and business growth from one centralized platform built for restaurant consulting firms.",
+      "Manage franchisors, consulting projects, reports, and business growth from one centralized platform built for restaurant consulting firms.",
 
     icons: [
       <OrangeCircleIcon />,
@@ -69,7 +69,7 @@ const authContent = {
     ],
 
     stats: [
-      { label: "Restaurant Clients", value: "200+" },
+      { label: "Restaurant Franchisors", value: "200+" },
       { label: "Revenue Generated", value: "$12M+" },
       { label: "Client Satisfaction", value: "98%" },
     ],

@@ -27,7 +27,7 @@ import { useGetAllFddsQuery } from "../../store/apis/shared/fdd.apis";
 
 const adminNavItems = [
   { label: "Dashboard", to: "/dashboard/admin", icon: LayoutDashboard },
-  { label: "Clients", to: "/dashboard/admin/clients", icon: Users },
+  { label: "Franchisors", to: "/dashboard/admin/clients", icon: Users },
   { label: "Messages", to: "/dashboard/admin/messages", icon: MessageSquare, badge: "messages" },
   { label: "Moderators", to: "/dashboard/admin/moderators", icon: Award, isOwnerOnly: true },
   { label: "FDD", to: "/dashboard/admin/fdd", icon: FileIcon },

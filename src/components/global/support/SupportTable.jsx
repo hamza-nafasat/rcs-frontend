@@ -13,13 +13,13 @@ const CONFIRM_ACTIONS = {
     heading: "Resolve Ticket",
     confirmText: "Resolve",
     icon: <CheckCircle2 size={26} />,
-    text: (ticketId) => `Mark ${ticketId} as resolved? The client will see it as resolved.`,
+    text: (ticketId) => `Mark ${ticketId} as resolved? The franchisor will see it as resolved.`,
   },
   close: {
     heading: "Close Ticket",
     confirmText: "Close",
     icon: <XCircle size={26} />,
-    text: (ticketId) => `Close ${ticketId}? The client will no longer be able to edit it.`,
+    text: (ticketId) => `Close ${ticketId}? The franchisor will no longer be able to edit it.`,
   },
   reopen: {
     heading: "Reopen Ticket",

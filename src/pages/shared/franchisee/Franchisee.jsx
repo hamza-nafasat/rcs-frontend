@@ -100,7 +100,7 @@ const Franchisee = () => {
       <FranchiseeHeading
         className="fade-up"
         heading="Franchisee Management"
-        subheading={isAdmin ? "Applicants across every client." : "Applicants who applied through your website."}
+        subheading={isAdmin ? "Applicants across every franchisor." : "Applicants who applied through your website."}
       />
 
       <FranchiseeFilter

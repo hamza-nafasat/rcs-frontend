@@ -1,7 +1,11 @@
 import { Link, useLocation } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 
+// labels that differ from the url
+const SEGMENT_LABELS = { clients: "Franchisors" };
+
 const formatLabel = (segment) =>
+  SEGMENT_LABELS[segment] ??
   segment
     .split("-")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))

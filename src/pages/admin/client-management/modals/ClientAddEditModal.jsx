@@ -49,7 +49,7 @@ const ClientAddEditModal = ({
         {/* Header */}
         <section className="mb-6 flex items-center justify-between">
           <h2 className="text-xl font-semibold text-gray-900">
-            {isEdit ? "Edit Client" : "Add New Client"}
+            {isEdit ? "Edit Franchisor" : "Add New Franchisor"}
           </h2>
 
           <button
@@ -83,12 +83,12 @@ const ClientAddEditModal = ({
             />
           </div>
           <Input
-            label="Client Email *"
+            label="Franchisor Email *"
             name="clientEmail"
             type="email"
             value={formData.clientEmail}
             onChange={handleChange}
-            placeholder="Enter client email"
+            placeholder="Enter franchisor email"
             required
           />
           <Input
@@ -116,7 +116,7 @@ const ClientAddEditModal = ({
               />
 
               <p className="text-xs text-muted">
-                Each state needs its FDD before this client counts as covered. States with a franchise cannot be
+                Each state needs its FDD before this franchisor counts as covered. States with a franchise cannot be
                 removed.
               </p>
             </div>

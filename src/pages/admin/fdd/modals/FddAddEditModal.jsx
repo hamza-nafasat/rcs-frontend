@@ -140,7 +140,7 @@ const FddAddEditModal = ({
               name="restaurant"
               value={formData.restaurant}
               onChange={handleChange}
-              placeholder={clients.length === 0 ? "No clients yet" : "Select a restaurant"}
+              placeholder={clients.length === 0 ? "No franchisors yet" : "Select a restaurant"}
               options={clients}
               searchable
               required
@@ -194,9 +194,9 @@ const FddAddEditModal = ({
               />
 
               <span className="min-w-0">
-                <span className="block text-sm font-medium text-tertiary">Fill required from client</span>
+                <span className="block text-sm font-medium text-tertiary">Fill required from franchisee</span>
                 <span className="block text-xs text-muted">
-                  The client sees the Fill FDD action only when this is on
+                  The franchisee sees the Fill FDD action only when this is on
                 </span>
               </span>
             </label>
