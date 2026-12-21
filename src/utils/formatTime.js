@@ -2,6 +2,9 @@
 const formatDate = (value) =>
   value ? new Date(value).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }) : "";
 
+// a plain YYYY-MM-DD day, never shifted
+const formatDay = (day) => (day ? formatDate(`${day}T00:00:00`) : "");
+
 // 11:16 AM
 const formatClockTime = (value) =>
   value ? new Date(value).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }) : "";
@@ -31,4 +34,4 @@ const formatRelativeTime = (value) => {
   return `${amount} ${match[0]}${amount > 1 ? "s" : ""} ago`;
 };
 
-export { formatChatDateTime, formatClockTime, formatDate, formatRelativeTime };
+export { formatChatDateTime, formatClockTime, formatDate, formatDay, formatRelativeTime };

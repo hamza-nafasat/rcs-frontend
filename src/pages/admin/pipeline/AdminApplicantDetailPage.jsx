@@ -7,6 +7,7 @@ import ScorecardSection from "../../../components/global/scorecard/ScorecardSect
 import StageSelector from "../../../components/global/scorecard/StageSelector";
 import PipelineApplicantProgress from "../../../components/global/pipeline/PipelineApplicantProgress";
 import PipelineApplicantContact from "../../../components/global/pipeline/PipelineApplicantContact";
+import PipelineAgreementButton from "./components/PipelineAgreementButton";
 import PipelineAreaLock from "./components/PipelineAreaLock";
 import MapLocationAssign from "../../../components/global/map/MapLocationAssign";
 import PipelineRequestTable from "../../../components/global/pipeline/PipelineRequestTable";
@@ -132,7 +133,11 @@ const AdminApplicantDetailPage = () => {
         canRequest
         requestBlock={requestBlockOf(application.fddWait)}
         onMakeRequestSubmit={handleSendRequest}
-      />
+      >
+        {application.stage === PIPELINE_STAGES.AGREEMENT && (
+          <PipelineAgreementButton pipelineId={id} applicantName={application.applicant?.fullName} />
+        )}
+      </PipelineApplicantProgress>
 
       <section className="flex flex-col gap-5 rounded-2xl border color-border bg-white p-5 shadow-xs sm:p-6">
         {/* Applicant */}

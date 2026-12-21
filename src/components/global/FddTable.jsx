@@ -3,7 +3,7 @@ import { ChevronDown, Download, Eye, FileSignature, Pencil, Trash2 } from "lucid
 import Button from "../shared/Button";
 import ActionMenu from "../shared/ActionMenu";
 import { canFillAgain, fillStatusOf } from "../../utils/fddFill";
-import { formatClockTime, formatDate } from "../../utils/formatTime";
+import { formatClockTime, formatDate, formatDay } from "../../utils/formatTime";
 
 const buildColumns = ({ canManage, canFill, onView, onEdit, onFill, onDownload, onDelete }) => [
   {
@@ -52,6 +52,18 @@ const buildColumns = ({ canManage, canFill, onView, onEdit, onFill, onDownload, 
         </span>
       );
     },
+  },
+  {
+    name: "Issue Date",
+    selector: (row) => row.issueDate ?? "",
+    sortable: true,
+    cell: (row) => <p className="whitespace-nowrap text-sm text-gray-900">{formatDay(row.issueDate) || "—"}</p>,
+  },
+  {
+    name: "Due Date",
+    selector: (row) => row.dueDate ?? "",
+    sortable: true,
+    cell: (row) => <p className="whitespace-nowrap text-sm text-gray-900">{formatDay(row.dueDate) || "—"}</p>,
   },
   {
     name: "Created At",

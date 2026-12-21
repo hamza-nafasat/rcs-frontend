@@ -2,6 +2,7 @@ import { activityApi } from "../apis/admin/activity.apis";
 import { franchisorApi } from "../apis/admin/franchisor.apis";
 import { dashboardApi } from "../apis/admin/dashboard.apis";
 import { franchisorDashboardApi } from "../apis/franchisor/dashboard.apis";
+import { agreementApi } from "../apis/shared/agreement.apis";
 import { franchiseeApi } from "../apis/shared/franchisee.apis";
 import { reportApi } from "../apis/franchisor/report.apis";
 import { authApi } from "../apis/shared/auth.apis";
@@ -13,6 +14,7 @@ import { supportApi } from "../apis/shared/support.apis";
 // every cache a notification can stale
 const CACHES = {
   activities: [activityApi, ["Activities"]],
+  agreements: [agreementApi, ["Agreements"]],
   adminDashboard: [dashboardApi, ["Dashboard"]],
   franchisorDashboard: [franchisorDashboardApi, ["FranchisorDashboard"]],
   franchisors: [franchisorApi, ["Franchisors", "singleFranchisor"]],
@@ -50,7 +52,13 @@ const KIND_CACHES = {
   pipeline_new_state_application: ["declinedPipelines"],
   pipeline_application_declined: ["declinedPipelines"],
   franchisor_state_added: ["declinedPipelines"],
-  pipeline_stage_changed: ["pipelines", "franchisees", "report"],
+  pipeline_stage_changed: ["pipelines", "franchisees", "report", "agreements"],
+  agreement_received: ["agreements"],
+  agreement_franchisee_signed: ["agreements"],
+  agreement_countersign_requested: ["agreements"],
+  agreement_franchisor_signed: ["agreements"],
+  agreement_sent_back: ["agreements"],
+  agreement_completed: ["agreements"],
 };
 
 // only screens in view refetch

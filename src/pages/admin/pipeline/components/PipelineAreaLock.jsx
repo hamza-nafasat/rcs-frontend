@@ -2,9 +2,10 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { LockOpen, MapPin } from "lucide-react";
 import MapTerritoryDrawing from "../../../../components/global/map/MapTerritoryDrawing";
-import PipelineLockedLocation from "./PipelineLockedLocation";
+import PipelineLockedLocationTable from "./PipelineLockedLocationTable";
 import DeleteModal from "../../../../components/modals/DeleteModal";
 import Button from "../../../../components/shared/Button";
+import ReasonField from "../../../../components/shared/ReasonField";
 import {
   useCreateAreaLockMutation,
   useReleaseAreaLockMutation,
@@ -75,19 +76,12 @@ const PipelineAreaLock = ({ pipelineId, lockedPlaces = [], franchises = [], area
         </Button>
       </header>
 
-      {ownLocks.length > 0 && (
-        <ul className="flex flex-col gap-3">
-          {ownLocks.map((lock, index) => (
-            <PipelineLockedLocation
-              key={lock._id}
-              lock={lock}
-              heading={`Location ${index + 1}`}
-              onView={handleOpenMap}
-              onRelease={setLockToRelease}
-            />
-          ))}
-        </ul>
-      )}
+      <PipelineLockedLocationTable
+        locks={ownLocks}
+        isLoading={isLoading}
+        onView={handleOpenMap}
+        onRelease={setLockToRelease}
+      />
 
       {isMapOpen && (
         <MapTerritoryDrawing
@@ -114,19 +108,7 @@ const PipelineAreaLock = ({ pipelineId, lockedPlaces = [], franchises = [], area
         text="Other admins will be able to use this location again."
         confirmText="Release Location"
       >
-        <label htmlFor="release-reason" className="mb-1 block text-sm font-medium text-tertiary">
-          Reason *
-        </label>
-        <textarea
-          id="release-reason"
-          name="reason"
-          rows={3}
-          maxLength={500}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          placeholder="e.g. The owner declined"
-          className="w-full rounded-xl border color-border bg-white p-3 text-sm transition outline-none focus:border-primary"
-        />
+        <ReasonField id="release-reason" value={reason} onChange={setReason} placeholder="e.g. The owner declined" />
       </DeleteModal>
     </section>
   );

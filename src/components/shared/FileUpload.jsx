@@ -1,7 +1,7 @@
 import { Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
 
-const MAX_SIZE = 10 * 1024 * 1024;
+const DEFAULT_MAX_SIZE = 10 * 1024 * 1024;
 
 const FileUpload = ({
   label,
@@ -10,6 +10,7 @@ const FileUpload = ({
   file,
   onFileChange,
   multiple = false,
+  maxSize = DEFAULT_MAX_SIZE,
 }) => {
   const inputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -19,7 +20,7 @@ const FileUpload = ({
   const hasFiles = multiple ? selected.length > 0 : Boolean(selected);
 
   const handleFiles = (list) => {
-    const accepted = [...(list ?? [])].filter((item) => item && item.size <= MAX_SIZE);
+    const accepted = [...(list ?? [])].filter((item) => item && item.size <= maxSize);
     if (accepted.length === 0) return;
 
     onFileChange(multiple ? [...selected, ...accepted] : accepted[0]);

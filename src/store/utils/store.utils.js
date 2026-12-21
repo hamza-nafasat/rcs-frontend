@@ -5,6 +5,7 @@ import { fddApi } from "../apis/shared/fdd.apis";
 import { messageApi } from "../apis/shared/message.apis";
 import { moderatorApi } from "../apis/shared/moderator.apis";
 import { notificationApi } from "../apis/shared/notification.apis";
+import { agreementApi } from "../apis/shared/agreement.apis";
 import { areaLockApi } from "../apis/admin/areaLock.apis";
 import { activityApi } from "../apis/admin/activity.apis";
 import { dashboardApi } from "../apis/admin/dashboard.apis";
@@ -30,6 +31,7 @@ const resetOnUserChange = (storeApi) => (next) => (action) => {
     storeApi.dispatch(messageApi.util.resetApiState());
     storeApi.dispatch(moderatorApi.util.resetApiState());
     storeApi.dispatch(notificationApi.util.resetApiState());
+    storeApi.dispatch(agreementApi.util.resetApiState());
     storeApi.dispatch(areaLockApi.util.resetApiState());
     storeApi.dispatch(activityApi.util.resetApiState());
     storeApi.dispatch(dashboardApi.util.resetApiState());

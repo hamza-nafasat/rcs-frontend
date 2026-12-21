@@ -14,6 +14,7 @@ const ACTIVITY_MODULES = {
   franchisors: "Franchisors",
   fdds: "FDDs",
   pipelines: "Pipelines",
+  agreements: "Agreements",
   supports: "Supports",
   accounts: "Accounts",
   messages: "Messages",

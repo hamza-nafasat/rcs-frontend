@@ -1,4 +1,4 @@
-import { BadgeCheck, FileText, LifeBuoy, MapPin, Settings, UserPlus } from "lucide-react";
+import { BadgeCheck, FileSignature, FileText, LifeBuoy, MapPin, Settings, UserPlus } from "lucide-react";
 import { fddStateFor } from "./fddStateHelper";
 import { stageOf } from "./pipelineStage";
 import { statusOf as requestStatusOf } from "./requestStatus";
@@ -74,6 +74,42 @@ const NOTIFICATION_KINDS = {
     style: ICON_STYLES.document,
     title: ({ fddName }) => `New document: ${fddName ?? "an FDD"}`,
     description: ({ name }) => `${name ?? "An admin"} shared it with you to review and fill.`,
+  },
+  agreement_received: {
+    icon: FileSignature,
+    style: ICON_STYLES.document,
+    title: ({ title }) => `Please sign: ${title ?? "your agreement"}`,
+    description: () => "Your franchise agreement is ready. Read it and sign it.",
+  },
+  agreement_franchisee_signed: {
+    icon: FileSignature,
+    style: ICON_STYLES.document,
+    title: ({ name }) => `${name ?? "A franchisee"} signed the agreement`,
+    description: ({ title }) => `Check ${title ?? "the agreement"} and send it to the franchisor.`,
+  },
+  agreement_countersign_requested: {
+    icon: FileSignature,
+    style: ICON_STYLES.document,
+    title: ({ title }) => `Please sign: ${title ?? "an agreement"}`,
+    description: ({ name }) => `${name ?? "The franchisee"} has signed. Your signature is needed now.`,
+  },
+  agreement_franchisor_signed: {
+    icon: FileSignature,
+    style: ICON_STYLES.document,
+    title: ({ name }) => `${name ?? "The franchisor"} signed the agreement`,
+    description: ({ title }) => `Both sides signed ${title ?? "the agreement"}. Check it and send the final copy.`,
+  },
+  agreement_sent_back: {
+    icon: FileSignature,
+    style: ICON_STYLES.support,
+    title: ({ title }) => `Please sign ${title ?? "your agreement"} again`,
+    description: ({ name, reason }) => `${name ?? "An admin"} sent it back${reason ? `: ${reason}` : "."}`,
+  },
+  agreement_completed: {
+    icon: BadgeCheck,
+    style: ICON_STYLES.document,
+    title: ({ title }) => `${title ?? "Your agreement"} is fully signed`,
+    description: () => "Both sides have signed. The final copy is ready to download.",
   },
   account_created: {
     icon: UserPlus,

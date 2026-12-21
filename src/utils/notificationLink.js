@@ -8,6 +8,9 @@ const applicationPage = ({ applicationId }) => (applicationId ? `/pipeline/${app
 
 const applicationRequests = (meta) => (meta?.applicationId ? `${applicationPage(meta)}${REQUESTS_HASH}` : "/pipeline");
 
+// opens the agreement itself
+const agreementPage = ({ agreementId }) => (agreementId ? `/agreements?open=${agreementId}` : "/agreements");
+
 // the page each notification opens
 const NOTIFICATION_PAGES = {
   [USER_ROLES.ADMIN]: {
@@ -19,6 +22,8 @@ const NOTIFICATION_PAGES = {
     pipeline_request_filled: applicationRequests,
     pipeline_application_received: applicationPage,
     pipeline_new_state_application: "/pipeline/declined",
+    agreement_franchisee_signed: agreementPage,
+    agreement_franchisor_signed: agreementPage,
   },
   [USER_ROLES.FRANCHISOR]: {
     account_created: "",
@@ -29,6 +34,9 @@ const NOTIFICATION_PAGES = {
     fdd_wait_completed: applicationPage,
     pipeline_application_new: applicationPage,
     pipeline_application_declined: "/pipeline/declined",
+    agreement_countersign_requested: agreementPage,
+    agreement_sent_back: agreementPage,
+    agreement_completed: agreementPage,
   },
   [USER_ROLES.USER]: {
     account_created: "",
@@ -40,6 +48,9 @@ const NOTIFICATION_PAGES = {
     pipeline_request_status_changed: REQUESTS_HASH,
     pipeline_stage_changed: "",
     pipeline_location_assigned: "",
+    agreement_received: agreementPage,
+    agreement_sent_back: agreementPage,
+    agreement_completed: agreementPage,
   },
 };
 

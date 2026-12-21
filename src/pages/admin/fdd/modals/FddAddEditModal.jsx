@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import Input from "../../../../components/shared/Input";
+import DateField from "../../../../components/shared/DateField";
 import Select from "../../../../components/shared/Select";
 import FileUpload from "../../../../components/shared/FileUpload";
 import Button from "../../../../components/shared/Button";
@@ -10,6 +11,8 @@ import { FDD_STATE_OPTIONS, GENERAL_FDD_STATE, requiredFddStates } from "../../.
 const INITIAL_FORM = {
   title: "",
   version: "",
+  issueDate: "",
+  dueDate: "",
   restaurant: "",
   country: "United States",
   state: GENERAL_FDD_STATE,
@@ -23,6 +26,8 @@ const toForm = (document) =>
         ...INITIAL_FORM,
         title: document.title ?? "",
         version: document.version ?? "",
+        issueDate: document.issueDate ?? "",
+        dueDate: document.dueDate ?? "",
         restaurant: document.restaurant?._id ?? document.restaurant ?? "",
         country: document.country ?? INITIAL_FORM.country,
         state: document.state ?? INITIAL_FORM.state,
@@ -73,9 +78,12 @@ const FddAddEditModal = ({
     onSubmit({ ...formData, file });
   };
 
-  // a new document needs its pdf
+  // a new document needs its pdf and dates
   const isComplete =
-    formData.title.trim() !== "" && formData.version.trim() !== "" && formData.restaurant !== "" && (!isAdd || file);
+    formData.title.trim() !== "" &&
+    formData.version.trim() !== "" &&
+    formData.restaurant !== "" &&
+    (!isAdd || (file && formData.issueDate && formData.dueDate));
 
   if (!isOpen) return null;
 
@@ -165,6 +173,27 @@ const FddAddEditModal = ({
                 </p>
               )}
             </div>
+          </section>
+
+          {/* Issue & due date */}
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <DateField
+              label="Issue Date *"
+              placeholder="Select issue date"
+              name="issueDate"
+              value={formData.issueDate}
+              onChange={handleChange}
+              max={formData.dueDate || undefined}
+            />
+          
+            <DateField
+              label="Due Date *"
+              placeholder="Select due date"
+              name="dueDate"
+              value={formData.dueDate}
+              onChange={handleChange}
+              min={formData.issueDate || undefined}
+            />
           </section>
 
           {/* PDF File Upload */}

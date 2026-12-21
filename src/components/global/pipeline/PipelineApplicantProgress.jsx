@@ -14,6 +14,8 @@ const PipelineApplicantProgress = ({
   requestBlock = "",
   onMakeRequestSubmit,
   className = "",
+  // more buttons beside the request
+  children,
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -33,18 +35,22 @@ const PipelineApplicantProgress = ({
 
         {/* Admin only request action */}
         {canRequest && (
-          <div className="flex flex-col items-start gap-1 sm:items-end">
-            <Button
-              variant={requestBlock ? "bare" : "primary"}
-              size="sm"
-              icon={<MessageSquarePlus size={16} />}
-              isDisabled={Boolean(requestBlock)}
-              onClick={() => setIsModalOpen(true)}
-              className={`text-xs font-semibold ${requestBlock ? "bg-gray-200 text-secondary" : ""}`}
-            >
-              Make a Request
-            </Button>
-            {requestBlock && <p className="text-xs text-secondary">{requestBlock}</p>}
+          <div className="flex flex-wrap items-start gap-3">
+            {children}
+
+            <div className="flex flex-col items-start gap-1 sm:items-end">
+              <Button
+                variant={requestBlock ? "bare" : "primary"}
+                size="sm"
+                icon={<MessageSquarePlus size={16} />}
+                isDisabled={Boolean(requestBlock)}
+                onClick={() => setIsModalOpen(true)}
+                className={`text-xs font-semibold ${requestBlock ? "bg-gray-200 text-secondary" : ""}`}
+              >
+                Make a Request
+              </Button>
+              {requestBlock && <p className="text-xs text-secondary">{requestBlock}</p>}
+            </div>
           </div>
         )}
       </div>

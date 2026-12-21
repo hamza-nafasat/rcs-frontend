@@ -30,6 +30,7 @@ import FranchisorSupport from "../pages/franchisor/support/FranchisorSupport";
 import Application from "../pages/user/application/Application";
 import UserFdd from "../pages/user/fdd/UserFdd";
 import Franchisee from "../pages/shared/franchisee/Franchisee";
+import Agreement from "../pages/shared/agreement/Agreement";
 
 import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
@@ -66,6 +67,7 @@ const AppRoutes = () => {
             </Route>
             <Route path="fdd" element={<AdminFdd />} />
             <Route path="franchisee" element={<Franchisee />} />
+            <Route path="agreements" element={<Agreement />} />
             <Route path="support" element={<AdminSupport />} />
             <Route path="settings" element={<Settings />} />
             <Route path="notifications" element={<Notifications type="admin" />} />
@@ -94,6 +96,7 @@ const AppRoutes = () => {
             <Route path="support" element={<FranchisorSupport />} />
             <Route path="messages" element={<Messages />} />
             <Route path="franchisee" element={<Franchisee />} />
+            <Route path="agreements" element={<Agreement />} />
           </Route>
         </Route>
 
@@ -102,6 +105,7 @@ const AppRoutes = () => {
           <Route path="/dashboard/user" element={<Dashboard type="user" />}>
             <Route index element={<Application />} />
             <Route path="fdd" element={<UserFdd />} />
+            <Route path="agreements" element={<Agreement />} />
             <Route path="messages" element={<Messages />} />
             <Route path="notifications" element={<Notifications type="user" />} />
             <Route path="settings" element={<Settings />} />

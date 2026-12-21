@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   FileChartColumn,
   FileIcon,
+  FileSignature,
   HelpCircle,
   LayoutDashboard,
   MessageSquare,
@@ -32,6 +33,7 @@ const adminNavItems = [
   { label: "Moderators", to: "/dashboard/admin/moderators", icon: Award, isOwnerOnly: true },
   { label: "FDD", to: "/dashboard/admin/fdd", icon: FileIcon },
   { label: "Franchisee", to: "/dashboard/admin/franchisee", icon: UserSquare },
+  { label: "Agreements", to: "/dashboard/admin/agreements", icon: FileSignature },
   {
     label: "Pipeline",
     to: "/dashboard/admin/pipeline",
@@ -52,6 +54,7 @@ const franchisorNavItems = [
   { label: "Moderators", to: "/dashboard/franchisor/moderators", icon: Award, isOwnerOnly: true },
   { label: "FDD", to: "/dashboard/franchisor/fdd", icon: FileIcon },
   { label: "Franchisee", to: "/dashboard/franchisor/franchisee", icon: UserSquare },
+  { label: "Agreements", to: "/dashboard/franchisor/agreements", icon: FileSignature },
 ];
 
 const franchisorProfileItems = [
@@ -62,6 +65,7 @@ const franchisorProfileItems = [
 const userNavItems = [
   { label: "Application", to: "/dashboard/user", icon: LayoutDashboard, needsSignedFdd: true },
   { label: "FDD", to: "/dashboard/user/fdd", icon: FileIcon },
+  { label: "Agreements", to: "/dashboard/user/agreements", icon: FileSignature, needsSignedFdd: true },
   { label: "Messages", to: "/dashboard/user/messages", icon: MessageSquare, badge: "messages" },
 ];
 

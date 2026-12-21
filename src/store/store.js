@@ -5,6 +5,7 @@ import { fddApi } from "./apis/shared/fdd.apis";
 import { messageApi } from "./apis/shared/message.apis";
 import { moderatorApi } from "./apis/shared/moderator.apis";
 import { notificationApi } from "./apis/shared/notification.apis";
+import { agreementApi } from "./apis/shared/agreement.apis";
 import { areaLockApi } from "./apis/admin/areaLock.apis";
 import { activityApi } from "./apis/admin/activity.apis";
 import { dashboardApi } from "./apis/admin/dashboard.apis";
@@ -23,6 +24,7 @@ export const store = configureStore({
     [messageApi.reducerPath]: messageApi.reducer,
     [moderatorApi.reducerPath]: moderatorApi.reducer,
     [notificationApi.reducerPath]: notificationApi.reducer,
+    [agreementApi.reducerPath]: agreementApi.reducer,
     [areaLockApi.reducerPath]: areaLockApi.reducer,
     [activityApi.reducerPath]: activityApi.reducer,
     [dashboardApi.reducerPath]: dashboardApi.reducer,
@@ -41,6 +43,7 @@ export const store = configureStore({
       messageApi.middleware,
       moderatorApi.middleware,
       notificationApi.middleware,
+      agreementApi.middleware,
       areaLockApi.middleware,
       activityApi.middleware,
       dashboardApi.middleware,
