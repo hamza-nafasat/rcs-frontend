@@ -21,6 +21,7 @@ import {
   FULLSCREEN_ZOOM,
   LAYER_SATELLITE,
   LAYER_STREET,
+  LOCK_COLORS,
   MAX_ZOOM,
   MIN_ZOOM,
   TILE_SIZE,
@@ -32,8 +33,10 @@ import {
   getAreaOutline,
   getAreaSizeKm2,
   isDrawnArea,
+  isLockTooWide,
   isOnFranchisePin,
   isOnPlacePin,
+  isPointInArea,
   latToPixel,
   lngToPixel,
   pixelToLat,
@@ -49,6 +52,7 @@ import MapFranchiseFormModal from "./MapFranchiseFormModal";
 import MapAddAreaMenu from "./MapAddAreaMenu";
 import MapAreaFormModal from "./MapAreaFormModal";
 import MapDataModal from "./MapDataModal";
+import MapLockFormModal from "./MapLockFormModal";
 import MapDrawingStatus from "./MapDrawingStatus";
 import MapSearchResults from "./MapSearchResults";
 import useAreaDrawing from "./useAreaDrawing";
@@ -56,6 +60,7 @@ import useMapFlight from "./useMapFlight";
 import { animate } from "../../../utils/mapFlight";
 import { SEARCH_STATUSES, findCityAndState, searchLocation } from "../../../utils/placeSearch";
 import { formatMiles, kmToMiles, milesToKm } from "../../../utils/distance";
+import { formatDate } from "../../../utils/formatTime";
 
 const FRANCHISE_PIN_RADIUS = 14;
 const BREACH_RING_RADIUS = FRANCHISE_PIN_RADIUS + 10;
@@ -94,6 +99,28 @@ const getAreaErrors = (form, isDrawn) => ({
 const getSpacingMessage = ({ area, nearest, requiredKm, distanceKm }) =>
   `This location is not allowed here. ${area.name} needs at least ${formatMiles(requiredKm)} between locations, but ${nearest.name} is only ${formatMiles(distanceKm)} away.`;
 
+const EMPTY_LOCK = { agentName: "", agentPhone: "", note: "" };
+
+const getLockMessage = (lock) =>
+  `Locked by ${lock.lockedByName} for ${lock.applicantName} since ${formatDate(lock.createdAt)}`;
+
+// frames every given corner
+const getPointsView = (points, width, height) => {
+  const bounds = calcBoundingBox(points);
+  return {
+    lat: (bounds.north + bounds.south) / 2,
+    lng: (bounds.east + bounds.west) / 2,
+    zoom: zoomForBounds(bounds, width, height),
+  };
+};
+
+// opens on the applicant's own area
+const getOpeningView = (lockedAreas) => {
+  const own = lockedAreas.find((lock) => lock.isOwn);
+  if (!own) return { ...DEFAULT_CENTER, zoom: FULLSCREEN_ZOOM };
+  return getPointsView(own.points, window.innerWidth, window.innerHeight);
+};
+
 const EMPTY_FRANCHISE = { name: "", country: "United States", state: "", city: "" };
 
 const MapTerritoryDrawing = ({
@@ -105,16 +132,20 @@ const MapTerritoryDrawing = ({
   canDrawArea = true,
   canEditSavedFranchises = true,
   requireNewFranchise = false,
+  heading = "Manage Franchises Details",
+  lockedAreas = [],
+  onLockArea,
 }) => {
   const containerRef = useRef(null);
   const mapCanvasRef = useRef(null);
   const drawCanvasRef = useRef(null);
   const tileCache = useRef(new Map());
 
+  const [openedAt] = useState(() => getOpeningView(lockedAreas));
   const { center, zoom, isFlying, setCenter, setZoom, flyTo, jumpTo, stopFlight } = useMapFlight({
     containerRef,
-    initialCenter: DEFAULT_CENTER,
-    initialZoom: FULLSCREEN_ZOOM,
+    initialCenter: { lat: openedAt.lat, lng: openedAt.lng },
+    initialZoom: openedAt.zoom,
   });
   const [mapLayer, setMapLayer] = useState(LAYER_STREET);
 
@@ -127,6 +158,21 @@ const MapTerritoryDrawing = ({
   const [mode, setMode] = useState(MODE_IDLE);
   const [cursor, setCursor] = useState(null);
   const [hoverViolation, setHoverViolation] = useState(null);
+
+  // holding an area for an applicant
+  const [lockForm, setLockForm] = useState(EMPTY_LOCK);
+  const [isLocking, setIsLocking] = useState(false);
+  const [hoverLock, setHoverLock] = useState(null);
+
+  const findLockAt = (place) => lockedAreas.find((lock) => isPointInArea(place, lock));
+
+  // true when another applicant holds it
+  const isTakenPlace = (place) => {
+    const lock = findLockAt(place);
+    if (!lock || lock.isOwn) return false;
+    toast.error(`You cannot use this place. ${getLockMessage(lock)}.`);
+    return true;
+  };
 
   const isPickingArea = mode === MODE_AREA;
   const isDrawingArea = mode === MODE_DRAW;
@@ -309,6 +355,17 @@ const MapTerritoryDrawing = ({
 
     clearCanvas(ctx, width, height);
 
+    // areas held for an applicant
+    lockedAreas.forEach((lock) => {
+      const { stroke, fill } = lock.isOwn ? LOCK_COLORS.own : LOCK_COLORS.taken;
+      const outline = lock.points.map((point) => latLngToCanvas(point.lat, point.lng));
+      const middle = calcCentroid(lock.points);
+
+      fillPolygon(ctx, outline, { color: fill });
+      strokePolygon(ctx, outline, { color: stroke, width: 2.5 });
+      drawAreaLabel(ctx, latLngToCanvas(middle.lat, middle.lng), `Locked: ${lock.applicantName}`, stroke);
+    });
+
     // 1. Draw all completed areas
     completedAreas.forEach((area, index) => {
       // the preview stands in for it
@@ -367,6 +424,7 @@ const MapTerritoryDrawing = ({
     }
   }, [
     completedAreas,
+    lockedAreas,
     franchises,
     isPlacingFranchise,
     previewArea,
@@ -442,6 +500,7 @@ const MapTerritoryDrawing = ({
 
   // fills the address once found
   const openFranchiseForm = async (place) => {
+    if (isTakenPlace(place)) return;
     latestDrop.current = place;
     setHoverViolation(null);
     setPendingFranchise(place);
@@ -530,6 +589,8 @@ const MapTerritoryDrawing = ({
     }
 
     const hoverPoint = getCanvasPoint(dc, e);
+    const lock = findLockAt(canvasToLatLng(hoverPoint.x, hoverPoint.y));
+    setHoverLock(lock ? { point: hoverPoint, lock } : null);
     setIsOverPin(isPinAt(dc, hoverPoint) || Boolean(findFranchiseAt(dc, hoverPoint)));
 
     if (isAddingArea || isPlacingFranchise) {
@@ -561,7 +622,8 @@ const MapTerritoryDrawing = ({
       return;
     }
     if (corners.length && isNearPoint(point, corners.at(-1), SAME_POINT_PX)) return;
-    drawing.addPoint(canvasToLatLng(point.x, point.y));
+    const place = canvasToLatLng(point.x, point.y);
+    if (!isTakenPlace(place)) drawing.addPoint(place);
   };
 
   const handlePointerUp = (e) => {
@@ -613,16 +675,6 @@ const MapTerritoryDrawing = ({
   const getRadiusView = (place, radiusKm) => {
     const box = containerRef.current?.getBoundingClientRect();
     return { lat: place.lat, lng: place.lng, zoom: zoomForRadius(radiusKm, place.lat, box?.width, box?.height) };
-  };
-
-  const getPointsView = (points) => {
-    const box = containerRef.current?.getBoundingClientRect();
-    const bounds = calcBoundingBox(points);
-    return {
-      lat: (bounds.north + bounds.south) / 2,
-      lng: (bounds.east + bounds.west) / 2,
-      zoom: zoomForBounds(bounds, box?.width, box?.height),
-    };
   };
 
   const showPlace = (place, { label, bounds }) => {
@@ -758,6 +810,23 @@ const MapTerritoryDrawing = ({
     handleCloseAreaForm();
   };
 
+  const handleLockFormChange = ({ target }) => setLockForm((prev) => ({ ...prev, [target.name]: target.value }));
+
+  const handleConfirmLock = async (event) => {
+    event.preventDefault();
+    setIsLocking(true);
+
+    try {
+      await onLockArea({ ...lockForm, points: pendingArea.points });
+      setPendingArea(null);
+      setLockForm(EMPTY_LOCK);
+    } catch {
+      // the toast already reported it
+    } finally {
+      setIsLocking(false);
+    }
+  };
+
   const handleAreaFormChange = ({ target }) => {
     setAreaForm((prev) => ({ ...prev, [target.name]: target.value }));
 
@@ -767,6 +836,7 @@ const MapTerritoryDrawing = ({
   };
 
   const handleEditArea = (area) => {
+    const box = containerRef.current?.getBoundingClientRect();
     const isDrawn = isDrawnArea(area);
     setEditingAreaId(area.id);
     setEditingAreaDbId(area._id ?? null);
@@ -776,7 +846,7 @@ const MapTerritoryDrawing = ({
       distance: toMilesText(area.distanceKm) || EMPTY_AREA.distance,
       radius: toMilesText(area.radiusKm) || EMPTY_AREA.radius,
     });
-    flyTo(isDrawn ? getPointsView(area.points) : getRadiusView(area, area.radiusKm));
+    flyTo(isDrawn ? getPointsView(area.points, box?.width, box?.height) : getRadiusView(area, area.radiusKm));
     setShowDataModal(false);
   };
 
@@ -875,7 +945,7 @@ const MapTerritoryDrawing = ({
 
           <MapPin size={18} className="shrink-0 text-revenue" />
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-bold text-tertiary leading-tight">Manage Franchises Details</h2>
+            <h2 className="truncate text-sm font-bold text-tertiary leading-tight">{heading}</h2>
             <p className="text-[11px] text-secondary">
               {franchises.length} franchise{franchises.length !== 1 ? "s" : ""} · {completedAreas.length} area
               {completedAreas.length !== 1 ? "s" : ""}
@@ -991,14 +1061,28 @@ const MapTerritoryDrawing = ({
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              onClick={onClose}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-(--color-primary) text-tertiary px-4 py-1.5 text-xs font-semibold cursor-pointer hover:opacity-90 transition"
-            >
-              <X size={14} />
-              Close
-            </button>
+            <>
+              {onLockArea && (
+                <button
+                  type="button"
+                  onClick={isDrawingArea ? handleCancelArea : handleStartDrawing}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                    isDrawingArea ? "bg-red-500 text-white" : "border color-border bg-white text-tertiary hover:bg-gray-50"
+                  }`}
+                >
+                  {isDrawingArea ? <X size={13} /> : <PenTool size={13} />}
+                  {isDrawingArea ? "Cancel" : "Draw Area"}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-(--color-primary) text-tertiary px-4 py-1.5 text-xs font-semibold cursor-pointer hover:opacity-90 transition"
+              >
+                <X size={14} />
+                Close
+              </button>
+            </>
           )}
         </div>
       </header>
@@ -1021,6 +1105,7 @@ const MapTerritoryDrawing = ({
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
+          onPointerLeave={() => setHoverLock(null)}
           onDoubleClick={handleDoubleClick}
         />
 
@@ -1031,6 +1116,18 @@ const MapTerritoryDrawing = ({
             style={{ left: hoverViolation.point.x + 16, top: hoverViolation.point.y + 16 }}
           >
             {getSpacingMessage(hoverViolation.breach)}
+          </div>
+        )}
+
+        {/* who holds this area */}
+        {hoverLock && !hoverViolation && (
+          <div
+            className={`pointer-events-none absolute z-20 max-w-xs rounded-lg px-3 py-2 text-xs font-medium text-white shadow-lg ${
+              hoverLock.lock.isOwn ? "bg-emerald-600" : "bg-red-600"
+            }`}
+            style={{ left: hoverLock.point.x + 16, top: hoverLock.point.y + 16 }}
+          >
+            {getLockMessage(hoverLock.lock)}
           </div>
         )}
 
@@ -1114,7 +1211,7 @@ const MapTerritoryDrawing = ({
       </div>
 
       {/* the area details form */}
-      {pendingArea && (
+      {pendingArea && canEdit && (
         <MapAreaFormModal
           form={areaForm}
           center={pendingArea}
@@ -1124,6 +1221,19 @@ const MapTerritoryDrawing = ({
           onChange={handleAreaFormChange}
           onEditShape={handleEditShape}
           onSubmit={handleConfirmSaveArea}
+          onClose={handleCloseAreaForm}
+        />
+      )}
+
+      {pendingArea && onLockArea && (
+        <MapLockFormModal
+          form={lockForm}
+          areaKm2={getAreaSizeKm2(pendingArea)}
+          error={isLockTooWide(pendingArea.points) ? "An area can be at most 25 miles across. Edit it to make it smaller." : ""}
+          isSaving={isLocking}
+          onChange={handleLockFormChange}
+          onEditShape={handleEditShape}
+          onSubmit={handleConfirmLock}
           onClose={handleCloseAreaForm}
         />
       )}

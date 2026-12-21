@@ -23,6 +23,9 @@ const PIPELINE_STAGES = {
 
 const PIPELINE_STAGE_OPTIONS = Object.entries(PIPELINE_STAGE).map(([value, { label }]) => ({ value, label }));
 
+// the application is decided
+const isSettledStage = (stage) => [PIPELINE_STAGES.APPROVED, PIPELINE_STAGES.DENIED].includes(stage);
+
 // an unknown stage still renders
 const stageOf = (stage) => PIPELINE_STAGE[stage] ?? PIPELINE_STAGE.new_application;
 
@@ -33,4 +36,4 @@ const scoreColor = (score = 0) => {
   return "#dc2626";
 };
 
-export { PIPELINE_STAGE, PIPELINE_STAGE_OPTIONS, PIPELINE_STAGES, scoreColor, stageOf };
+export { PIPELINE_STAGE, PIPELINE_STAGE_OPTIONS, PIPELINE_STAGES, isSettledStage, scoreColor, stageOf };

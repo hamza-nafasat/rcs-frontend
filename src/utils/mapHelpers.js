@@ -148,6 +148,20 @@ export const isPointInArea = (point, area) => {
   return getDistanceKm(point.lat, point.lng, area.lat, area.lng) <= area.radiusKm;
 };
 
+// 25 miles between the furthest corners
+const MAX_LOCK_SPAN_KM = 40.2336;
+
+export const isLockTooWide = (points = []) =>
+  points.some((from, index) =>
+    points.slice(index + 1).some((to) => getDistanceKm(from.lat, from.lng, to.lat, to.lng) > MAX_LOCK_SPAN_KM),
+  );
+
+// own area is green, others red
+export const LOCK_COLORS = {
+  own: { stroke: "#16a34a", fill: "rgba(22, 163, 74, 0.25)" },
+  taken: { stroke: "#dc2626", fill: "rgba(220, 38, 38, 0.3)" },
+};
+
 // the ground a circle covers
 export const circleAreaKm2 = (radiusKm = 0) => Math.PI * radiusKm * radiusKm;
 

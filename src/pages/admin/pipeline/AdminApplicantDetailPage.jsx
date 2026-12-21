@@ -7,6 +7,7 @@ import ScorecardSection from "../../../components/global/scorecard/ScorecardSect
 import StageSelector from "../../../components/global/scorecard/StageSelector";
 import PipelineApplicantProgress from "../../../components/global/pipeline/PipelineApplicantProgress";
 import PipelineApplicantContact from "../../../components/global/pipeline/PipelineApplicantContact";
+import PipelineAreaLock from "./components/PipelineAreaLock";
 import MapLocationAssign from "../../../components/global/map/MapLocationAssign";
 import PipelineRequestTable from "../../../components/global/pipeline/PipelineRequestTable";
 import PipelineRequestModal from "../../../components/global/pipeline/PipelineRequestModal";
@@ -22,11 +23,15 @@ import {
   useUpdatePipelineRequestMutation,
   useUpdatePipelineStageMutation,
 } from "../../../store/apis/shared/pipeline.apis";
+import { useGetAreaLocksQuery } from "../../../store/apis/admin/areaLock.apis";
 import { useGetAllFranchisorsQuery, useGetFranchisorByIdQuery } from "../../../store/apis/admin/franchisor.apis";
 import { requestBlockOf } from "../../../utils/fddFill";
-import { PIPELINE_STAGES, stageOf } from "../../../utils/pipelineStage";
+import { PIPELINE_STAGES, isSettledStage, stageOf } from "../../../utils/pipelineStage";
 import { withMapId } from "../../../utils/mapHelpers";
 import { firstNewFranchise, toRequestFormData } from "../../../utils/pipelineRequest";
+
+// another admin may lock meanwhile
+const LOCK_REFRESH_MS = 30000;
 
 const AdminApplicantDetailPage = () => {
   const { id } = useParams();
@@ -48,6 +53,13 @@ const AdminApplicantDetailPage = () => {
   const restaurantId = franchisorsData?.data?.find((franchisor) => franchisor?.account?._id === franchisorAccountId)?._id;
   const { data: franchisorData } = useGetFranchisorByIdQuery(restaurantId, { skip: !restaurantId });
 
+  const canSearchLocation = Boolean(application) && !isSettledStage(application.stage);
+  const { data: areaLocksData, isLoading: isLoadingLocks } = useGetAreaLocksQuery(undefined, {
+    skip: !canSearchLocation,
+    pollingInterval: LOCK_REFRESH_MS,
+    refetchOnMountOrArgChange: true,
+  });
+
   const [mapData, setMapData] = useState(null);
   const [requestToView, setRequestToView] = useState(null);
   const [requestToEdit, setRequestToEdit] = useState(null);
@@ -60,6 +72,8 @@ const AdminApplicantDetailPage = () => {
   const isAssigningLocation = application.stage === PIPELINE_STAGES.ASSIGN_LOCATION;
   const franchises = mapData?.franchises ?? withMapId(franchisorData?.data?.franchises ?? []);
   const areas = mapData?.areas ?? withMapId(franchisorData?.data?.territories ?? []);
+
+  const lockedAreas = (areaLocksData?.data ?? []).map((lock) => ({ ...lock, isOwn: lock.pipeline === id }));
 
   const scorecard = buildScorecard(application);
   const recommendation = getRecommendation(application.stage, scorecard.score);
@@ -166,6 +180,17 @@ const AdminApplicantDetailPage = () => {
         </footer>
       </section>
 
+      {/* Until approved or denied */}
+      {canSearchLocation && (
+        <PipelineAreaLock
+          pipelineId={id}
+          lockedAreas={lockedAreas}
+          franchises={franchises}
+          areas={areas}
+          isLoading={isLoadingLocks}
+        />
+      )}
+
       {/* Only at the assign location stage */}
       {isAssigningLocation && (
         <section className="flex flex-col gap-4 rounded-2xl border color-border bg-white p-5">
@@ -183,6 +208,7 @@ const AdminApplicantDetailPage = () => {
             canDrawArea={false}
             canEditSavedFranchises={false}
             requireNewFranchise
+            lockedAreas={lockedAreas}
             onChange={handleAssignLocation}
           />
         </section>

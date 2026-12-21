@@ -12,6 +12,8 @@ const DeleteModal = ({
   confirmText = "Remove",
   showClose = true,
   isLoading = false,
+  isDisabled = false,
+  children,
   className = "",
 }) => {
   if (!isOpen) return null;
@@ -46,6 +48,8 @@ const DeleteModal = ({
           <p className="mt-2 wrap-break-word text-sm text-gray-500">{text}</p>
         </div>
 
+        {children && <div className="mt-4">{children}</div>}
+
         {/* Actions */}
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
           <Button
@@ -60,6 +64,7 @@ const DeleteModal = ({
             type="button"
             onClick={onConfirm}
             isLoading={isLoading}
+            isDisabled={isDisabled}
             className="w-full sm:w-1/2 px-3! py-2! sm:px-4! sm:py-2.5!"
           >
             {confirmText}
