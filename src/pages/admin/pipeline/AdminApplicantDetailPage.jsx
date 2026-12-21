@@ -73,7 +73,7 @@ const AdminApplicantDetailPage = () => {
   const franchises = mapData?.franchises ?? withMapId(franchisorData?.data?.franchises ?? []);
   const areas = mapData?.areas ?? withMapId(franchisorData?.data?.territories ?? []);
 
-  const lockedAreas = (areaLocksData?.data ?? []).map((lock) => ({ ...lock, isOwn: lock.pipeline === id }));
+  const lockedPlaces = (areaLocksData?.data ?? []).map((lock) => ({ ...lock, isOwn: lock.pipeline === id }));
 
   const scorecard = buildScorecard(application);
   const recommendation = getRecommendation(application.stage, scorecard.score);
@@ -184,7 +184,7 @@ const AdminApplicantDetailPage = () => {
       {canSearchLocation && (
         <PipelineAreaLock
           pipelineId={id}
-          lockedAreas={lockedAreas}
+          lockedPlaces={lockedPlaces}
           franchises={franchises}
           areas={areas}
           isLoading={isLoadingLocks}
@@ -208,7 +208,7 @@ const AdminApplicantDetailPage = () => {
             canDrawArea={false}
             canEditSavedFranchises={false}
             requireNewFranchise
-            lockedAreas={lockedAreas}
+            lockedPlaces={lockedPlaces}
             onChange={handleAssignLocation}
           />
         </section>

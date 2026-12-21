@@ -24,6 +24,7 @@ import {
   LOCK_COLORS,
   MAX_ZOOM,
   MIN_ZOOM,
+  PLACE_MAX_ZOOM,
   TILE_SIZE,
   drawFranchisePin,
   drawPlacePin,
@@ -33,10 +34,9 @@ import {
   getAreaOutline,
   getAreaSizeKm2,
   isDrawnArea,
-  isLockTooWide,
   isOnFranchisePin,
   isOnPlacePin,
-  isPointInArea,
+  isSamePlace,
   latToPixel,
   lngToPixel,
   pixelToLat,
@@ -99,27 +99,21 @@ const getAreaErrors = (form, isDrawn) => ({
 const getSpacingMessage = ({ area, nearest, requiredKm, distanceKm }) =>
   `This location is not allowed here. ${area.name} needs at least ${formatMiles(requiredKm)} between locations, but ${nearest.name} is only ${formatMiles(distanceKm)} away.`;
 
+// a moved pin leaves its address
+const MOVED_PIN_LABEL = "Selected location";
+
+const LOCK_MODES = { ADD: "add", VIEW: "view", EDIT: "edit" };
+
 const EMPTY_LOCK = { agentName: "", agentPhone: "", note: "" };
+
+const getLockLabel = (lock) => `Locked: ${lock.applicantName}`;
 
 const getLockMessage = (lock) =>
   `Locked by ${lock.lockedByName} for ${lock.applicantName} since ${formatDate(lock.createdAt)}`;
 
-// frames every given corner
-const getPointsView = (points, width, height) => {
-  const bounds = calcBoundingBox(points);
-  return {
-    lat: (bounds.north + bounds.south) / 2,
-    lng: (bounds.east + bounds.west) / 2,
-    zoom: zoomForBounds(bounds, width, height),
-  };
-};
-
-// opens on the applicant's own area
-const getOpeningView = (lockedAreas) => {
-  const own = lockedAreas.find((lock) => lock.isOwn);
-  if (!own) return { ...DEFAULT_CENTER, zoom: FULLSCREEN_ZOOM };
-  return getPointsView(own.points, window.innerWidth, window.innerHeight);
-};
+// opens on the chosen pin
+const getOpeningView = (place) =>
+  place ? { lat: place.lat, lng: place.lng, zoom: PLACE_MAX_ZOOM } : { ...DEFAULT_CENTER, zoom: FULLSCREEN_ZOOM };
 
 const EMPTY_FRANCHISE = { name: "", country: "United States", state: "", city: "" };
 
@@ -133,15 +127,17 @@ const MapTerritoryDrawing = ({
   canEditSavedFranchises = true,
   requireNewFranchise = false,
   heading = "Manage Franchises Details",
-  lockedAreas = [],
-  onLockArea,
+  lockedPlaces = [],
+  focusPlace,
+  onLockPlace,
+  onUpdateLock,
 }) => {
   const containerRef = useRef(null);
   const mapCanvasRef = useRef(null);
   const drawCanvasRef = useRef(null);
   const tileCache = useRef(new Map());
 
-  const [openedAt] = useState(() => getOpeningView(lockedAreas));
+  const [openedAt] = useState(() => getOpeningView(focusPlace));
   const { center, zoom, isFlying, setCenter, setZoom, flyTo, jumpTo, stopFlight } = useMapFlight({
     containerRef,
     initialCenter: { lat: openedAt.lat, lng: openedAt.lng },
@@ -159,17 +155,25 @@ const MapTerritoryDrawing = ({
   const [cursor, setCursor] = useState(null);
   const [hoverViolation, setHoverViolation] = useState(null);
 
-  // holding an area for an applicant
+  // holding a location for an applicant
+  const [pendingLock, setPendingLock] = useState(null);
+  const [lockMode, setLockMode] = useState(null);
   const [lockForm, setLockForm] = useState(EMPTY_LOCK);
   const [isLocking, setIsLocking] = useState(false);
   const [hoverLock, setHoverLock] = useState(null);
 
-  const findLockAt = (place) => lockedAreas.find((lock) => isPointInArea(place, lock));
+  const hasOwnLock = lockedPlaces.some((lock) => lock.isOwn);
+
+  // an applicant's own pin allows assigning
+  const findLockAt = (place) =>
+    lockedPlaces.find(
+      (lock) => lock._id !== place._id && (!lock.isOwn || Boolean(onUpdateLock)) && isSamePlace(place, lock),
+    );
 
   // true when another applicant holds it
   const isTakenPlace = (place) => {
     const lock = findLockAt(place);
-    if (!lock || lock.isOwn) return false;
+    if (!lock) return false;
     toast.error(`You cannot use this place. ${getLockMessage(lock)}.`);
     return true;
   };
@@ -179,6 +183,7 @@ const MapTerritoryDrawing = ({
   const isAddingArea = isPickingArea || isDrawingArea;
   const isReshapingArea = Boolean(reshapedArea);
   const isPlacingFranchise = mode === MODE_LOCATION;
+  const canPlacePin = canEdit || Boolean(onLockPlace);
   const nextAreaName = `Area #${completedAreas.length + 1}`;
 
   // cancelling a reshape reopens the form
@@ -341,10 +346,11 @@ const MapTerritoryDrawing = ({
   }, [paintMapTiles]);
 
   // the pin drops after landing
+  const pinDroppedAt = searchedPlace?.droppedAt;
   useEffect(() => {
-    if (!searchedPlace || isFlying) return;
+    if (!pinDroppedAt || isFlying) return;
     return animate(PIN_DROP_MS, setPinDrop);
-  }, [searchedPlace, isFlying]);
+  }, [pinDroppedAt, isFlying]);
 
   // redraw areas and active drawing
   useEffect(() => {
@@ -354,17 +360,6 @@ const MapTerritoryDrawing = ({
     const { width, height } = dc.getBoundingClientRect();
 
     clearCanvas(ctx, width, height);
-
-    // areas held for an applicant
-    lockedAreas.forEach((lock) => {
-      const { stroke, fill } = lock.isOwn ? LOCK_COLORS.own : LOCK_COLORS.taken;
-      const outline = lock.points.map((point) => latLngToCanvas(point.lat, point.lng));
-      const middle = calcCentroid(lock.points);
-
-      fillPolygon(ctx, outline, { color: fill });
-      strokePolygon(ctx, outline, { color: stroke, width: 2.5 });
-      drawAreaLabel(ctx, latLngToCanvas(middle.lat, middle.lng), `Locked: ${lock.applicantName}`, stroke);
-    });
 
     // 1. Draw all completed areas
     completedAreas.forEach((area, index) => {
@@ -386,6 +381,19 @@ const MapTerritoryDrawing = ({
 
     if (searchedPlace && !isFlying && pinDrop > 0) {
       drawPlacePin(ctx, latLngToCanvas(searchedPlace.lat, searchedPlace.lng), searchedPlace.label, pinDrop);
+    }
+
+    // locations held for an applicant
+    lockedPlaces.forEach((lock) => {
+      // the moved pin stands in for it
+      if (lock._id === pendingLock?._id) return;
+      const color = lock.isOwn ? LOCK_COLORS.own : LOCK_COLORS.taken;
+      drawPlacePin(ctx, latLngToCanvas(lock.lat, lock.lng), getLockLabel(lock), 1, color);
+    });
+
+    if (pendingLock) {
+      const label = pendingLock._id ? getLockLabel(pendingLock) : "";
+      drawPlacePin(ctx, latLngToCanvas(pendingLock.lat, pendingLock.lng), label, 1, LOCK_COLORS.own);
     }
 
     // saved franchise pins
@@ -424,7 +432,8 @@ const MapTerritoryDrawing = ({
     }
   }, [
     completedAreas,
-    lockedAreas,
+    lockedPlaces,
+    pendingLock,
     franchises,
     isPlacingFranchise,
     previewArea,
@@ -498,9 +507,46 @@ const MapTerritoryDrawing = ({
     return () => el.removeEventListener("wheel", onWheel);
   }, [zoom, setCenter, setZoom, stopFlight]);
 
-  // fills the address once found
-  const openFranchiseForm = async (place) => {
+  // dropped first, locked on click
+  const dropLockPin = (place) => {
     if (isTakenPlace(place)) return;
+    setPinDrop(0);
+    setSearchedPlace({ ...place, label: MOVED_PIN_LABEL, droppedAt: Date.now() });
+    setMode(MODE_IDLE);
+    setCursor(null);
+  };
+
+  // the pin opens the lock form
+  const openLockForm = (place) => {
+    setMode(MODE_IDLE);
+    setCursor(null);
+    setIsOverPin(false);
+    setHoverLock(null);
+    setPendingLock(place);
+    setLockMode(LOCK_MODES.ADD);
+  };
+
+  // read first, or moved by a drag
+  const openSavedLock = (lock, nextMode) => {
+    setHoverLock(null);
+    setIsOverPin(false);
+    setPendingLock(lock);
+    setLockForm({ agentName: lock.agentName ?? "", agentPhone: lock.agentPhone ?? "", note: lock.note ?? "" });
+    setLockMode(nextMode);
+  };
+
+  const handleCloseLock = () => {
+    // a new lock keeps what was typed
+    if (pendingLock?._id) setLockForm(EMPTY_LOCK);
+    setPendingLock(null);
+    setLockMode(null);
+  };
+
+  // fills the address once found
+  const openPlaceForm = async (place) => {
+    if (isTakenPlace(place)) return;
+    if (onLockPlace) return openLockForm(place);
+
     latestDrop.current = place;
     setHoverViolation(null);
     setPendingFranchise(place);
@@ -524,7 +570,7 @@ const MapTerritoryDrawing = ({
   const openSearchedPlace = () => {
     setWillAutoOpen(false);
     // the pin keeps its exact address
-    openFranchiseForm({ lat: searchedPlace.lat, lng: searchedPlace.lng });
+    openPlaceForm({ lat: searchedPlace.lat, lng: searchedPlace.lng });
   };
 
   // a searched pin opens itself
@@ -540,9 +586,21 @@ const MapTerritoryDrawing = ({
   const handleCancelAutoOpen = () => setWillAutoOpen(false);
 
   const isPinAt = (canvas, point) => {
-    if (!canEdit || isAddingArea || isFlying || !searchedPlace) return false;
+    if (!canPlacePin || isAddingArea || isFlying || !searchedPlace) return false;
     const pin = latLngToCanvas(searchedPlace.lat, searchedPlace.lng);
     return isOnPlacePin(canvas.getContext("2d"), point, pin, searchedPlace.label);
+  };
+
+  const findLockPinAt = (canvas, point) =>
+    lockedPlaces.findLast((lock) =>
+      isOnPlacePin(canvas.getContext("2d"), point, latLngToCanvas(lock.lat, lock.lng), getLockLabel(lock)),
+    );
+
+  // only this applicant's pin opens
+  const findOwnLockAt = (canvas, point) => {
+    if (!onUpdateLock || isFlying || isPlacingFranchise) return null;
+    const lock = findLockPinAt(canvas, point);
+    return lock?.isOwn ? lock : null;
   };
 
   // the top pin wins overlaps
@@ -559,12 +617,23 @@ const MapTerritoryDrawing = ({
 
   const handlePointerDown = (e) => {
     if (e.button !== 0) return;
+    const dc = drawCanvasRef.current;
+    const point = getCanvasPoint(dc, e);
+    const ownLock = findOwnLockAt(dc, point);
+    const grabbedLock = ownLock?.canManage ? ownLock : null;
+    const grabbed = grabbedLock ?? (isPinAt(dc, point) ? searchedPlace : null);
+    const pin = grabbed && latLngToCanvas(grabbed.lat, grabbed.lng);
+    // the drag survives leaving the map
+    if (pin) dc.setPointerCapture(e.pointerId);
+
     stopFlight();
     pointerDownInfo.current = {
       x: e.clientX,
       y: e.clientY,
       centerLat: center.lat,
       centerLng: center.lng,
+      grabbedLock,
+      pinOffset: pin && { x: pin.x - point.x, y: pin.y - point.y },
     };
   };
 
@@ -573,6 +642,21 @@ const MapTerritoryDrawing = ({
     if (!dc) return;
 
     const info = pointerDownInfo.current;
+    if (info?.pinOffset) {
+      if (Math.hypot(e.clientX - info.x, e.clientY - info.y) > DRAG_THRESHOLD) info.isDragging = true;
+      if (!info.isDragging) return;
+
+      const point = getCanvasPoint(dc, e);
+      const place = canvasToLatLng(point.x + info.pinOffset.x, point.y + info.pinOffset.y);
+      if (info.grabbedLock) {
+        setHoverLock(null);
+        setPendingLock({ ...info.grabbedLock, ...place });
+        return;
+      }
+      setSearchedPlace((prev) => prev && { ...prev, ...place, label: MOVED_PIN_LABEL });
+      return;
+    }
+
     if (info) {
       const dx = (e.clientX - info.x) * 0.65;
       const dy = (e.clientY - info.y) * 0.65;
@@ -589,9 +673,9 @@ const MapTerritoryDrawing = ({
     }
 
     const hoverPoint = getCanvasPoint(dc, e);
-    const lock = findLockAt(canvasToLatLng(hoverPoint.x, hoverPoint.y));
+    const lock = findLockPinAt(dc, hoverPoint);
     setHoverLock(lock ? { point: hoverPoint, lock } : null);
-    setIsOverPin(isPinAt(dc, hoverPoint) || Boolean(findFranchiseAt(dc, hoverPoint)));
+    setIsOverPin(isPinAt(dc, hoverPoint) || Boolean(findOwnLockAt(dc, hoverPoint)) || Boolean(findFranchiseAt(dc, hoverPoint)));
 
     if (isAddingArea || isPlacingFranchise) {
       setCursor(getCanvasPoint(dc, e));
@@ -622,13 +706,19 @@ const MapTerritoryDrawing = ({
       return;
     }
     if (corners.length && isNearPoint(point, corners.at(-1), SAME_POINT_PX)) return;
-    const place = canvasToLatLng(point.x, point.y);
-    if (!isTakenPlace(place)) drawing.addPoint(place);
+    drawing.addPoint(canvasToLatLng(point.x, point.y));
   };
 
   const handlePointerUp = (e) => {
     const info = pointerDownInfo.current;
     pointerDownInfo.current = null;
+
+    // a moved lock is saved in the form
+    if (info?.grabbedLock && info.isDragging && pendingLock) {
+      if (isTakenPlace(pendingLock)) setPendingLock(null);
+      else openSavedLock(pendingLock, LOCK_MODES.EDIT);
+      return;
+    }
 
     if (!info || info.isDragging) return;
 
@@ -648,13 +738,22 @@ const MapTerritoryDrawing = ({
       return;
     }
 
+    const clickedLock = findOwnLockAt(dc, pt);
+    if (clickedLock) {
+      openSavedLock(clickedLock, LOCK_MODES.VIEW);
+      return;
+    }
+
     if (isPinAt(dc, pt)) {
       openSearchedPlace();
       return;
     }
 
-    // drop a franchise where clicked
-    if (isPlacingFranchise) openFranchiseForm(canvasToLatLng(pt.x, pt.y));
+    // drop the pin where clicked
+    if (!isPlacingFranchise) return;
+    const place = canvasToLatLng(pt.x, pt.y);
+    if (onLockPlace) dropLockPin(place);
+    else openPlaceForm(place);
   };
 
   const handleDoubleClick = (e) => {
@@ -677,13 +776,23 @@ const MapTerritoryDrawing = ({
     return { lat: place.lat, lng: place.lng, zoom: zoomForRadius(radiusKm, place.lat, box?.width, box?.height) };
   };
 
+  const getPointsView = (points) => {
+    const box = containerRef.current?.getBoundingClientRect();
+    const bounds = calcBoundingBox(points);
+    return {
+      lat: (bounds.north + bounds.south) / 2,
+      lng: (bounds.east + bounds.west) / 2,
+      zoom: zoomForBounds(bounds, box?.width, box?.height),
+    };
+  };
+
   const showPlace = (place, { label, bounds }) => {
     const box = containerRef.current?.getBoundingClientRect();
     const view = { ...place, zoom: zoomForBounds(bounds, box?.width, box?.height) };
 
     if (box) preloadTiles(box.width, box.height, place, view.zoom, tileCache, mapLayer);
     setPinDrop(0);
-    setSearchedPlace({ ...place, label });
+    setSearchedPlace({ ...place, label, droppedAt: Date.now() });
     setWillAutoOpen(canEdit && !isAddingArea);
     flyTo(view);
   };
@@ -817,8 +926,12 @@ const MapTerritoryDrawing = ({
     setIsLocking(true);
 
     try {
-      await onLockArea({ ...lockForm, points: pendingArea.points });
-      setPendingArea(null);
+      const { _id, lat, lng } = pendingLock;
+      const details = { ...lockForm, lat, lng };
+      await (_id ? onUpdateLock(_id, details) : onLockPlace(details));
+      setPendingLock(null);
+      setLockMode(null);
+      setSearchedPlace(null);
       setLockForm(EMPTY_LOCK);
     } catch {
       // the toast already reported it
@@ -836,7 +949,6 @@ const MapTerritoryDrawing = ({
   };
 
   const handleEditArea = (area) => {
-    const box = containerRef.current?.getBoundingClientRect();
     const isDrawn = isDrawnArea(area);
     setEditingAreaId(area.id);
     setEditingAreaDbId(area._id ?? null);
@@ -846,7 +958,7 @@ const MapTerritoryDrawing = ({
       distance: toMilesText(area.distanceKm) || EMPTY_AREA.distance,
       radius: toMilesText(area.radiusKm) || EMPTY_AREA.radius,
     });
-    flyTo(isDrawn ? getPointsView(area.points, box?.width, box?.height) : getRadiusView(area, area.radiusKm));
+    flyTo(isDrawn ? getPointsView(area.points) : getRadiusView(area, area.radiusKm));
     setShowDataModal(false);
   };
 
@@ -1062,16 +1174,17 @@ const MapTerritoryDrawing = ({
             </>
           ) : (
             <>
-              {onLockArea && (
+              {onLockPlace && (
                 <button
                   type="button"
-                  onClick={isDrawingArea ? handleCancelArea : handleStartDrawing}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                    isDrawingArea ? "bg-red-500 text-white" : "border color-border bg-white text-tertiary hover:bg-gray-50"
+                  onClick={handleTogglePlaceMode}
+                  title="Click the map to drop a pin"
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold text-tertiary transition ${
+                    isPlacingFranchise ? "bg-orange-600 shadow-xs" : "border color-border bg-white hover:bg-gray-50"
                   }`}
                 >
-                  {isDrawingArea ? <X size={13} /> : <PenTool size={13} />}
-                  {isDrawingArea ? "Cancel" : "Draw Area"}
+                  <MapPin size={13} />
+                  {isPlacingFranchise ? "Click Map To Drop" : "Add Location"}
                 </button>
               )}
               <button
@@ -1119,7 +1232,7 @@ const MapTerritoryDrawing = ({
           </div>
         )}
 
-        {/* who holds this area */}
+        {/* who holds this place */}
         {hoverLock && !hoverViolation && (
           <div
             className={`pointer-events-none absolute z-20 max-w-xs rounded-lg px-3 py-2 text-xs font-medium text-white shadow-lg ${
@@ -1127,7 +1240,10 @@ const MapTerritoryDrawing = ({
             }`}
             style={{ left: hoverLock.point.x + 16, top: hoverLock.point.y + 16 }}
           >
-            {getLockMessage(hoverLock.lock)}
+            <p>{getLockMessage(hoverLock.lock)}</p>
+            {hoverLock.lock.note && (
+              <p className="mt-1 line-clamp-4 wrap-break-word whitespace-pre-line">Note: {hoverLock.lock.note}</p>
+            )}
           </div>
         )}
 
@@ -1150,10 +1266,24 @@ const MapTerritoryDrawing = ({
             />
           )}
 
+          {onUpdateLock && hasOwnLock && !searchedPlace && !isPlacingFranchise && (
+            <span className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md">
+              <MapPin size={13} />
+              Click a green pin for details, or drag one you can edit to move it
+            </span>
+          )}
+
+          {onLockPlace && searchedPlace && !isPlacingFranchise && (
+            <span className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md">
+              <MapPin size={13} />
+              Drag the pin to the exact place, then click it to lock
+            </span>
+          )}
+
           {isPlacingFranchise && (
             <span className="inline-flex items-center gap-2 rounded-lg bg-orange-600 text-tertiary px-3.5 py-1.5 text-xs font-semibold shadow-md">
               <Store size={13} />
-              Click the map to drop a franchise
+              {onLockPlace ? "Click the map to drop a pin" : "Click the map to drop a franchise"}
             </span>
           )}
 
@@ -1211,7 +1341,7 @@ const MapTerritoryDrawing = ({
       </div>
 
       {/* the area details form */}
-      {pendingArea && canEdit && (
+      {pendingArea && (
         <MapAreaFormModal
           form={areaForm}
           center={pendingArea}
@@ -1225,16 +1355,16 @@ const MapTerritoryDrawing = ({
         />
       )}
 
-      {pendingArea && onLockArea && (
+      {lockMode && (
         <MapLockFormModal
+          mode={lockMode}
+          canEdit={Boolean(pendingLock?.canManage)}
+          onEdit={() => setLockMode(LOCK_MODES.EDIT)}
           form={lockForm}
-          areaKm2={getAreaSizeKm2(pendingArea)}
-          error={isLockTooWide(pendingArea.points) ? "An area can be at most 25 miles across. Edit it to make it smaller." : ""}
           isSaving={isLocking}
           onChange={handleLockFormChange}
-          onEditShape={handleEditShape}
           onSubmit={handleConfirmLock}
-          onClose={handleCloseAreaForm}
+          onClose={handleCloseLock}
         />
       )}
 

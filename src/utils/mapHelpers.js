@@ -148,19 +148,14 @@ export const isPointInArea = (point, area) => {
   return getDistanceKm(point.lat, point.lng, area.lat, area.lng) <= area.radiusKm;
 };
 
-// 25 miles between the furthest corners
-const MAX_LOCK_SPAN_KM = 40.2336;
+// own pin is green, others red
+export const LOCK_COLORS = { own: "#16a34a", taken: "#dc2626" };
 
-export const isLockTooWide = (points = []) =>
-  points.some((from, index) =>
-    points.slice(index + 1).some((to) => getDistanceKm(from.lat, from.lng, to.lat, to.lng) > MAX_LOCK_SPAN_KM),
-  );
+// two pins this close are one place
+const SAME_PLACE_KM = 0.03;
 
-// own area is green, others red
-export const LOCK_COLORS = {
-  own: { stroke: "#16a34a", fill: "rgba(22, 163, 74, 0.25)" },
-  taken: { stroke: "#dc2626", fill: "rgba(220, 38, 38, 0.3)" },
-};
+export const isSamePlace = (place, other) =>
+  getDistanceKm(place.lat, place.lng, other.lat, other.lng) <= SAME_PLACE_KM;
 
 // the ground a circle covers
 export const circleAreaKm2 = (radiusKm = 0) => Math.PI * radiusKm * radiusKm;
@@ -185,7 +180,7 @@ export const zoomForRadius = (radiusKm, lat, width, height) => {
 };
 
 // street level, buildings still readable
-const PLACE_MAX_ZOOM = 17;
+export const PLACE_MAX_ZOOM = 17;
 const BOUNDS_VIEW_PADDING = 1.2;
 
 // an address sits closer than a city
@@ -374,8 +369,8 @@ const drawPinLabel = (ctx, x, top, label) => {
 const PLACE_PIN = { color: "#2563eb", radius: 14, height: 38, dropHeight: 70, labelGap: 8 };
 
 // the searched address, tip on point
-export const drawPlacePin = (ctx, point, label, dropProgress = 1) => {
-  const { color, radius, height, dropHeight } = PLACE_PIN;
+export const drawPlacePin = (ctx, point, label, dropProgress = 1, color = PLACE_PIN.color) => {
+  const { radius, height, dropHeight } = PLACE_PIN;
   // overshoots slightly, then settles
   const rest = dropProgress - 1;
   const eased = 1 + 2.7 * rest ** 3 + 1.7 * rest ** 2;

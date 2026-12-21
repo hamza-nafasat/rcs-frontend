@@ -10,7 +10,7 @@ const MapLocationAssign = ({
   canDrawArea = true,
   canEditSavedFranchises = true,
   requireNewFranchise = false,
-  lockedAreas = [],
+  lockedPlaces = [],
   onChange,
 }) => {
   const containerRef = useRef(null);
@@ -93,7 +93,7 @@ const MapLocationAssign = ({
           canDrawArea={canDrawArea}
           canEditSavedFranchises={canEditSavedFranchises}
           requireNewFranchise={requireNewFranchise}
-          lockedAreas={lockedAreas}
+          lockedPlaces={lockedPlaces}
           onClose={() => setIsFullscreen(false)}
           onComplete={onChange}
           initialAreas={areas}

@@ -18,6 +18,21 @@ export const areaLockApi = createApi({
       invalidatesTags: ["AreaLocks"],
     }),
     /////
+    updateAreaLock: builder.mutation({
+      query: ({ id, ...body }) => ({ url: `/${encodeURIComponent(id)}`, method: "PATCH", body }),
+      invalidatesTags: ["AreaLocks"],
+      // the pin never jumps back
+      onQueryStarted: async ({ id }, { dispatch, queryFulfilled }) => {
+        const result = await queryFulfilled.catch(() => null);
+        if (!result) return;
+        dispatch(
+          areaLockApi.util.updateQueryData("getAreaLocks", undefined, (draft) => {
+            draft.data = draft.data.map((lock) => (lock._id === id ? result.data.data : lock));
+          }),
+        );
+      },
+    }),
+    /////
     releaseAreaLock: builder.mutation({
       query: ({ id, reason }) => ({ url: `/${encodeURIComponent(id)}/release`, method: "PATCH", body: { reason } }),
       invalidatesTags: ["AreaLocks"],
@@ -25,4 +40,9 @@ export const areaLockApi = createApi({
   }),
 });
 
-export const { useGetAreaLocksQuery, useCreateAreaLockMutation, useReleaseAreaLockMutation } = areaLockApi;
+export const {
+  useGetAreaLocksQuery,
+  useCreateAreaLockMutation,
+  useUpdateAreaLockMutation,
+  useReleaseAreaLockMutation,
+} = areaLockApi;
