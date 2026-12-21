@@ -5,11 +5,22 @@ import PdfDocumentView from "../../../../components/global/fdd/PdfDocumentView";
 import { signStatusOf } from "../../../../utils/fddFill";
 import { formatDate } from "../../../../utils/formatTime";
 
-const FranchiseeFddModal = ({ isOpen, onClose, franchisee, isSaving = false, onReview, onAskRefill, onDownload }) => {
+const FranchiseeFddModal = ({
+  isOpen,
+  onClose,
+  franchisee,
+  canReview = false,
+  isSaving = false,
+  onReview,
+  onAskRefill,
+  onDownload,
+}) => {
   if (!isOpen || !franchisee) return null;
 
   const wait = franchisee?.fddWait;
   const { label, color } = signStatusOf(wait);
+  const isApproved = wait?.reviewStatus === "approved";
+  const isRejected = wait?.reviewStatus === "rejected";
 
   const details = [
     ["Applicant", `${franchisee?.firstName ?? ""} ${franchisee?.lastName ?? ""}`.trim()],
@@ -66,38 +77,44 @@ const FranchiseeFddModal = ({ isOpen, onClose, franchisee, isSaving = false, onR
             </Button>
 
             {/* a new copy restarts the 14 days */}
-            <Button
-              variant="bare"
-              onClick={onAskRefill}
-              isDisabled={isSaving}
-              icon={<RotateCcw size={16} />}
-              className="w-full rounded-xl border color-border bg-white px-4! py-2! text-sm text-secondary transition hover:bg-muted sm:w-auto"
-            >
-              Ask to Fill Again
-            </Button>
+            {canReview && (
+              <Button
+                variant="bare"
+                onClick={onAskRefill}
+                isDisabled={isSaving}
+                icon={<RotateCcw size={16} />}
+                className="w-full rounded-xl border color-border bg-white px-4! py-2! text-sm text-secondary transition hover:bg-muted sm:w-auto"
+              >
+                Ask to Fill Again
+              </Button>
+            )}
           </div>
 
-          {/* the decision */}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row">
-            <Button
-              variant="bare"
-              onClick={() => onReview?.("rejected")}
-              isDisabled={isSaving}
-              icon={<CircleX size={16} />}
-              className="w-full rounded-xl border border-(--color-text-remove) bg-white px-4! py-2! text-sm text-remove transition hover:bg-(--color-text-remove)/5 sm:w-auto"
-            >
-              Reject
-            </Button>
+          {/* only an admin decides */}
+          {canReview && (
+            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+              <Button
+                variant="bare"
+                onClick={() => onReview?.("rejected")}
+                isDisabled={isSaving || isRejected}
+                icon={<CircleX size={16} />}
+                className="w-full rounded-xl border border-(--color-text-remove) bg-white px-4! py-2! text-sm text-remove transition hover:bg-(--color-text-remove)/5 sm:w-auto"
+              >
+                {isRejected ? "Rejected" : "Reject"}
+              </Button>
 
-            <Button
-              onClick={() => onReview?.("approved")}
-              isLoading={isSaving}
-              icon={<CircleCheck size={16} />}
-              className="w-full px-4! py-2! text-sm sm:w-auto"
-            >
-              Approve
-            </Button>
-          </div>
+              <Button
+                variant={isApproved ? "bare" : "primary"}
+                onClick={() => onReview?.("approved")}
+                isLoading={isSaving}
+                isDisabled={isApproved}
+                icon={<CircleCheck size={16} />}
+                className={`w-full px-4! py-2! text-sm sm:w-auto ${isApproved ? "bg-green-700 text-white" : ""}`}
+              >
+                {isApproved ? "Approved" : "Approve"}
+              </Button>
+            </div>
+          )}
         </footer>
       </article>
     </div>

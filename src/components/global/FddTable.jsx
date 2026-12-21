@@ -37,7 +37,7 @@ const buildColumns = ({ canManage, canFill, onView, onEdit, onFill, onDownload, 
   },
   {
     name: "Your Copy",
-    selector: (row) => (row.myFill ? "Filled" : "Not filled"),
+    selector: (row) => fillStatusOf(row.myFill).label,
     sortable: true,
     omit: !canFill,
     cell: (row) => {

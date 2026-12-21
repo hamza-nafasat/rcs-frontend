@@ -1,10 +1,14 @@
 // how an applicant's own copy reads
 const MY_FILL_STATUS = {
   filled: { label: "Filled", pill: "bg-blue-50 text-blue-700", dot: "bg-blue-500" },
+  approved: { label: "Approved", pill: "bg-green-50 text-green-700", dot: "bg-green-500" },
+  rejected: { label: "Rejected", pill: "bg-red-50 text-red-700", dot: "bg-red-500" },
   pending: { label: "Not filled", pill: "bg-amber-50 text-amber-700", dot: "bg-amber-500" },
 };
 
-const fillStatusOf = (myFill) => (myFill ? MY_FILL_STATUS.filled : MY_FILL_STATUS.pending);
+// the admin's decision shows first
+const fillStatusOf = (myFill) =>
+  myFill ? (MY_FILL_STATUS[myFill.reviewStatus] ?? MY_FILL_STATUS.filled) : MY_FILL_STATUS.pending;
 
 // a redo is allowed inside the first day
 const canFillAgain = (myFill) => !myFill || Boolean(myFill?.isEditable);

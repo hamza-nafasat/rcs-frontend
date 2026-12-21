@@ -123,6 +123,7 @@ const Franchisee = () => {
         isOpen={Boolean(fddToReview)}
         onClose={() => setFddToReview(null)}
         franchisee={fddToReview}
+        canReview={isAdmin}
         isSaving={isReviewing || isResetting}
         onReview={handleReview}
         onAskRefill={handleAskRefill}
