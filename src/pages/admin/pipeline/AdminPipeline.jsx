@@ -4,13 +4,14 @@ import PipelineHeading from "../../../components/global/PipelineHeading";
 import PipelineFilter from "../../../components/global/pipeline/PipelineFilter";
 import PipelineStageOverview from "../../../components/global/pipeline/PipelineStageOverview";
 import PipelineTable from "../../../components/global/pipeline/PipelineTable";
+import PipelineDeclinedPreview from "../../../components/global/pipeline/PipelineDeclinedPreview";
 import { filterApplications, PIPELINE_INITIAL_FILTERS, territoriesOf } from "../../../utils/pipelineFilters";
 import { useGetAllPipelinesQuery, useGetDeclinedPipelinesQuery } from "../../../store/apis/shared/pipeline.apis";
 
 const AdminPipeline = () => {
   const navigate = useNavigate();
   const { data, isLoading } = useGetAllPipelinesQuery();
-  const { data: declinedData } = useGetDeclinedPipelinesQuery();
+  const { data: declinedData, isLoading: isLoadingDeclined } = useGetDeclinedPipelinesQuery();
   const [filters, setFilters] = useState(PIPELINE_INITIAL_FILTERS);
 
   const applications = data?.data ?? [];
@@ -30,6 +31,12 @@ const AdminPipeline = () => {
         applications={filterApplications(applications, filters)}
         isLoading={isLoading}
         onRowClick={(row) => navigate(`/dashboard/admin/pipeline/${row?._id}`)}
+      />
+
+      <PipelineDeclinedPreview
+        applications={declinedData?.data}
+        isLoading={isLoadingDeclined}
+        showBrand
       />
     </article>
   );

@@ -9,7 +9,7 @@ import { useGetDeclinedPipelinesQuery, useNotifyDeclinedMutation } from "../../.
 import { getDashboardRole } from "../../../utils/roleHelper";
 import { titleCase } from "../../../utils/titleCase";
 import PipelineDeclinedFilter from "./components/PipelineDeclinedFilter";
-import PipelineDeclinedTable from "./components/PipelineDeclinedTable";
+import PipelineDeclinedTable from "../../../components/global/pipeline/PipelineDeclinedTable";
 import PipelineNotifyModal from "./modals/PipelineNotifyModal";
 import { DECLINED_INITIAL_FILTERS, filterDeclined, statesOf } from "./utils/declinedFilters";
 import { groupsToNotify } from "./utils/declinedNotify";

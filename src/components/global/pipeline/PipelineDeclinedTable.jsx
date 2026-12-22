@@ -1,10 +1,9 @@
 import { Mail, MapPin } from "lucide-react";
-import DataTable from "../../../../components/global/DataTable";
-import Avatar from "../../../../components/shared/Avatar";
-import Badge from "../../../../components/shared/Badge";
-import Button from "../../../../components/shared/Button";
-import { formatPhone } from "../../../../utils/formatPhone";
-import { formatDate } from "../../../../utils/formatTime";
+import DataTable from "../DataTable";
+import Avatar from "../../shared/Avatar";
+import Button from "../../shared/Button";
+import { formatPhone } from "../../../utils/formatPhone";
+import { formatDate } from "../../../utils/formatTime";
 
 // where the applicant stands now
 const statusOf = ({ notifiedAt, isStateOpen }) => {
@@ -56,7 +55,12 @@ const buildColumns = ({ showBrand, onNotify }) => [
     sortable: true,
     cell: (row) => {
       const { label, color } = statusOf(row);
-      return <Badge text={label} dotColor={color} />;
+      return (
+        <span className="inline-flex items-center gap-2 text-xs" style={{ color }}>
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+          {label}
+        </span>
+      );
     },
   },
   ...(onNotify
@@ -90,6 +94,8 @@ const PipelineDeclinedTable = ({
   isLoading = false,
   showBrand = false,
   onNotify,
+  // a short preview needs no pages
+  isPaginated = true,
   className = "",
 }) => (
   <section className={`overflow-hidden rounded-2xl border color-border bg-white ${className}`}>
@@ -98,7 +104,7 @@ const PipelineDeclinedTable = ({
       data={applications}
       isLoading={isLoading}
       variant="plain"
-      pagination
+      pagination={isPaginated}
       emptyText="No declined applications found"
     />
   </section>
