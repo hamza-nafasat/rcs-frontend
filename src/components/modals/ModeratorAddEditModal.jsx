@@ -5,14 +5,14 @@ import Button from "../shared/Button";
 import Select from "../shared/Select";
 import LocationFields from "../global/LocationFields";
 import PhoneInput from "../shared/PhoneInput";
+import PasswordChecklist from "../shared/PasswordChecklist";
 import { MODERATOR_STATUS_OPTIONS } from "../../utils/moderatorStatus";
+import { getPasswordError } from "../../utils/passwordRules";
 
 // an error message, or empty
 const validatePassword = (password) => {
   if (!password) return "Password is required";
-
-  // TODO(human)
-  return "";
+  return getPasswordError(password);
 };
 
 const ModeratorAddEditModal = ({
@@ -136,6 +136,7 @@ const ModeratorAddEditModal = ({
                 hintClassName={passwordError ? "text-remove" : ""}
                 required
               />
+              <PasswordChecklist password={password} className="mt-2" />
             </div>
           )}
 

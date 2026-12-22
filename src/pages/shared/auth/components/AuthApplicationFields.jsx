@@ -5,8 +5,8 @@ import SegmentedControl from "../../../../components/shared/SegmentedControl";
 import FormSection from "../../../../components/shared/FormSection";
 import LocationFields from "../../../../components/global/LocationFields";
 import PhoneInput from "../../../../components/shared/PhoneInput";
+import PasswordChecklist from "../../../../components/shared/PasswordChecklist";
 import { FRANCHISOR_STATUS_OPTIONS, DENSITY_OPTIONS, YES_NO_OPTIONS } from "../utils/applicationScore";
-import { PASSWORD_MIN_LENGTH } from "../utils/accountRules";
 
 const fieldLabel = "uppercase text-xs font-semibold tracking-wide text-tertiary";
 
@@ -182,7 +182,7 @@ const AuthApplicationFields = ({ form, onChange, onSelect, disabled = false, acc
                 isEyeButton
                 showConfirm={showPassword}
                 setShowConfirm={setShowPassword}
-                hint={accountErrors.password ?? `At least ${PASSWORD_MIN_LENGTH} characters`}
+                hint={accountErrors.password}
                 hintClassName={accountErrors.password ? "text-remove" : ""}
                 required
               />
@@ -202,6 +202,8 @@ const AuthApplicationFields = ({ form, onChange, onSelect, disabled = false, acc
                 hintClassName={accountErrors.confirmPassword ? "text-remove" : ""}
                 required
               />
+
+              <PasswordChecklist password={account.password} className="sm:col-span-2" />
             </div>
           </>
         )}

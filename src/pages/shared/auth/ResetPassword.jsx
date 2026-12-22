@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Button from "../../../components/shared/Button";
 import Input from "../../../components/shared/Input";
+import PasswordChecklist from "../../../components/shared/PasswordChecklist";
 import AuthHeading from "./components/AuthHeading";
 import AuthLayout from "./components/AuthLayout";
 import { useNavigate, useParams } from "react-router-dom";
@@ -52,21 +53,25 @@ const ResetPassword = () => {
           />
           {/* Form */}
           <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-            <Input
-              label="New Password"
-              type={showForNewPassword ? "text" : "password"}
-              placeholder="••••••••"
-              isEyeButton={true}
-              value={formData.newPassword}
-              onChange={handleInputChange}
-              name="newPassword"
-              autoComplete="new-password"
-              required
-              showConfirm={showForNewPassword}
-              setShowConfirm={setShowForNewPassword}
-              hint={formErrors.password}
-              hintClassName="text-remove"
-            />
+            {/* checklist sits close underneath */}
+            <div className="flex flex-col gap-2">
+              <Input
+                label="New Password"
+                type={showForNewPassword ? "text" : "password"}
+                placeholder="••••••••"
+                isEyeButton={true}
+                value={formData.newPassword}
+                onChange={handleInputChange}
+                name="newPassword"
+                autoComplete="new-password"
+                required
+                showConfirm={showForNewPassword}
+                setShowConfirm={setShowForNewPassword}
+                hint={formErrors.password}
+                hintClassName="text-remove"
+              />
+              <PasswordChecklist password={formData.newPassword} />
+            </div>
             <Input
               label="Confirm New Password"
               type={showForConfirmNewPassword ? "text" : "password"}

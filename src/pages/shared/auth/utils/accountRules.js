@@ -1,5 +1,4 @@
-// must match the backend minimum
-export const PASSWORD_MIN_LENGTH = 8;
+import { getPasswordError } from "../../../../utils/passwordRules";
 
 export const EMPTY_ACCOUNT = {
   email: "",
@@ -11,8 +10,8 @@ export const EMPTY_ACCOUNT = {
 export const validateAccount = ({ password, confirmPassword }) => {
   const errors = {};
 
-  if (password.length < PASSWORD_MIN_LENGTH)
-    errors.password = `Password must be at least ${PASSWORD_MIN_LENGTH} characters`;
+  const passwordProblem = getPasswordError(password);
+  if (passwordProblem) errors.password = passwordProblem;
 
   if (confirmPassword !== password) errors.confirmPassword = "Passwords do not match";
 

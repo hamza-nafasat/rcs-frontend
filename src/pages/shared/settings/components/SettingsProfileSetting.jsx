@@ -6,9 +6,10 @@ import Input from "../../../../components/shared/Input";
 import Button from "../../../../components/shared/Button";
 import LocationFields from "../../../../components/global/LocationFields";
 import PhoneInput from "../../../../components/shared/PhoneInput";
+import PasswordChecklist from "../../../../components/shared/PasswordChecklist";
 import MapLocationAssign from "../../../../components/global/map/MapLocationAssign";
 import SettingsFranchisorApplicationDetails from "./SettingsFranchisorApplicationDetails";
-import { PASSWORD_MIN_LENGTH } from "../../auth/utils/accountRules";
+import { getPasswordError } from "../../../../utils/passwordRules";
 import {
   RESTAURANT_FIELDS,
   EMPTY_PASSWORDS,
@@ -114,8 +115,8 @@ const SettingsProfileSetting = ({
 
   const handlePasswordSubmit = async (event) => {
     event.preventDefault();
-    if (passwords.newPassword.length < PASSWORD_MIN_LENGTH)
-      return setPasswordError(`Your new password must be at least ${PASSWORD_MIN_LENGTH} characters.`);
+    const newPasswordProblem = getPasswordError(passwords.newPassword);
+    if (newPasswordProblem) return setPasswordError(newPasswordProblem);
     if (passwords.newPassword !== passwords.confirmPassword)
       return setPasswordError("New password and confirmation do not match.");
 
@@ -282,17 +283,20 @@ const SettingsProfileSetting = ({
 
         <form onSubmit={handlePasswordSubmit} className="space-y-4">
           {PASSWORD_INPUTS.map((field) => (
-            <Input
-              key={field.name}
-              {...field}
-              type={visiblePasswords[field.name] ? "text" : "password"}
-              value={passwords[field.name]}
-              onChange={handlePasswordChange}
-              isEyeButton
-              showConfirm={!!visiblePasswords[field.name]}
-              setShowConfirm={() => togglePasswordVisibility(field.name)}
-              required
-            />
+            <div key={field.name} className="flex flex-col gap-2">
+              <Input
+                {...field}
+                type={visiblePasswords[field.name] ? "text" : "password"}
+                value={passwords[field.name]}
+                onChange={handlePasswordChange}
+                isEyeButton
+                showConfirm={!!visiblePasswords[field.name]}
+                setShowConfirm={() => togglePasswordVisibility(field.name)}
+                required
+              />
+              {/* only the new one has rules */}
+              {field.name === "newPassword" && <PasswordChecklist password={passwords.newPassword} />}
+            </div>
           ))}
 
           {passwordError && <p className="text-sm text-red-500">{passwordError}</p>}
