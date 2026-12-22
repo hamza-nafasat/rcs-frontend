@@ -18,11 +18,13 @@ const buildColumns = ({ showBrand, onNotify }) => [
     selector: (row) => row?.fullName ?? "",
     sortable: true,
     cell: (row) => (
-      <div className="flex items-center gap-3 py-1">
+      <div className="flex min-w-0 items-center gap-3 py-1">
         <Avatar name={row?.fullName} size={36} rounded="rounded-lg" />
         <div className="min-w-0">
           <p className="wrap-break-word font-medium text-tertiary">{row?.fullName}</p>
-          <p className="wrap-break-word text-xs text-muted">{row?.email}</p>
+          <p className="truncate text-xs text-muted" title={row?.email}>
+            {row?.email}
+          </p>
         </div>
       </div>
     ),

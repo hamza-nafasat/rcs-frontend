@@ -3,7 +3,7 @@ import TableSkeleton from "./TableSkeleton";
 import { tableStyles } from "../../utils/tableStyles";
 
 // narrower than this, the table scrolls
-const MIN_COLUMN_WIDTH = "120px";
+const MIN_COLUMN_WIDTH = "160px";
 
 // equal columns, long values wrap
 const equalColumns = (columns) =>

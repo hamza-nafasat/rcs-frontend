@@ -23,11 +23,13 @@ const buildColumns = ({ onView, onViewFdd, showFranchisor }) => [
     selector: (row) => fullName(row),
     sortable: true,
     cell: (row) => (
-      <div className="flex items-center gap-3 py-1">
+      <div className="flex min-w-0 items-center gap-3 py-1">
         <Avatar name={fullName(row)} size={34} rounded="rounded-lg" />
         <div className="min-w-0">
           <p className="wrap-break-word font-medium text-tertiary">{fullName(row)}</p>
-          <p className="wrap-break-word text-xs text-muted">{row?.email}</p>
+          <p className="truncate text-xs text-muted" title={row?.email}>
+            {row?.email}
+          </p>
         </div>
       </div>
     ),

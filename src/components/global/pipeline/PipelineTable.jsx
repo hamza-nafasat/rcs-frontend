@@ -13,11 +13,13 @@ const buildColumns = () => [
     name: "Applicant",
     selector: (row) => applicantName(row),
     cell: (row) => (
-      <div className="flex items-center gap-3 py-1">
+      <div className="flex min-w-0 items-center gap-3 py-1">
         <Avatar name={applicantName(row)} size={36} rounded="rounded-lg" />
         <div className="min-w-0">
           <p className="wrap-break-word font-medium text-tertiary">{applicantName(row)}</p>
-          <p className="wrap-break-word text-xs text-muted">{row?.applicant?.email ?? "—"}</p>
+          <p className="truncate text-xs text-muted" title={row?.applicant?.email}>
+            {row?.applicant?.email ?? "—"}
+          </p>
         </div>
       </div>
     ),
@@ -47,7 +49,7 @@ const buildColumns = () => [
       const { label, color, bg } = stageOf(row?.stage);
       return (
         <span
-          className="inline-flex w-full max-w-44 items-center justify-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium"
+          className="inline-flex w-full max-w-44 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium"
           style={{ color, borderColor: color, backgroundColor: bg }}
         >
           <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />

@@ -9,7 +9,9 @@ import { formatClockTime, formatDate } from "../../../../utils/formatTime";
 const PersonCell = ({ account }) => (
   <div className="min-w-0 py-1">
     <p className="wrap-break-word text-sm text-tertiary">{account?.fullName ?? "—"}</p>
-    <p className="wrap-break-word text-xs text-muted">{account?.email}</p>
+    <p className="truncate text-xs text-muted" title={account?.email}>
+      {account?.email}
+    </p>
   </div>
 );
 
