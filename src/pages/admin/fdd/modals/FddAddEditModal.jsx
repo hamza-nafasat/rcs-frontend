@@ -63,26 +63,30 @@ const FddAddEditModal = ({
   );
   const uploadedStates = new Set((brandFdds?.data ?? []).map((document) => document?.state));
 
-  // only the fdds this brand's states need
-  const { coverageOf } = useFddStates();
+  // general, then each operating state
+  const { generalState, isRegistrationState } = useFddStates();
   const selectedFranchisor = franchisors.find((franchisor) => franchisor.value === formData.restaurant);
-  const coverage = coverageOf(selectedFranchisor?.restaurantStates);
-  const neededOptions = [...coverage.keys()].map((document) => ({
-    value: document,
-    label: document,
-    isRequired: true,
-    isFulfilled: uploadedStates.has(document),
-  }));
+  const operatingStates = [...new Set(selectedFranchisor?.restaurantStates ?? [])];
+  const brandStates = operatingStates.length ? [generalState, ...operatingStates] : [];
+
+  // general is needed while a plain state has no fdd
+  const isNeeded = (state) =>
+    state === generalState
+      ? operatingStates.some((operating) => !isRegistrationState(operating) && !uploadedStates.has(operating))
+      : isRegistrationState(state);
+  const neededOptions = brandStates.map((state) =>
+    isNeeded(state) ? { value: state, label: state, isRequired: true, isFulfilled: uploadedStates.has(state) } : state,
+  );
 
   // an older document keeps its state
-  const isOutsideCoverage = formData.state !== "" && !coverage.has(formData.state);
-  const stateOptions = isOutsideCoverage
-    ? [...neededOptions, { value: formData.state, label: `${formData.state} · not needed by this brand` }]
+  const isOutsideBrand = formData.state !== "" && !brandStates.includes(formData.state);
+  const stateOptions = isOutsideBrand
+    ? [...neededOptions, { value: formData.state, label: `${formData.state} · not an operating state` }]
     : neededOptions;
 
   // the ones this brand has still to upload
-  const missingStates = [...coverage.keys()].filter((state) => !uploadedStates.has(state));
-  const hasNoStates = formData.restaurant !== "" && coverage.size === 0;
+  const missingStates = brandStates.filter((state) => isNeeded(state) && !uploadedStates.has(state));
+  const hasNoStates = formData.restaurant !== "" && operatingStates.length === 0;
 
   const handleSubmit = (e) => {
     e.preventDefault();

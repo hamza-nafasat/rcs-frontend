@@ -59,22 +59,24 @@ export const useFddStates = () => {
   const { data, isLoading } = useGetFddStatesQuery();
   const generalState = data?.data?.generalState ?? null;
   const registrationStates = data?.data?.registrationStates ?? [];
+  const states = data?.data?.states ?? [];
 
-  // a plain state uses the general fdd
-  const fddStateFor = (state) =>
-    registrationStates.find((name) => name.toLowerCase() === String(state).toLowerCase()) ?? generalState;
+  const isRegistrationState = (state) =>
+    registrationStates.some((name) => name.toLowerCase() === String(state).toLowerCase());
 
-  // each needed fdd, with the states it covers
-  const coverageOf = (states = []) =>
-    states.filter(Boolean).reduce((groups, state) => {
-      const document = fddStateFor(state);
-      return groups.set(document, [...(groups.get(document) ?? []), state]);
-    }, new Map());
+  // the fdd a state must have
+  const fddStateFor = (state) => (isRegistrationState(state) ? state : generalState);
+
+  // its own fdd wins over general
+  const documentFor = (state, uploadedStates = new Set()) =>
+    isRegistrationState(state) || uploadedStates.has(state) ? state : generalState;
 
   return {
     isLoading,
-    allFddStates: generalState ? [generalState, ...registrationStates] : [],
+    generalState,
+    allFddStates: generalState ? [generalState, ...states] : [],
+    isRegistrationState,
     fddStateFor,
-    coverageOf,
+    documentFor,
   };
 };
