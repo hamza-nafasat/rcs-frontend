@@ -6,7 +6,7 @@ import Select from "../../../../components/shared/Select";
 import FileUpload from "../../../../components/shared/FileUpload";
 import Button from "../../../../components/shared/Button";
 import { useGetAllFddsQuery } from "../../../../store/apis/shared/fdd.apis";
-import { FDD_STATE_OPTIONS, GENERAL_FDD_STATE, requiredFddStates } from "../../../../utils/fddStateHelper";
+import { useFddStates } from "../../../../utils/fddStateHelper";
 
 const INITIAL_FORM = {
   title: "",
@@ -15,7 +15,7 @@ const INITIAL_FORM = {
   dueDate: "",
   restaurant: "",
   country: "United States",
-  state: GENERAL_FDD_STATE,
+  state: "",
   isFillRequired: true,
 };
 
@@ -51,6 +51,8 @@ const FddAddEditModal = ({
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
+    // another brand needs its own pick
+    if (name === "restaurant") return setFormData((prev) => ({ ...prev, restaurant: value, state: "" }));
     setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
   };
 
@@ -61,17 +63,26 @@ const FddAddEditModal = ({
   );
   const uploadedStates = new Set((brandFdds?.data ?? []).map((document) => document?.state));
 
-  // the documents this brand's locations need
+  // only the fdds this brand's states need
+  const { coverageOf } = useFddStates();
   const selectedFranchisor = franchisors.find((franchisor) => franchisor.value === formData.restaurant);
-  const requiredStates = new Set(requiredFddStates(selectedFranchisor?.restaurantStates));
-  const stateOptions = FDD_STATE_OPTIONS.map((state) =>
-    requiredStates.has(state)
-      ? { value: state, label: state, isRequired: true, isFulfilled: uploadedStates.has(state) }
-      : state,
-  );
+  const coverage = coverageOf(selectedFranchisor?.restaurantStates);
+  const neededOptions = [...coverage.keys()].map((document) => ({
+    value: document,
+    label: document,
+    isRequired: true,
+    isFulfilled: uploadedStates.has(document),
+  }));
+
+  // an older document keeps its state
+  const isOutsideCoverage = formData.state !== "" && !coverage.has(formData.state);
+  const stateOptions = isOutsideCoverage
+    ? [...neededOptions, { value: formData.state, label: `${formData.state} · not needed by this brand` }]
+    : neededOptions;
 
   // the ones this brand has still to upload
-  const missingStates = [...requiredStates].filter((state) => !uploadedStates.has(state));
+  const missingStates = [...coverage.keys()].filter((state) => !uploadedStates.has(state));
+  const hasNoStates = formData.restaurant !== "" && coverage.size === 0;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -83,6 +94,7 @@ const FddAddEditModal = ({
     formData.title.trim() !== "" &&
     formData.version.trim() !== "" &&
     formData.restaurant !== "" &&
+    formData.state !== "" &&
     (!isAdd || (file && formData.issueDate && formData.dueDate));
 
   if (!isOpen) return null;
@@ -160,11 +172,18 @@ const FddAddEditModal = ({
                 name="state"
                 value={formData.state}
                 onChange={handleChange}
-                placeholder="Select state"
+                placeholder={
+                  formData.restaurant === "" ? "Select a brand first" : hasNoStates ? "No operating states" : "Select state"
+                }
                 options={stateOptions}
+                disabled={stateOptions.length === 0}
                 searchable
                 required
               />
+
+              {hasNoStates && (
+                <p className="text-xs text-remove">Add an operating state to this franchisor first.</p>
+              )}
 
               {/* only while something is outstanding */}
               {missingStates.length > 0 && (

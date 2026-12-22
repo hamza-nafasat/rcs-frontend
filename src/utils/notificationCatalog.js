@@ -1,5 +1,4 @@
 import { BadgeCheck, FileSignature, FileText, LifeBuoy, MapPin, Settings, UserPlus } from "lucide-react";
-import { fddStateFor } from "./fddStateHelper";
 import { stageOf } from "./pipelineStage";
 import { statusOf as requestStatusOf } from "./requestStatus";
 import { SUPPORT_STATUS } from "./supportStatus";
@@ -172,9 +171,10 @@ const NOTIFICATION_KINDS = {
     style: ICON_STYLES.document,
     title: ({ franchisorName, state }) =>
       join([franchisorName ?? "A franchisor", state ? `now operates in ${state}` : "reached a new state"], " "),
-    description: ({ franchiseName, state }) =>
+    // older ones carry no fdd name
+    description: ({ franchiseName, fddState }) =>
       `${franchiseName ?? "A new location"} was assigned there. ` +
-      `This state needs the ${state ? fddStateFor(state) : "General"} FDD.`,
+      (fddState ? `This state needs the ${fddState} FDD.` : "Check that this state has its FDD."),
   },
   pipeline_new_state_application: {
     icon: MapPin,

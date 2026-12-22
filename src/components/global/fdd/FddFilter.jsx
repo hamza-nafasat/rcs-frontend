@@ -1,10 +1,11 @@
 import { Search } from "lucide-react";
 import Input from "../../shared/Input";
 import Select from "../../shared/Select";
-import { FDD_STATE_OPTIONS } from "../../../utils/fddStateHelper";
+import { useFddStates } from "../../../utils/fddStateHelper";
 
 // franchisors are passed on admin only
 const FddFilter = ({ filters, setFilters, franchisors = [] }) => {
+  const { allFddStates } = useFddStates();
   const hasRestaurantFilter = franchisors.length > 0;
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -44,7 +45,7 @@ const FddFilter = ({ filters, setFilters, franchisors = [] }) => {
         name="state"
         value={filters.state}
         onChange={handleChange}
-        options={FDD_STATE_OPTIONS}
+        options={allFddStates}
         placeholder="All States"
         searchable
         clearable

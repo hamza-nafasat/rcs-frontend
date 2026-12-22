@@ -1,68 +1,80 @@
-// 14 states need their own FDD
-export const GENERAL_FDD_STATE = "General";
+import { useGetFddStatesQuery } from "../store/apis/shared/fdd.apis";
 
+// every state, for state pickers
 export const US_STATES = [
-  { name: "Alabama", code: "AL", isRegistrationState: false },
-  { name: "Alaska", code: "AK", isRegistrationState: false },
-  { name: "Arizona", code: "AZ", isRegistrationState: false },
-  { name: "Arkansas", code: "AR", isRegistrationState: false },
-  { name: "California", code: "CA", isRegistrationState: true },
-  { name: "Colorado", code: "CO", isRegistrationState: false },
-  { name: "Connecticut", code: "CT", isRegistrationState: false },
-  { name: "Delaware", code: "DE", isRegistrationState: false },
-  { name: "Florida", code: "FL", isRegistrationState: false },
-  { name: "Georgia", code: "GA", isRegistrationState: false },
-  { name: "Hawaii", code: "HI", isRegistrationState: true },
-  { name: "Idaho", code: "ID", isRegistrationState: false },
-  { name: "Illinois", code: "IL", isRegistrationState: true },
-  { name: "Indiana", code: "IN", isRegistrationState: true },
-  { name: "Iowa", code: "IA", isRegistrationState: false },
-  { name: "Kansas", code: "KS", isRegistrationState: false },
-  { name: "Kentucky", code: "KY", isRegistrationState: false },
-  { name: "Louisiana", code: "LA", isRegistrationState: false },
-  { name: "Maine", code: "ME", isRegistrationState: false },
-  { name: "Maryland", code: "MD", isRegistrationState: true },
-  { name: "Massachusetts", code: "MA", isRegistrationState: false },
-  { name: "Michigan", code: "MI", isRegistrationState: true },
-  { name: "Minnesota", code: "MN", isRegistrationState: true },
-  { name: "Mississippi", code: "MS", isRegistrationState: false },
-  { name: "Missouri", code: "MO", isRegistrationState: false },
-  { name: "Montana", code: "MT", isRegistrationState: false },
-  { name: "Nebraska", code: "NE", isRegistrationState: false },
-  { name: "Nevada", code: "NV", isRegistrationState: false },
-  { name: "New Hampshire", code: "NH", isRegistrationState: false },
-  { name: "New Jersey", code: "NJ", isRegistrationState: false },
-  { name: "New Mexico", code: "NM", isRegistrationState: false },
-  { name: "New York", code: "NY", isRegistrationState: true },
-  { name: "North Carolina", code: "NC", isRegistrationState: false },
-  { name: "North Dakota", code: "ND", isRegistrationState: true },
-  { name: "Ohio", code: "OH", isRegistrationState: false },
-  { name: "Oklahoma", code: "OK", isRegistrationState: false },
-  { name: "Oregon", code: "OR", isRegistrationState: false },
-  { name: "Pennsylvania", code: "PA", isRegistrationState: false },
-  { name: "Rhode Island", code: "RI", isRegistrationState: true },
-  { name: "South Carolina", code: "SC", isRegistrationState: false },
-  { name: "South Dakota", code: "SD", isRegistrationState: true },
-  { name: "Tennessee", code: "TN", isRegistrationState: false },
-  { name: "Texas", code: "TX", isRegistrationState: false },
-  { name: "Utah", code: "UT", isRegistrationState: false },
-  { name: "Vermont", code: "VT", isRegistrationState: false },
-  { name: "Virginia", code: "VA", isRegistrationState: true },
-  { name: "Washington", code: "WA", isRegistrationState: true },
-  { name: "West Virginia", code: "WV", isRegistrationState: false },
-  { name: "Wisconsin", code: "WI", isRegistrationState: true },
-  { name: "Wyoming", code: "WY", isRegistrationState: false },
+  { name: "Alabama", code: "AL" },
+  { name: "Alaska", code: "AK" },
+  { name: "Arizona", code: "AZ" },
+  { name: "Arkansas", code: "AR" },
+  { name: "California", code: "CA" },
+  { name: "Colorado", code: "CO" },
+  { name: "Connecticut", code: "CT" },
+  { name: "Delaware", code: "DE" },
+  { name: "Florida", code: "FL" },
+  { name: "Georgia", code: "GA" },
+  { name: "Hawaii", code: "HI" },
+  { name: "Idaho", code: "ID" },
+  { name: "Illinois", code: "IL" },
+  { name: "Indiana", code: "IN" },
+  { name: "Iowa", code: "IA" },
+  { name: "Kansas", code: "KS" },
+  { name: "Kentucky", code: "KY" },
+  { name: "Louisiana", code: "LA" },
+  { name: "Maine", code: "ME" },
+  { name: "Maryland", code: "MD" },
+  { name: "Massachusetts", code: "MA" },
+  { name: "Michigan", code: "MI" },
+  { name: "Minnesota", code: "MN" },
+  { name: "Mississippi", code: "MS" },
+  { name: "Missouri", code: "MO" },
+  { name: "Montana", code: "MT" },
+  { name: "Nebraska", code: "NE" },
+  { name: "Nevada", code: "NV" },
+  { name: "New Hampshire", code: "NH" },
+  { name: "New Jersey", code: "NJ" },
+  { name: "New Mexico", code: "NM" },
+  { name: "New York", code: "NY" },
+  { name: "North Carolina", code: "NC" },
+  { name: "North Dakota", code: "ND" },
+  { name: "Ohio", code: "OH" },
+  { name: "Oklahoma", code: "OK" },
+  { name: "Oregon", code: "OR" },
+  { name: "Pennsylvania", code: "PA" },
+  { name: "Rhode Island", code: "RI" },
+  { name: "South Carolina", code: "SC" },
+  { name: "South Dakota", code: "SD" },
+  { name: "Tennessee", code: "TN" },
+  { name: "Texas", code: "TX" },
+  { name: "Utah", code: "UT" },
+  { name: "Vermont", code: "VT" },
+  { name: "Virginia", code: "VA" },
+  { name: "Washington", code: "WA" },
+  { name: "West Virginia", code: "WV" },
+  { name: "Wisconsin", code: "WI" },
+  { name: "Wyoming", code: "WY" },
 ];
 
-// general, then the registration states
-export const FDD_STATE_OPTIONS = [
-  GENERAL_FDD_STATE,
-  ...US_STATES.filter((state) => state.isRegistrationState).map((state) => state.name),
-];
+// the rule comes from the server
+export const useFddStates = () => {
+  const { data, isLoading } = useGetFddStatesQuery();
+  const generalState = data?.data?.generalState ?? null;
+  const registrationStates = data?.data?.registrationStates ?? [];
 
-// a plain state uses the general fdd
-export const fddStateFor = (state) =>
-  US_STATES.find(({ name }) => name === state)?.isRegistrationState ? state : GENERAL_FDD_STATE;
+  // a plain state uses the general fdd
+  const fddStateFor = (state) =>
+    registrationStates.find((name) => name.toLowerCase() === String(state).toLowerCase()) ?? generalState;
 
-// the documents these states need
-export const requiredFddStates = (states = []) => [...new Set(states.filter(Boolean).map(fddStateFor))];
+  // each needed fdd, with the states it covers
+  const coverageOf = (states = []) =>
+    states.filter(Boolean).reduce((groups, state) => {
+      const document = fddStateFor(state);
+      return groups.set(document, [...(groups.get(document) ?? []), state]);
+    }, new Map());
+
+  return {
+    isLoading,
+    allFddStates: generalState ? [generalState, ...registrationStates] : [],
+    fddStateFor,
+    coverageOf,
+  };
+};
