@@ -11,7 +11,7 @@ import { USER_ROLES, USER_STATUSES } from "../../configs/constants";
 const TABS = [
   { role: USER_ROLES.ADMIN, label: "Admins" },
   { role: USER_ROLES.FRANCHISOR, label: "Franchisors" },
-  { role: USER_ROLES.USER, label: "Users" },
+  { role: USER_ROLES.USER, label: "Franchisees" },
 ];
 
 const ACTIVE_TAB = "bg-orange-50 text-primary";
@@ -63,7 +63,7 @@ const MessageNewConversationModal = ({ isOpen, onClose, contacts = [], onSelect 
   const countOf = (role) => contacts.filter((contact) => contact?.role === role).length;
   const tabs = TABS.filter(({ role }) => countOf(role) > 0);
 
-  // admins and franchisors reach users
+  // admins and franchisors reach franchisees
   const hasTabs = countOf(USER_ROLES.USER) > 0 && tabs.length > 1;
   const activeTab = tab || tabs[0]?.role;
   const isAdminView = hasTabs && countOf(USER_ROLES.FRANCHISOR) > 0;
