@@ -139,8 +139,8 @@ const FranchiseeDetailsModal = ({ isOpen, onClose, franchiseeId, showFranchisor 
                 </div>
               )}
 
-              {/* TODO: drop this development shortcut */}
-              {!wait?.isWaitOver && (
+              {/* local development only */}
+              {import.meta.env.DEV && !wait?.isWaitOver && (
                 <div className="mt-4 flex justify-end">
                   <Button
                     variant="bare"
