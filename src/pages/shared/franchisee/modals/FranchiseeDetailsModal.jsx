@@ -139,8 +139,8 @@ const FranchiseeDetailsModal = ({ isOpen, onClose, franchiseeId, showFranchisor 
                 </div>
               )}
 
-              {/* local development only */}
-              {import.meta.env.DEV && !wait?.isWaitOver && (
+              {/* the server decides who may */}
+              {data.data.canSkipWait && !wait?.isWaitOver && (
                 <div className="mt-4 flex justify-end">
                   <Button
                     variant="bare"
@@ -148,7 +148,7 @@ const FranchiseeDetailsModal = ({ isOpen, onClose, franchiseeId, showFranchisor 
                     icon={<FastForward size={14} />}
                     className="rounded-xl border border-dashed border-(--color-text-moderator) bg-moderator px-3! py-2! text-xs font-medium text-moderator transition hover:brightness-95"
                   >
-                    Skip the wait (dev only)
+                    Skip the wait
                   </Button>
                 </div>
               )}
@@ -156,7 +156,7 @@ const FranchiseeDetailsModal = ({ isOpen, onClose, franchiseeId, showFranchisor 
           )}
         </section>
 
-        {/* TODO: drop this development shortcut */}
+        {/* a demo shortcut, behind a switch */}
         <DeleteModal
           isOpen={isConfirmingSkip}
           onClose={() => setIsConfirmingSkip(false)}
@@ -164,7 +164,7 @@ const FranchiseeDetailsModal = ({ isOpen, onClose, franchiseeId, showFranchisor 
           isLoading={isSkipping}
           icon={<FastForward size={26} />}
           heading="Skip the waiting period"
-          text={`End the 14 day wait for ${name} right now? The signed FDD moves to Pending so you can approve or reject it. This shortcut exists for testing only.`}
+          text={`End the 14 day wait for ${name} right now? The signed FDD moves to Pending so you can approve or reject it. This is a shortcut for demos only.`}
           confirmText="Skip the wait"
         />
 
