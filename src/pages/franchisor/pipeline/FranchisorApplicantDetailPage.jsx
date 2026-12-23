@@ -5,8 +5,10 @@ import CategoryScores from "../../../components/global/scorecard/CategoryScores"
 import ScorecardSection from "../../../components/global/scorecard/ScorecardSection";
 import PipelineApplicantProgress from "../../../components/global/pipeline/PipelineApplicantProgress";
 import PipelineApplicantContact from "../../../components/global/pipeline/PipelineApplicantContact";
+import PipelinePreferredLocations from "../../../components/global/pipeline/PipelinePreferredLocations";
 import { buildScorecard, getRecommendation, SCORE_CATEGORIES } from "../../../utils/pipelineScorecard";
 import { useGetPipelineByIdQuery } from "../../../store/apis/shared/pipeline.apis";
+import { PIPELINE_STAGES } from "../../../utils/pipelineStage";
 
 const FranchisorApplicantDetailPage = () => {
   const { id } = useParams();
@@ -56,6 +58,11 @@ const FranchisorApplicantDetailPage = () => {
           <ScorecardSection icon={MapPin} title="Market & Location Fit" items={scorecard.market} className="md:col-span-2" />
         </div>
       </section>
+
+      {/* Only at the assign location stage */}
+      {application.stage === PIPELINE_STAGES.ASSIGN_LOCATION && (
+        <PipelinePreferredLocations pipelineId={application._id} variant="franchisor" />
+      )}
     </article>
   );
 };

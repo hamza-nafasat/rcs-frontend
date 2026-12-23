@@ -13,6 +13,7 @@ import { franchisorDashboardApi } from "./apis/franchisor/dashboard.apis";
 import { franchiseeApi } from "./apis/shared/franchisee.apis";
 import { reportApi } from "./apis/franchisor/report.apis";
 import { pipelineApi } from "./apis/shared/pipeline.apis";
+import { preferredLocationApi } from "./apis/shared/preferredLocation.apis";
 import { supportApi } from "./apis/shared/support.apis";
 import { apiErrorToast, resetOnUserChange } from "./utils/store.utils";
 
@@ -32,6 +33,7 @@ export const store = configureStore({
     [franchiseeApi.reducerPath]: franchiseeApi.reducer,
     [reportApi.reducerPath]: reportApi.reducer,
     [pipelineApi.reducerPath]: pipelineApi.reducer,
+    [preferredLocationApi.reducerPath]: preferredLocationApi.reducer,
     [supportApi.reducerPath]: supportApi.reducer,
   },
 
@@ -51,6 +53,7 @@ export const store = configureStore({
       franchiseeApi.middleware,
       reportApi.middleware,
       pipelineApi.middleware,
+      preferredLocationApi.middleware,
       supportApi.middleware,
       apiErrorToast,
       resetOnUserChange,

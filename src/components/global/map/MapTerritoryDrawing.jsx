@@ -104,12 +104,18 @@ const MOVED_PIN_LABEL = "Selected location";
 
 const LOCK_MODES = { ADD: "add", VIEW: "view", EDIT: "edit" };
 
-const EMPTY_LOCK = { agentName: "", agentPhone: "", note: "" };
-
-const getLockLabel = (lock) => `Locked: ${lock.applicantName}`;
-
-const getLockMessage = (lock) =>
-  `Locked by ${lock.lockedByName} for ${lock.applicantName} since ${formatDate(lock.createdAt)}`;
+// how admin locks read and save
+const LOCK_PLACE_KIND = {
+  emptyForm: { agentName: "", agentPhone: "", note: "" },
+  toForm: (lock) => ({ agentName: lock.agentName ?? "", agentPhone: lock.agentPhone ?? "", note: lock.note ?? "" }),
+  getLabel: (lock) => `Locked: ${lock.applicantName}`,
+  getMessage: (lock) => `Locked by ${lock.lockedByName} for ${lock.applicantName} since ${formatDate(lock.createdAt)}`,
+  savedHint: "Click a green pin for details, or drag one you can edit to move it",
+  droppedHint: "Drag the pin to the exact place, then click it to lock",
+  // only an editor opens saved pins
+  opensSavedPins: false,
+  renderForm: (props) => <MapLockFormModal {...props} />,
+};
 
 // opens on the chosen pin
 const getOpeningView = (place) =>
@@ -131,6 +137,8 @@ const MapTerritoryDrawing = ({
   focusPlace,
   onLockPlace,
   onUpdateLock,
+  placeKind = LOCK_PLACE_KIND,
+  opensFocusPlace = false,
 }) => {
   const containerRef = useRef(null);
   const mapCanvasRef = useRef(null);
@@ -156,13 +164,18 @@ const MapTerritoryDrawing = ({
   const [hoverViolation, setHoverViolation] = useState(null);
 
   // holding a location for an applicant
-  const [pendingLock, setPendingLock] = useState(null);
-  const [lockMode, setLockMode] = useState(null);
-  const [lockForm, setLockForm] = useState(EMPTY_LOCK);
+  // a viewed place opens its details
+  const [pendingLock, setPendingLock] = useState(() => (opensFocusPlace ? (focusPlace ?? null) : null));
+  const [lockMode, setLockMode] = useState(() => (opensFocusPlace && focusPlace ? LOCK_MODES.VIEW : null));
+  const [lockForm, setLockForm] = useState(() =>
+    opensFocusPlace && focusPlace ? placeKind.toForm(focusPlace) : placeKind.emptyForm,
+  );
   const [isLocking, setIsLocking] = useState(false);
   const [hoverLock, setHoverLock] = useState(null);
 
   const hasOwnLock = lockedPlaces.some((lock) => lock.isOwn);
+  const canOpenSavedPins = Boolean(onUpdateLock) || placeKind.opensSavedPins;
+  const getPlaceLabel = placeKind.getLabel;
 
   // an applicant's own pin allows assigning
   const findLockAt = (place) =>
@@ -174,7 +187,7 @@ const MapTerritoryDrawing = ({
   const isTakenPlace = (place) => {
     const lock = findLockAt(place);
     if (!lock) return false;
-    toast.error(`You cannot use this place. ${getLockMessage(lock)}.`);
+    toast.error(`You cannot use this place. ${placeKind.getMessage(lock)}.`);
     return true;
   };
 
@@ -387,13 +400,13 @@ const MapTerritoryDrawing = ({
     lockedPlaces.forEach((lock) => {
       // the moved pin stands in for it
       if (lock._id === pendingLock?._id) return;
-      const color = lock.isOwn ? LOCK_COLORS.own : LOCK_COLORS.taken;
-      drawPlacePin(ctx, latLngToCanvas(lock.lat, lock.lng), getLockLabel(lock), 1, color);
+      const color = lock.color ?? (lock.isOwn ? LOCK_COLORS.own : LOCK_COLORS.taken);
+      drawPlacePin(ctx, latLngToCanvas(lock.lat, lock.lng), getPlaceLabel(lock), 1, color);
     });
 
     if (pendingLock) {
-      const label = pendingLock._id ? getLockLabel(pendingLock) : "";
-      drawPlacePin(ctx, latLngToCanvas(pendingLock.lat, pendingLock.lng), label, 1, LOCK_COLORS.own);
+      const label = pendingLock._id ? getPlaceLabel(pendingLock) : "";
+      drawPlacePin(ctx, latLngToCanvas(pendingLock.lat, pendingLock.lng), label, 1, pendingLock.color ?? LOCK_COLORS.own);
     }
 
     // saved franchise pins
@@ -432,6 +445,7 @@ const MapTerritoryDrawing = ({
     }
   }, [
     completedAreas,
+    getPlaceLabel,
     lockedPlaces,
     pendingLock,
     franchises,
@@ -531,13 +545,13 @@ const MapTerritoryDrawing = ({
     setHoverLock(null);
     setIsOverPin(false);
     setPendingLock(lock);
-    setLockForm({ agentName: lock.agentName ?? "", agentPhone: lock.agentPhone ?? "", note: lock.note ?? "" });
+    setLockForm(placeKind.toForm(lock));
     setLockMode(nextMode);
   };
 
   const handleCloseLock = () => {
     // a new lock keeps what was typed
-    if (pendingLock?._id) setLockForm(EMPTY_LOCK);
+    if (pendingLock?._id) setLockForm(placeKind.emptyForm);
     setPendingLock(null);
     setLockMode(null);
   };
@@ -593,12 +607,12 @@ const MapTerritoryDrawing = ({
 
   const findLockPinAt = (canvas, point) =>
     lockedPlaces.findLast((lock) =>
-      isOnPlacePin(canvas.getContext("2d"), point, latLngToCanvas(lock.lat, lock.lng), getLockLabel(lock)),
+      isOnPlacePin(canvas.getContext("2d"), point, latLngToCanvas(lock.lat, lock.lng), placeKind.getLabel(lock)),
     );
 
   // only this applicant's pin opens
   const findOwnLockAt = (canvas, point) => {
-    if (!onUpdateLock || isFlying || isPlacingFranchise) return null;
+    if (!canOpenSavedPins || isFlying || isPlacingFranchise) return null;
     const lock = findLockPinAt(canvas, point);
     return lock?.isOwn ? lock : null;
   };
@@ -932,7 +946,7 @@ const MapTerritoryDrawing = ({
       setPendingLock(null);
       setLockMode(null);
       setSearchedPlace(null);
-      setLockForm(EMPTY_LOCK);
+      setLockForm(placeKind.emptyForm);
     } catch {
       // the toast already reported it
     } finally {
@@ -1240,7 +1254,7 @@ const MapTerritoryDrawing = ({
             }`}
             style={{ left: hoverLock.point.x + 16, top: hoverLock.point.y + 16 }}
           >
-            <p>{getLockMessage(hoverLock.lock)}</p>
+            <p>{placeKind.getMessage(hoverLock.lock)}</p>
             {hoverLock.lock.note && (
               <p className="mt-1 line-clamp-4 wrap-break-word whitespace-pre-line">Note: {hoverLock.lock.note}</p>
             )}
@@ -1266,17 +1280,17 @@ const MapTerritoryDrawing = ({
             />
           )}
 
-          {onUpdateLock && hasOwnLock && !searchedPlace && !isPlacingFranchise && (
+          {canOpenSavedPins && hasOwnLock && !searchedPlace && !isPlacingFranchise && (
             <span className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md">
               <MapPin size={13} />
-              Click a green pin for details, or drag one you can edit to move it
+              {placeKind.savedHint}
             </span>
           )}
 
           {onLockPlace && searchedPlace && !isPlacingFranchise && (
             <span className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-md">
               <MapPin size={13} />
-              Drag the pin to the exact place, then click it to lock
+              {placeKind.droppedHint}
             </span>
           )}
 
@@ -1355,18 +1369,18 @@ const MapTerritoryDrawing = ({
         />
       )}
 
-      {lockMode && (
-        <MapLockFormModal
-          mode={lockMode}
-          canEdit={Boolean(pendingLock?.canManage)}
-          onEdit={() => setLockMode(LOCK_MODES.EDIT)}
-          form={lockForm}
-          isSaving={isLocking}
-          onChange={handleLockFormChange}
-          onSubmit={handleConfirmLock}
-          onClose={handleCloseLock}
-        />
-      )}
+      {lockMode &&
+        placeKind.renderForm({
+          mode: lockMode,
+          place: pendingLock,
+          canEdit: Boolean(pendingLock?.canManage),
+          onEdit: () => setLockMode(LOCK_MODES.EDIT),
+          form: lockForm,
+          isSaving: isLocking,
+          onChange: handleLockFormChange,
+          onSubmit: handleConfirmLock,
+          onClose: handleCloseLock,
+        })}
 
       {/* the franchise details form */}
       {pendingFranchise && !franchiseToRemove && (

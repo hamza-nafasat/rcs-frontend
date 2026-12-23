@@ -1,0 +1,95 @@
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { MapPin } from "lucide-react";
+import Button from "../../shared/Button";
+import PipelinePreferredLocationMap from "./PipelinePreferredLocationMap";
+import PipelinePreferredLocationTable from "./PipelinePreferredLocationTable";
+import {
+  useApprovePreferredLocationMutation,
+  useCreatePreferredLocationMutation,
+  useGetPreferredLocationsQuery,
+  useRejectPreferredLocationMutation,
+  useWithdrawPreferredLocationMutation,
+} from "../../../store/apis/shared/preferredLocation.apis";
+import { withMapId } from "../../../utils/mapHelpers";
+
+// the words each side reads
+const VARIANT_TEXT = {
+  franchisee: {
+    heading: "Preferred Locations",
+    subheading: "Suggest where you would like your franchise. The franchisor reviews each one.",
+    emptyText: "You have not suggested a location yet",
+  },
+  franchisor: {
+    heading: "Requested Locations",
+    subheading: "Locations the franchisee would like. Approve or reject each one.",
+    emptyText: "The franchisee has not requested a location yet",
+  },
+};
+
+const PipelinePreferredLocations = ({ pipelineId, variant = "franchisee" }) => {
+  const { data, isLoading } = useGetPreferredLocationsQuery(pipelineId, { skip: !pipelineId, refetchOnMountOrArgChange: true });
+  const [createPreferredLocation] = useCreatePreferredLocationMutation();
+  const [withdrawPreferredLocation, { isLoading: isWithdrawing }] = useWithdrawPreferredLocationMutation();
+  const [approvePreferredLocation, { isLoading: isApproving }] = useApprovePreferredLocationMutation();
+  const [rejectPreferredLocation, { isLoading: isRejecting }] = useRejectPreferredLocationMutation();
+
+  const [isMapOpen, setIsMapOpen] = useState(false);
+  const [placeToView, setPlaceToView] = useState(null);
+
+  const { heading, subheading, emptyText } = VARIANT_TEXT[variant];
+  const isFranchisee = variant === "franchisee";
+  const locations = data?.data?.locations ?? [];
+  const areas = withMapId(data?.data?.areas ?? []);
+
+  const handleOpenMap = (place = null) => {
+    setPlaceToView(place);
+    setIsMapOpen(true);
+  };
+
+  // the form stays open on failure
+  const handleAdd = async (details) => {
+    const result = await createPreferredLocation(details).unwrap();
+    toast.success(result.message);
+  };
+
+  const handleResult = async (request) => {
+    const result = await request.unwrap();
+    toast.success(result.message);
+  };
+
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl border color-border bg-white p-5">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="heading-lg text-tertiary">{heading}</h2>
+          <p className="text-xs text-secondary">{subheading}</p>
+        </div>
+
+        {isFranchisee && (
+          <Button size="sm" icon={<MapPin size={15} />} isDisabled={isLoading} onClick={() => handleOpenMap()} className="text-sm">
+            Add Own Preferred Location
+          </Button>
+        )}
+      </header>
+
+      <PipelinePreferredLocationTable locations={locations} isLoading={isLoading} emptyText={emptyText} onView={handleOpenMap} />
+
+      {isMapOpen && (
+        <PipelinePreferredLocationMap
+          places={locations}
+          areas={areas}
+          focusPlace={placeToView}
+          isActing={isWithdrawing || isApproving || isRejecting}
+          onAdd={isFranchisee ? handleAdd : undefined}
+          onWithdraw={isFranchisee ? (place) => handleResult(withdrawPreferredLocation(place._id)) : undefined}
+          onApprove={isFranchisee ? undefined : (place) => handleResult(approvePreferredLocation(place._id))}
+          onReject={isFranchisee ? undefined : (place, reason) => handleResult(rejectPreferredLocation({ id: place._id, reason }))}
+          onClose={() => setIsMapOpen(false)}
+        />
+      )}
+    </section>
+  );
+};
+
+export default PipelinePreferredLocations;

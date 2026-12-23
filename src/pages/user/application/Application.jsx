@@ -4,8 +4,10 @@ import PipelineApplicantProgress from "../../../components/global/pipeline/Pipel
 import PipelineRequestTable from "../../../components/global/pipeline/PipelineRequestTable";
 import PipelineRequestModal from "../../../components/global/pipeline/PipelineRequestModal";
 import PipelineRequestFillModal from "../../../components/global/pipeline/PipelineRequestFillModal";
+import PipelinePreferredLocations from "../../../components/global/pipeline/PipelinePreferredLocations";
 import ApplicationScorecardSection from "./components/ApplicationScorecardSection";
 import { toResponseFormData } from "../../../utils/pipelineRequest";
+import { PIPELINE_STAGES } from "../../../utils/pipelineStage";
 import { useGetAllFddsQuery } from "../../../store/apis/shared/fdd.apis";
 import {
   useGetAllPipelinesQuery,
@@ -51,6 +53,11 @@ const Application = () => {
       <PipelineApplicantProgress currentStage={application.stage} />
 
       <ApplicationScorecardSection application={application} />
+
+      {/* Only at the assign location stage */}
+      {application.stage === PIPELINE_STAGES.ASSIGN_LOCATION && (
+        <PipelinePreferredLocations pipelineId={application._id} variant="franchisee" />
+      )}
 
       {/* Requests the admin sent */}
       <PipelineRequestTable

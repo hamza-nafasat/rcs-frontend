@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { LockOpen, MapPin } from "lucide-react";
 import MapTerritoryDrawing from "../../../../components/global/map/MapTerritoryDrawing";
 import PipelineLockedLocationTable from "./PipelineLockedLocationTable";
+import PipelinePreferredLocationMap from "../../../../components/global/pipeline/PipelinePreferredLocationMap";
 import DeleteModal from "../../../../components/modals/DeleteModal";
 import Button from "../../../../components/shared/Button";
 import ReasonField from "../../../../components/shared/ReasonField";
@@ -13,7 +14,14 @@ import {
 } from "../../../../store/apis/admin/areaLock.apis";
 import { findCityAndState } from "../../../../utils/placeSearch";
 
-const PipelineAreaLock = ({ pipelineId, lockedPlaces = [], franchises = [], areas = [], isLoading = false }) => {
+const PipelineAreaLock = ({
+  pipelineId,
+  lockedPlaces = [],
+  preferredLocations = [],
+  franchises = [],
+  areas = [],
+  isLoading = false,
+}) => {
   const [createAreaLock] = useCreateAreaLockMutation();
   const [updateAreaLock] = useUpdateAreaLockMutation();
   const [releaseAreaLock, { isLoading: isReleasing }] = useReleaseAreaLockMutation();
@@ -21,13 +29,16 @@ const PipelineAreaLock = ({ pipelineId, lockedPlaces = [], franchises = [], area
   const [isMapOpen, setIsMapOpen] = useState(false);
   const [lockToView, setLockToView] = useState(null);
   const [lockToRelease, setLockToRelease] = useState(null);
+  const [requestToView, setRequestToView] = useState(null);
   const [reason, setReason] = useState("");
 
   // oldest first keeps their numbers
   const ownLocks = lockedPlaces.filter((lock) => lock.isOwn).toReversed();
 
-  const handleOpenMap = (lock = null) => {
-    setLockToView(lock);
+  // a request opens its own map
+  const handleOpenMap = (row = null) => {
+    if (row?.isRequest) return setRequestToView(row);
+    setLockToView(row);
     setIsMapOpen(true);
   };
 
@@ -67,7 +78,8 @@ const PipelineAreaLock = ({ pipelineId, lockedPlaces = [], franchises = [], area
         <div>
           <h2 className="heading-lg text-tertiary">Location Search</h2>
           <p className="text-xs text-secondary">
-            Lock the locations you are working on, so other admins do not use them too.
+            Lock the locations you are working on, so other admins do not use them too. Locations the
+            franchisee asks for are listed here as well.
           </p>
         </div>
 
@@ -78,6 +90,7 @@ const PipelineAreaLock = ({ pipelineId, lockedPlaces = [], franchises = [], area
 
       <PipelineLockedLocationTable
         locks={ownLocks}
+        requests={preferredLocations}
         isLoading={isLoading}
         onView={handleOpenMap}
         onRelease={setLockToRelease}
@@ -94,6 +107,15 @@ const PipelineAreaLock = ({ pipelineId, lockedPlaces = [], franchises = [], area
           focusPlace={lockToView}
           onUpdateLock={handleUpdate}
           onClose={() => setIsMapOpen(false)}
+        />
+      )}
+
+      {requestToView && (
+        <PipelinePreferredLocationMap
+          places={preferredLocations}
+          areas={areas}
+          focusPlace={requestToView}
+          onClose={() => setRequestToView(null)}
         />
       )}
 

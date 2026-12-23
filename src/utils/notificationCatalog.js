@@ -111,6 +111,24 @@ const NOTIFICATION_KINDS = {
     title: ({ title }) => `${title ?? "Your agreement"} is fully signed`,
     description: () => "Both sides have signed. The final copy is ready to download.",
   },
+  preferred_location_requested: {
+    icon: MapPin,
+    style: ICON_STYLES.document,
+    title: ({ name }) => `${name ?? "A franchisee"} asked for a location`,
+    description: (meta) => join([meta.franchiseName, place(meta)]) || "Open the application to review it.",
+  },
+  preferred_location_approved: {
+    icon: MapPin,
+    style: ICON_STYLES.account,
+    title: ({ franchiseName }) => `${franchiseName ?? "A preferred location"} was approved`,
+    description: (meta) => join([place(meta), meta.name && `Approved by ${meta.name}`]) || "The franchisor approved it.",
+  },
+  preferred_location_rejected: {
+    icon: MapPin,
+    style: ICON_STYLES.support,
+    title: ({ franchiseName }) => `${franchiseName ?? "A preferred location"} was rejected`,
+    description: (meta) => join([place(meta), meta.reason && `Reason: ${meta.reason}`]) || "The franchisor rejected it.",
+  },
   account_created: {
     icon: UserPlus,
     style: ICON_STYLES.account,

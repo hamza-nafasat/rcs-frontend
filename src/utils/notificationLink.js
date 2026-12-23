@@ -24,6 +24,9 @@ const NOTIFICATION_PAGES = {
     pipeline_new_state_application: "/pipeline/declined",
     agreement_franchisee_signed: agreementPage,
     agreement_franchisor_signed: agreementPage,
+    preferred_location_requested: applicationPage,
+    preferred_location_approved: applicationPage,
+    preferred_location_rejected: applicationPage,
   },
   [USER_ROLES.FRANCHISOR]: {
     account_created: "",
@@ -37,6 +40,7 @@ const NOTIFICATION_PAGES = {
     agreement_countersign_requested: agreementPage,
     agreement_sent_back: agreementPage,
     agreement_completed: agreementPage,
+    preferred_location_requested: applicationPage,
   },
   [USER_ROLES.USER]: {
     account_created: "",
@@ -51,6 +55,8 @@ const NOTIFICATION_PAGES = {
     agreement_received: agreementPage,
     agreement_sent_back: agreementPage,
     agreement_completed: agreementPage,
+    preferred_location_approved: "",
+    preferred_location_rejected: "",
   },
 };
 

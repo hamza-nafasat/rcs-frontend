@@ -13,6 +13,7 @@ import { franchisorDashboardApi } from "../apis/franchisor/dashboard.apis";
 import { franchiseeApi } from "../apis/shared/franchisee.apis";
 import { reportApi } from "../apis/franchisor/report.apis";
 import { pipelineApi } from "../apis/shared/pipeline.apis";
+import { preferredLocationApi } from "../apis/shared/preferredLocation.apis";
 import { supportApi } from "../apis/shared/support.apis";
 import toast from "react-hot-toast";
 
@@ -33,6 +34,7 @@ const resetOnUserChange = (storeApi) => (next) => (action) => {
     storeApi.dispatch(notificationApi.util.resetApiState());
     storeApi.dispatch(agreementApi.util.resetApiState());
     storeApi.dispatch(areaLockApi.util.resetApiState());
+    storeApi.dispatch(preferredLocationApi.util.resetApiState());
     storeApi.dispatch(activityApi.util.resetApiState());
     storeApi.dispatch(dashboardApi.util.resetApiState());
     storeApi.dispatch(franchisorDashboardApi.util.resetApiState());

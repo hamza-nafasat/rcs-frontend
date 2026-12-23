@@ -25,6 +25,7 @@ import {
   useUpdatePipelineStageMutation,
 } from "../../../store/apis/shared/pipeline.apis";
 import { useGetAreaLocksQuery } from "../../../store/apis/admin/areaLock.apis";
+import { useGetPreferredLocationsQuery } from "../../../store/apis/shared/preferredLocation.apis";
 import { useGetAllFranchisorsQuery, useGetFranchisorByIdQuery } from "../../../store/apis/admin/franchisor.apis";
 import { requestBlockOf } from "../../../utils/fddFill";
 import { PIPELINE_STAGES, isSettledStage, stageOf } from "../../../utils/pipelineStage";
@@ -60,6 +61,8 @@ const AdminApplicantDetailPage = () => {
     pollingInterval: LOCK_REFRESH_MS,
     refetchOnMountOrArgChange: true,
   });
+
+  const { data: preferredData } = useGetPreferredLocationsQuery(id, { skip: !canSearchLocation, refetchOnMountOrArgChange: true });
 
   const [mapData, setMapData] = useState(null);
   const [requestToView, setRequestToView] = useState(null);
@@ -190,6 +193,7 @@ const AdminApplicantDetailPage = () => {
         <PipelineAreaLock
           pipelineId={id}
           lockedPlaces={lockedPlaces}
+          preferredLocations={preferredData?.data?.locations ?? []}
           franchises={franchises}
           areas={areas}
           isLoading={isLoadingLocks}

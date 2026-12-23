@@ -3,10 +3,16 @@ import DataTable from "../../../../components/global/DataTable";
 import ActionMenu from "../../../../components/shared/ActionMenu";
 import Button from "../../../../components/shared/Button";
 import { formatPhone } from "../../../../utils/formatPhone";
+import { preferredStatusOf } from "../../../../utils/preferredLocationStatus";
 import { formatDate } from "../../../../utils/formatTime";
 
 const ROWS_PER_PAGE = 5;
 const ROWS_PER_PAGE_OPTIONS = [5, 10, 20];
+
+// an admin lock, not a request
+const LOCKED_STATUS = { label: "Locked", dot: "bg-blue-500" };
+
+const statusOf = (row) => (row.isRequest ? preferredStatusOf(row.status) : LOCKED_STATUS);
 
 const TwoLineCell = ({ text, detail }) => (
   <div className="min-w-0 py-1">
@@ -18,11 +24,11 @@ const TwoLineCell = ({ text, detail }) => (
 const buildColumns = ({ onView, onRelease }) => [
   {
     name: "Location",
-    selector: (row) => row.number,
+    selector: (row) => row.title,
     sortable: true,
     cell: (row) => (
       <div className="min-w-0 py-1">
-        <p className="font-semibold text-subject">Location {row.number}</p>
+        <p className="wrap-break-word font-semibold text-subject">{row.title}</p>
         <p className="text-xs text-muted">
           {row.lat.toFixed(5)}, {row.lng.toFixed(5)}
         </p>
@@ -51,17 +57,30 @@ const buildColumns = ({ onView, onRelease }) => [
     ),
   },
   {
-    name: "Locked By",
-    selector: (row) => row.lockedByName ?? "",
+    name: "Status",
+    selector: (row) => statusOf(row).label,
     sortable: true,
-    // only the owner or main admin edits
-    cell: (row) => <TwoLineCell text={row.lockedByName} detail={!row.canManage && "View only for you"} />,
+    cell: (row) => {
+      const { label, dot } = statusOf(row);
+      return (
+        <p className="flex items-center gap-2 whitespace-nowrap text-tablecell">
+          <span className={`size-2 shrink-0 rounded-full ${dot}`} />
+          {label}
+        </p>
+      );
+    },
   },
   {
-    name: "Locked On",
+    name: "Added",
     selector: (row) => row.createdAt,
     sortable: true,
-    cell: (row) => <p className="whitespace-nowrap text-tablecell">{formatDate(row.createdAt)}</p>,
+    // only the owner or main admin edits
+    cell: (row) => (
+      <TwoLineCell
+        text={row.lockedByName}
+        detail={[formatDate(row.createdAt), !row.isRequest && !row.canManage && "View only"].filter(Boolean).join(" · ")}
+      />
+    ),
   },
   {
     name: "Actions",
@@ -72,7 +91,7 @@ const buildColumns = ({ onView, onRelease }) => [
           <Map size={16} className="mt-0.5 shrink-0" />
           View Location
         </Button>
-        {row.canManage && (
+        {row.canManage && !row.isRequest && (
           <Button variant="menuItemDanger" onClick={() => onRelease(row)}>
             <LockOpen size={16} className="mt-0.5 shrink-0" />
             Release Location
@@ -85,13 +104,21 @@ const buildColumns = ({ onView, onRelease }) => [
   },
 ];
 
-const PipelineLockedLocationTable = ({ locks = [], isLoading = false, onView, onRelease }) => (
+// requests read like locks
+const toRequestRow = (request) => ({
+  ...request,
+  isRequest: true,
+  title: request.franchiseName,
+  lockedByName: request.applicantName,
+});
+
+const PipelineLockedLocationTable = ({ locks = [], requests = [], isLoading = false, onView, onRelease }) => (
   <DataTable
     columns={buildColumns({ onView, onRelease })}
     // the number stays while sorting
-    data={locks.map((lock, index) => ({ ...lock, number: index + 1 }))}
+    data={[...locks.map((lock, index) => ({ ...lock, title: `Location ${index + 1}` })), ...requests.map(toRequestRow)]}
     isLoading={isLoading}
-    emptyText="No locations locked yet"
+    emptyText="No locations locked or requested yet"
     variant="boxed"
     pagination
     paginationPerPage={ROWS_PER_PAGE}
