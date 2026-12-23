@@ -1,10 +1,9 @@
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { useGetAllFddsQuery } from "../../../../store/apis/shared/fdd.apis";
-import { useFddStates } from "../../../../utils/fddStateHelper";
+import { fddStateFor } from "../../../../utils/fddStateHelper";
 import { FDD_COVERAGE_STATUS, getFddCoverage } from "../utils/franchisorStatus";
 
 const FranchisorFddCoverage = ({ franchisor }) => {
-  const { documentFor } = useFddStates();
   const { data } = useGetAllFddsQuery({ restaurant: franchisor?._id }, { skip: !franchisor?._id });
   const uploadedStates = new Set((data?.data ?? []).map((document) => document?.state));
 
@@ -31,7 +30,7 @@ const FranchisorFddCoverage = ({ franchisor }) => {
       ) : (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {states.map((state) => {
-            const document = documentFor(state, uploadedStates);
+            const document = fddStateFor(state);
             const isUploaded = uploadedStates.has(document);
 
             return (

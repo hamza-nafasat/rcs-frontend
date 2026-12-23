@@ -13,12 +13,6 @@ export const fddApi = createApi({
       providesTags: ["Fdds"],
     }),
     /////
-    getFddStates: builder.query({
-      query: () => "/states",
-      // the rule rarely changes
-      keepUnusedDataFor: 3600,
-    }),
-    /////
     getFddById: builder.query({
       query: (id) => `/${encodeURIComponent(id)}`,
       providesTags: (_result, _error, id) => [{ type: "singleFdd", id }],
@@ -68,7 +62,6 @@ export const fddApi = createApi({
 export const {
   useGetAllFddsQuery,
   useGetFddByIdQuery,
-  useGetFddStatesQuery,
   useCreateFddMutation,
   useUpdateFddMutation,
   useFillFddMutation,

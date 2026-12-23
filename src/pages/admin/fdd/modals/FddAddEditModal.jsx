@@ -6,7 +6,7 @@ import Select from "../../../../components/shared/Select";
 import FileUpload from "../../../../components/shared/FileUpload";
 import Button from "../../../../components/shared/Button";
 import { useGetAllFddsQuery } from "../../../../store/apis/shared/fdd.apis";
-import { useFddStates } from "../../../../utils/fddStateHelper";
+import { FDD_STATE_OPTIONS, GENERAL_FDD_STATE, requiredFddStates } from "../../../../utils/fddStateHelper";
 
 const INITIAL_FORM = {
   title: "",
@@ -15,7 +15,7 @@ const INITIAL_FORM = {
   dueDate: "",
   restaurant: "",
   country: "United States",
-  state: "",
+  state: GENERAL_FDD_STATE,
   isFillRequired: true,
 };
 
@@ -51,8 +51,6 @@ const FddAddEditModal = ({
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
-    // another brand needs its own pick
-    if (name === "restaurant") return setFormData((prev) => ({ ...prev, restaurant: value, state: "" }));
     setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
   };
 
@@ -63,30 +61,17 @@ const FddAddEditModal = ({
   );
   const uploadedStates = new Set((brandFdds?.data ?? []).map((document) => document?.state));
 
-  // general, then each operating state
-  const { generalState, isRegistrationState } = useFddStates();
+  // the documents this brand's locations need
   const selectedFranchisor = franchisors.find((franchisor) => franchisor.value === formData.restaurant);
-  const operatingStates = [...new Set(selectedFranchisor?.restaurantStates ?? [])];
-  const brandStates = operatingStates.length ? [generalState, ...operatingStates] : [];
-
-  // general is needed while a plain state has no fdd
-  const isNeeded = (state) =>
-    state === generalState
-      ? operatingStates.some((operating) => !isRegistrationState(operating) && !uploadedStates.has(operating))
-      : isRegistrationState(state);
-  const neededOptions = brandStates.map((state) =>
-    isNeeded(state) ? { value: state, label: state, isRequired: true, isFulfilled: uploadedStates.has(state) } : state,
+  const requiredStates = new Set(requiredFddStates(selectedFranchisor?.restaurantStates));
+  const stateOptions = FDD_STATE_OPTIONS.map((state) =>
+    requiredStates.has(state)
+      ? { value: state, label: state, isRequired: true, isFulfilled: uploadedStates.has(state) }
+      : state,
   );
 
-  // an older document keeps its state
-  const isOutsideBrand = formData.state !== "" && !brandStates.includes(formData.state);
-  const stateOptions = isOutsideBrand
-    ? [...neededOptions, { value: formData.state, label: `${formData.state} · not an operating state` }]
-    : neededOptions;
-
   // the ones this brand has still to upload
-  const missingStates = brandStates.filter((state) => isNeeded(state) && !uploadedStates.has(state));
-  const hasNoStates = formData.restaurant !== "" && operatingStates.length === 0;
+  const missingStates = [...requiredStates].filter((state) => !uploadedStates.has(state));
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -98,7 +83,6 @@ const FddAddEditModal = ({
     formData.title.trim() !== "" &&
     formData.version.trim() !== "" &&
     formData.restaurant !== "" &&
-    formData.state !== "" &&
     (!isAdd || (file && formData.issueDate && formData.dueDate));
 
   if (!isOpen) return null;
@@ -176,18 +160,11 @@ const FddAddEditModal = ({
                 name="state"
                 value={formData.state}
                 onChange={handleChange}
-                placeholder={
-                  formData.restaurant === "" ? "Select a brand first" : hasNoStates ? "No operating states" : "Select state"
-                }
+                placeholder="Select state"
                 options={stateOptions}
-                disabled={stateOptions.length === 0}
                 searchable
                 required
               />
-
-              {hasNoStates && (
-                <p className="text-xs text-remove">Add an operating state to this franchisor first.</p>
-              )}
 
               {/* only while something is outstanding */}
               {missingStates.length > 0 && (
