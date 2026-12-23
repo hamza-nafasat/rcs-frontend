@@ -54,9 +54,13 @@ const Application = () => {
 
       <ApplicationScorecardSection application={application} />
 
-      {/* Only at the assign location stage */}
-      {application.stage === PIPELINE_STAGES.ASSIGN_LOCATION && (
-        <PipelinePreferredLocations pipelineId={application._id} variant="franchisee" />
+      {/* Read only once approved */}
+      {[PIPELINE_STAGES.ASSIGN_LOCATION, PIPELINE_STAGES.APPROVED].includes(application.stage) && (
+        <PipelinePreferredLocations
+          pipelineId={application._id}
+          variant="franchisee"
+          isReadOnly={application.stage === PIPELINE_STAGES.APPROVED}
+        />
       )}
 
       {/* Requests the admin sent */}

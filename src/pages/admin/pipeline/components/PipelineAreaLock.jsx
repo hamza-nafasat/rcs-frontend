@@ -21,6 +21,7 @@ const PipelineAreaLock = ({
   franchises = [],
   areas = [],
   isLoading = false,
+  isReadOnly = false,
 }) => {
   const [createAreaLock] = useCreateAreaLockMutation();
   const [updateAreaLock] = useUpdateAreaLockMutation();
@@ -78,14 +79,17 @@ const PipelineAreaLock = ({
         <div>
           <h2 className="heading-lg text-tertiary">Location Search</h2>
           <p className="text-xs text-secondary">
-            Lock the locations you are working on, so other admins do not use them too. Locations the
-            franchisee asks for are listed here as well.
+            {isReadOnly
+              ? "The location was assigned, so every lock was released. The franchisee's requests stay listed here."
+              : "Lock the locations you are working on, so other admins do not use them too. Locations the franchisee asks for are listed here as well."}
           </p>
         </div>
 
-        <Button size="sm" icon={<MapPin size={15} />} isDisabled={isLoading} onClick={() => handleOpenMap()} className="text-sm">
-          {ownLocks.length > 0 ? "Lock Another Location" : "Lock a Location"}
-        </Button>
+        {!isReadOnly && (
+          <Button size="sm" icon={<MapPin size={15} />} isDisabled={isLoading} onClick={() => handleOpenMap()} className="text-sm">
+            {ownLocks.length > 0 ? "Lock Another Location" : "Lock a Location"}
+          </Button>
+        )}
       </header>
 
       <PipelineLockedLocationTable

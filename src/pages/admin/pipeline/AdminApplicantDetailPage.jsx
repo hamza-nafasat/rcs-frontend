@@ -56,13 +56,16 @@ const AdminApplicantDetailPage = () => {
   const { data: franchisorData } = useGetFranchisorByIdQuery(restaurantId, { skip: !restaurantId });
 
   const canSearchLocation = Boolean(application) && !isSettledStage(application.stage);
+  // an approved one keeps its history
+  const isApproved = application?.stage === PIPELINE_STAGES.APPROVED;
+  const showsLocations = canSearchLocation || isApproved;
   const { data: areaLocksData, isLoading: isLoadingLocks } = useGetAreaLocksQuery(undefined, {
     skip: !canSearchLocation,
     pollingInterval: LOCK_REFRESH_MS,
     refetchOnMountOrArgChange: true,
   });
 
-  const { data: preferredData } = useGetPreferredLocationsQuery(id, { skip: !canSearchLocation, refetchOnMountOrArgChange: true });
+  const { data: preferredData } = useGetPreferredLocationsQuery(id, { skip: !showsLocations, refetchOnMountOrArgChange: true });
 
   const [mapData, setMapData] = useState(null);
   const [requestToView, setRequestToView] = useState(null);
@@ -188,10 +191,11 @@ const AdminApplicantDetailPage = () => {
         </footer>
       </section>
 
-      {/* Until approved or denied */}
-      {canSearchLocation && (
+      {/* Read only once approved */}
+      {showsLocations && (
         <PipelineAreaLock
           pipelineId={id}
+          isReadOnly={isApproved}
           lockedPlaces={lockedPlaces}
           preferredLocations={preferredData?.data?.locations ?? []}
           franchises={franchises}
@@ -200,24 +204,26 @@ const AdminApplicantDetailPage = () => {
         />
       )}
 
-      {/* Only at the assign location stage */}
-      {isAssigningLocation && (
+      {/* Assign, then show the result */}
+      {(isAssigningLocation || isApproved) && (
         <section className="flex flex-col gap-4 rounded-2xl border color-border bg-white p-5">
           <header>
-            <h2 className="heading-lg text-tertiary">Assign Location</h2>
+            <h2 className="heading-lg text-tertiary">{isApproved ? "Assigned Location" : "Assign Location"}</h2>
             <p className="text-xs text-secondary">
-              Add a franchise location for this applicant. Existing areas cannot be redrawn.
+              {isApproved
+                ? "The franchise placed for this applicant, with the brand's other locations."
+                : "Add a franchise location for this applicant. Existing areas cannot be redrawn."}
             </p>
           </header>
 
           <MapLocationAssign
             franchises={franchises}
             areas={areas}
-            canEdit
+            canEdit={!isApproved}
             canDrawArea={false}
             canEditSavedFranchises={false}
-            requireNewFranchise
-            lockedPlaces={lockedPlaces}
+            requireNewFranchise={!isApproved}
+            lockedPlaces={isApproved ? [] : lockedPlaces}
             onChange={handleAssignLocation}
           />
         </section>

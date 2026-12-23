@@ -32,7 +32,7 @@ const VARIANT_TEXT = {
   },
 };
 
-const PipelinePreferredLocations = ({ pipelineId, variant = "franchisee" }) => {
+const PipelinePreferredLocations = ({ pipelineId, variant = "franchisee", isReadOnly = false }) => {
   const { data, isLoading } = useGetPreferredLocationsQuery(pipelineId, { skip: !pipelineId, refetchOnMountOrArgChange: true });
   const [createPreferredLocation, { isLoading: isCreating }] = useCreatePreferredLocationMutation();
   const [withdrawPreferredLocation, { isLoading: isWithdrawing }] = useWithdrawPreferredLocationMutation();
@@ -45,6 +45,8 @@ const PipelinePreferredLocations = ({ pipelineId, variant = "franchisee" }) => {
 
   const { heading, subheading, emptyText } = VARIANT_TEXT[variant];
   const isFranchisee = variant === "franchisee";
+  // nothing to answer once assigned
+  const canAct = !isReadOnly;
   const requests = data?.data?.locations ?? [];
   // the admin's holds come first
   const locks = (data?.data?.locks ?? []).map((lock, index) => ({
@@ -88,7 +90,7 @@ const PipelinePreferredLocations = ({ pipelineId, variant = "franchisee" }) => {
           <p className="text-xs text-secondary">{subheading}</p>
         </div>
 
-        {isFranchisee && (
+        {isFranchisee && canAct && (
           <Button size="sm" icon={<MapPin size={15} />} isDisabled={isLoading} onClick={() => handleOpenMap()} className="text-sm">
             Add Own Preferred Location
           </Button>
@@ -104,12 +106,12 @@ const PipelinePreferredLocations = ({ pipelineId, variant = "franchisee" }) => {
           branches={branches}
           focusPlace={placeToView}
           isActing={isCreating || isWithdrawing || isDeclining || isApproving || isRejecting}
-          onAdd={isFranchisee && !placeToView ? handleAdd : undefined}
-          onRequestLock={isFranchisee ? handleRequestLock : undefined}
-          onDeclineLock={isFranchisee ? (lock, reason) => handleResult(declineLockedLocation({ lockId: lock._id, reason })) : undefined}
-          onWithdraw={isFranchisee ? (place) => handleResult(withdrawPreferredLocation(place._id)) : undefined}
-          onApprove={isFranchisee ? undefined : (place) => handleResult(approvePreferredLocation(place._id))}
-          onReject={isFranchisee ? undefined : (place, reason) => handleResult(rejectPreferredLocation({ id: place._id, reason }))}
+          onAdd={isFranchisee && canAct && !placeToView ? handleAdd : undefined}
+          onRequestLock={isFranchisee && canAct ? handleRequestLock : undefined}
+          onDeclineLock={isFranchisee && canAct ? (lock, reason) => handleResult(declineLockedLocation({ lockId: lock._id, reason })) : undefined}
+          onWithdraw={isFranchisee && canAct ? (place) => handleResult(withdrawPreferredLocation(place._id)) : undefined}
+          onApprove={!isFranchisee && canAct ? (place) => handleResult(approvePreferredLocation(place._id)) : undefined}
+          onReject={!isFranchisee && canAct ? (place, reason) => handleResult(rejectPreferredLocation({ id: place._id, reason })) : undefined}
           onClose={() => setIsMapOpen(false)}
         />
       )}

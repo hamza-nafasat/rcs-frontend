@@ -67,7 +67,7 @@ const KIND_CACHES = {
   agreement_sent_back: ["agreements"],
   agreement_completed: ["agreements"],
   preferred_location_requested: ["preferredLocations"],
-  preferred_location_approved: ["preferredLocations"],
+  preferred_location_approved: ["preferredLocations", "pipelines", "franchisors", "areaLocks"],
   preferred_location_rejected: ["preferredLocations"],
   preferred_location_lock_declined: ["preferredLocations", "areaLocks"],
 };

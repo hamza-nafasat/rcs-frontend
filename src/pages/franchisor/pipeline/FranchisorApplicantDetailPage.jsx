@@ -59,9 +59,13 @@ const FranchisorApplicantDetailPage = () => {
         </div>
       </section>
 
-      {/* Only at the assign location stage */}
-      {application.stage === PIPELINE_STAGES.ASSIGN_LOCATION && (
-        <PipelinePreferredLocations pipelineId={application._id} variant="franchisor" />
+      {/* Read only once approved */}
+      {[PIPELINE_STAGES.ASSIGN_LOCATION, PIPELINE_STAGES.APPROVED].includes(application.stage) && (
+        <PipelinePreferredLocations
+          pipelineId={application._id}
+          variant="franchisor"
+          isReadOnly={application.stage === PIPELINE_STAGES.APPROVED}
+        />
       )}
     </article>
   );
