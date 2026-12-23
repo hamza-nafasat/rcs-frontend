@@ -91,6 +91,13 @@ const NOTIFICATION_KINDS = {
     description: ({ name, reason }) =>
       join([`${name ?? "The franchisor"} asked for changes`, reason && `Reason: ${reason}`], ". ") + ".",
   },
+  fdd_missing: {
+    icon: FileText,
+    style: ICON_STYLES.support,
+    title: ({ franchisorName }) => `${franchisorName ?? "A franchisor"} needs an FDD`,
+    description: ({ name, state, fddName }) =>
+      join([`${name ?? "A new applicant"} applied from ${state ?? "a state"}`, fddName && `Missing: ${fddName}`], ". ") + ".",
+  },
   agreement_received: {
     icon: FileSignature,
     style: ICON_STYLES.document,

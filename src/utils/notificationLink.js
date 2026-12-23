@@ -18,6 +18,7 @@ const NOTIFICATION_PAGES = {
     franchisor_state_added: "/fdd",
     fdd_approved: "/fdd",
     fdd_rejected: "/fdd",
+    fdd_missing: "/fdd",
     ticket_raised: "/support",
     fdd_filled: applicationPage,
     fdd_wait_completed: applicationPage,

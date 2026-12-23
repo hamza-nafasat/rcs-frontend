@@ -64,5 +64,7 @@ export const FDD_STATE_OPTIONS = [
 export const fddStateFor = (state) =>
   US_STATES.find(({ name }) => name === state)?.isRegistrationState ? state : GENERAL_FDD_STATE;
 
-// the documents these states need
-export const requiredFddStates = (states = []) => [...new Set(states.filter(Boolean).map(fddStateFor))];
+// general is always needed
+export const requiredFddStates = (states = []) => [
+  ...new Set([GENERAL_FDD_STATE, ...states.filter(Boolean).map(fddStateFor)]),
+];

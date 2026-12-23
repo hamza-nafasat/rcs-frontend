@@ -42,6 +42,7 @@ const KIND_CACHES = {
   fdd_received: ["fdds"],
   fdd_approved: ["fdds", "franchisors"],
   fdd_rejected: ["fdds"],
+  fdd_missing: ["fdds", "pipelines"],
   fdd_wait_completed: ["fdds", "franchisees", "pipelines"],
   fdd_reviewed: ["fdds", "franchisees"],
   fdd_refill_requested: ["fdds", "franchisees"],

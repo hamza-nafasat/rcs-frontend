@@ -1,6 +1,6 @@
 import { CircleAlert, CircleCheck, Clock } from "lucide-react";
 import { useGetAllFddsQuery } from "../../../../store/apis/shared/fdd.apis";
-import { fddStateFor } from "../../../../utils/fddStateHelper";
+import { GENERAL_FDD_STATE, fddStateFor } from "../../../../utils/fddStateHelper";
 import { FDD_APPROVAL } from "../../../../utils/fddApproval";
 import { FDD_COVERAGE_STATUS, getFddCoverage } from "../utils/franchisorStatus";
 
@@ -22,6 +22,9 @@ const FranchisorFddCoverage = ({ franchisor }) => {
   });
 
   const states = franchisor?.restaurantStates ?? [];
+  // general is always needed
+  const hasGeneralState = states.some((state) => fddStateFor(state) === GENERAL_FDD_STATE);
+  const rows = hasGeneralState || !states.length ? states : [...states, GENERAL_FDD_STATE];
   const { label, pill, dot } = FDD_COVERAGE_STATUS[getFddCoverage(franchisor)] ?? FDD_COVERAGE_STATUS.incomplete;
 
   return (
@@ -43,7 +46,7 @@ const FranchisorFddCoverage = ({ franchisor }) => {
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {states.map((state) => {
+          {rows.map((state) => {
             const document = fddStateFor(state);
             const item = COVERAGE_ITEM[approvalByState.get(document)] ?? COVERAGE_ITEM.missing;
 
