@@ -10,9 +10,15 @@ const ROWS_PER_PAGE = 5;
 const ROWS_PER_PAGE_OPTIONS = [5, 10, 20];
 
 // an admin lock, not a request
-const LOCKED_STATUS = { label: "Locked", dot: "bg-blue-500" };
+const LOCK_STATUSES = {
+  locked: { label: "Locked", dot: "bg-blue-500" },
+  declined: { label: "Rejected", dot: "bg-red-500" },
+};
 
-const statusOf = (row) => (row.isRequest ? preferredStatusOf(row.status) : LOCKED_STATUS);
+const statusOf = (row) => {
+  if (row.isRequest) return preferredStatusOf(row.status);
+  return row.declinedAt ? LOCK_STATUSES.declined : LOCK_STATUSES.locked;
+};
 
 const TwoLineCell = ({ text, detail }) => (
   <div className="min-w-0 py-1">
@@ -62,11 +68,20 @@ const buildColumns = ({ onView, onRelease }) => [
     sortable: true,
     cell: (row) => {
       const { label, dot } = statusOf(row);
+      // the reason, if given
+      const reason = row.declineReason ? `By franchisee: ${row.declineReason}` : row.isRequest && row.rejectReason;
       return (
-        <p className="flex items-center gap-2 whitespace-nowrap text-tablecell">
-          <span className={`size-2 shrink-0 rounded-full ${dot}`} />
-          {label}
-        </p>
+        <div className="min-w-0 py-1">
+          <p className="flex items-center gap-2 whitespace-nowrap text-tablecell">
+            <span className={`size-2 shrink-0 rounded-full ${dot}`} />
+            {label}
+          </p>
+          {reason && (
+            <p className="line-clamp-2 wrap-break-word text-xs text-muted" title={reason}>
+              {reason}
+            </p>
+          )}
+        </div>
       );
     },
   },

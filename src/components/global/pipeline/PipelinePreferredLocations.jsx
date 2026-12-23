@@ -7,12 +7,16 @@ import PipelinePreferredLocationTable from "./PipelinePreferredLocationTable";
 import {
   useApprovePreferredLocationMutation,
   useCreatePreferredLocationMutation,
+  useDeclineLockedLocationMutation,
   useGetPreferredLocationsQuery,
   useRejectPreferredLocationMutation,
   useWithdrawPreferredLocationMutation,
 } from "../../../store/apis/shared/preferredLocation.apis";
 import { withMapId } from "../../../utils/mapHelpers";
 import { PREFERRED_LOCATION_STATUS } from "../../../utils/preferredLocationStatus";
+
+// a hold already asked for
+const ACTIVE_REQUEST = new Set([PREFERRED_LOCATION_STATUS.REQUESTED, PREFERRED_LOCATION_STATUS.APPROVED]);
 
 // the words each side reads
 const VARIANT_TEXT = {
@@ -30,8 +34,9 @@ const VARIANT_TEXT = {
 
 const PipelinePreferredLocations = ({ pipelineId, variant = "franchisee" }) => {
   const { data, isLoading } = useGetPreferredLocationsQuery(pipelineId, { skip: !pipelineId, refetchOnMountOrArgChange: true });
-  const [createPreferredLocation] = useCreatePreferredLocationMutation();
+  const [createPreferredLocation, { isLoading: isCreating }] = useCreatePreferredLocationMutation();
   const [withdrawPreferredLocation, { isLoading: isWithdrawing }] = useWithdrawPreferredLocationMutation();
+  const [declineLockedLocation, { isLoading: isDeclining }] = useDeclineLockedLocationMutation();
   const [approvePreferredLocation, { isLoading: isApproving }] = useApprovePreferredLocationMutation();
   const [rejectPreferredLocation, { isLoading: isRejecting }] = useRejectPreferredLocationMutation();
 
@@ -40,14 +45,16 @@ const PipelinePreferredLocations = ({ pipelineId, variant = "franchisee" }) => {
 
   const { heading, subheading, emptyText } = VARIANT_TEXT[variant];
   const isFranchisee = variant === "franchisee";
+  const requests = data?.data?.locations ?? [];
   // the admin's holds come first
   const locks = (data?.data?.locks ?? []).map((lock, index) => ({
     ...lock,
     isLock: true,
     franchiseName: `Location ${index + 1}`,
-    status: PREFERRED_LOCATION_STATUS.LOCKED,
+    status: lock.declinedAt ? PREFERRED_LOCATION_STATUS.LOCK_DECLINED : PREFERRED_LOCATION_STATUS.LOCKED,
+    isRequested: requests.some((request) => request.areaLock === lock._id && ACTIVE_REQUEST.has(request.status)),
   }));
-  const locations = [...locks, ...(data?.data?.locations ?? [])];
+  const locations = [...locks, ...requests];
   const areas = withMapId(data?.data?.areas ?? []);
   const branches = withMapId(data?.data?.franchises ?? []);
 
@@ -59,6 +66,12 @@ const PipelinePreferredLocations = ({ pipelineId, variant = "franchisee" }) => {
   // the form stays open on failure
   const handleAdd = async (details) => {
     const result = await createPreferredLocation(details).unwrap();
+    toast.success(result.message);
+  };
+
+  // a hold becomes a request
+  const handleRequestLock = async (lock, form) => {
+    const result = await createPreferredLocation({ ...form, lat: lock.lat, lng: lock.lng, areaLock: lock._id }).unwrap();
     toast.success(result.message);
   };
 
@@ -90,8 +103,10 @@ const PipelinePreferredLocations = ({ pipelineId, variant = "franchisee" }) => {
           areas={areas}
           branches={branches}
           focusPlace={placeToView}
-          isActing={isWithdrawing || isApproving || isRejecting}
-          onAdd={isFranchisee ? handleAdd : undefined}
+          isActing={isCreating || isWithdrawing || isDeclining || isApproving || isRejecting}
+          onAdd={isFranchisee && !placeToView ? handleAdd : undefined}
+          onRequestLock={isFranchisee ? handleRequestLock : undefined}
+          onDeclineLock={isFranchisee ? (lock, reason) => handleResult(declineLockedLocation({ lockId: lock._id, reason })) : undefined}
           onWithdraw={isFranchisee ? (place) => handleResult(withdrawPreferredLocation(place._id)) : undefined}
           onApprove={isFranchisee ? undefined : (place) => handleResult(approvePreferredLocation(place._id))}
           onReject={isFranchisee ? undefined : (place, reason) => handleResult(rejectPreferredLocation({ id: place._id, reason }))}

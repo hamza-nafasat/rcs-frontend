@@ -5,21 +5,22 @@ import { formatDate } from "../../../utils/formatTime";
 
 const EMPTY_FORM = { franchiseName: "", city: "", state: "", note: "" };
 
+// a hold starts as a blank request
 const toForm = (place) => ({
-  franchiseName: place.franchiseName ?? "",
+  franchiseName: place.isLock ? "" : (place.franchiseName ?? ""),
   city: place.city ?? "",
   state: place.state ?? "",
-  note: place.note ?? "",
+  note: place.isLock ? "" : (place.note ?? ""),
 });
 
 // stable, so the map redraws only on change
-const getLabel = (place) =>
-  place.isLock ? `Locked by Admin: ${place.franchiseName}` : `${preferredStatusOf(place.status).label}: ${place.franchiseName}`;
+const getLabel = (place) => `${preferredStatusOf(place.status).label}: ${place.franchiseName}`;
 
-const getMessage = (place) =>
-  place.isLock
-    ? `The admin is holding this location for you since ${formatDate(place.createdAt)}`
-    : `${place.franchiseName} · ${preferredStatusOf(place.status).label}, requested on ${formatDate(place.createdAt)}`;
+const getMessage = (place) => {
+  if (place.declinedAt) return `You rejected this location on ${formatDate(place.declinedAt)}`;
+  if (place.isLock) return `The admin is holding this location for you since ${formatDate(place.createdAt)}`;
+  return `${place.franchiseName} · ${preferredStatusOf(place.status).label}, requested on ${formatDate(place.createdAt)}`;
+};
 
 // the map reads requests like locks
 const PipelinePreferredLocationMap = ({
@@ -30,12 +31,14 @@ const PipelinePreferredLocationMap = ({
   isActing = false,
   onAdd,
   onWithdraw,
+  onRequestLock,
+  onDeclineLock,
   onApprove,
   onReject,
   onClose,
 }) => {
-  // requests open, admin holds only show
-  const pins = places.map((place) => ({ ...place, isOwn: !place.isLock, color: preferredStatusOf(place.status).pin }));
+  // every pin opens its details
+  const pins = places.map((place) => ({ ...place, isOwn: true, color: preferredStatusOf(place.status).pin }));
 
   // an answered request closes its form
   const handleAction = async (action, close) => {
@@ -61,6 +64,16 @@ const PipelinePreferredLocationMap = ({
         place={place}
         isActing={isActing}
         onClose={onCloseForm}
+        onSubmit={
+          place?.isLock
+            ? (event) => {
+                event.preventDefault();
+                handleAction(() => onRequestLock(place, props.form), onCloseForm);
+              }
+            : props.onSubmit
+        }
+        onRequestLock={onRequestLock}
+        onDeclineLock={onDeclineLock && ((reason) => handleAction(() => onDeclineLock(place, reason), onCloseForm))}
         onWithdraw={onWithdraw && (() => handleAction(() => onWithdraw(place), onCloseForm))}
         onApprove={onApprove && (() => handleAction(() => onApprove(place), onCloseForm))}
         onReject={onReject && ((reason) => handleAction(() => onReject(place, reason), onCloseForm))}
@@ -77,7 +90,7 @@ const PipelinePreferredLocationMap = ({
       initialFranchises={branches}
       lockedPlaces={pins}
       focusPlace={focusPlace && pins.find((pin) => pin._id === focusPlace._id)}
-      opensFocusPlace={Boolean(focusPlace) && !focusPlace.isLock}
+      opensFocusPlace={Boolean(focusPlace)}
       placeKind={placeKind}
       onLockPlace={onAdd}
       onClose={onClose}

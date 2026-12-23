@@ -152,6 +152,13 @@ const NOTIFICATION_KINDS = {
     title: ({ franchiseName }) => `${franchiseName ?? "A preferred location"} was rejected`,
     description: (meta) => join([place(meta), meta.reason && `Reason: ${meta.reason}`]) || "The franchisor rejected it.",
   },
+  preferred_location_lock_declined: {
+    icon: MapPin,
+    style: ICON_STYLES.support,
+    title: ({ name }) => `${name ?? "The franchisee"} rejected a locked location`,
+    description: ({ state, reason }) =>
+      join([state && `In ${state}`, reason && `Reason: ${reason}`], ". ") || "Release it or lock another one.",
+  },
   account_created: {
     icon: UserPlus,
     style: ICON_STYLES.account,

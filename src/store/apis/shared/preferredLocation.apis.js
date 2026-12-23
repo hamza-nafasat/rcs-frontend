@@ -23,6 +23,15 @@ export const preferredLocationApi = createApi({
       invalidatesTags: ["PreferredLocations"],
     }),
     /////
+    declineLockedLocation: builder.mutation({
+      query: ({ lockId, reason }) => ({
+        url: `/locks/${encodeURIComponent(lockId)}/decline`,
+        method: "PATCH",
+        body: { reason },
+      }),
+      invalidatesTags: ["PreferredLocations"],
+    }),
+    /////
     approvePreferredLocation: builder.mutation({
       query: (id) => ({ url: `/${encodeURIComponent(id)}/approve`, method: "PATCH" }),
       invalidatesTags: ["PreferredLocations"],
@@ -39,6 +48,7 @@ export const {
   useGetPreferredLocationsQuery,
   useCreatePreferredLocationMutation,
   useWithdrawPreferredLocationMutation,
+  useDeclineLockedLocationMutation,
   useApprovePreferredLocationMutation,
   useRejectPreferredLocationMutation,
 } = preferredLocationApi;

@@ -10,6 +10,7 @@ import { fddApi } from "../apis/shared/fdd.apis";
 import { moderatorApi } from "../apis/shared/moderator.apis";
 import { pipelineApi } from "../apis/shared/pipeline.apis";
 import { preferredLocationApi } from "../apis/shared/preferredLocation.apis";
+import { areaLockApi } from "../apis/admin/areaLock.apis";
 import { supportApi } from "../apis/shared/support.apis";
 
 // every cache a notification can stale
@@ -25,6 +26,7 @@ const CACHES = {
   pipelines: [pipelineApi, ["Pipelines", "singlePipeline", "PipelineRequests"]],
   declinedPipelines: [pipelineApi, ["DeclinedPipelines"]],
   preferredLocations: [preferredLocationApi, ["PreferredLocations"]],
+  areaLocks: [areaLockApi, ["AreaLocks"]],
   profile: [authApi, ["Profile"]],
   report: [reportApi, ["Report"]],
   supports: [supportApi, ["Supports", "singleSupport"]],
@@ -67,6 +69,7 @@ const KIND_CACHES = {
   preferred_location_requested: ["preferredLocations"],
   preferred_location_approved: ["preferredLocations"],
   preferred_location_rejected: ["preferredLocations"],
+  preferred_location_lock_declined: ["preferredLocations", "areaLocks"],
 };
 
 // only screens in view refetch

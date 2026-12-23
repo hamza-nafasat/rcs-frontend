@@ -30,6 +30,7 @@ const NOTIFICATION_PAGES = {
     preferred_location_requested: applicationPage,
     preferred_location_approved: applicationPage,
     preferred_location_rejected: applicationPage,
+    preferred_location_lock_declined: applicationPage,
   },
   [USER_ROLES.FRANCHISOR]: {
     account_created: "",
