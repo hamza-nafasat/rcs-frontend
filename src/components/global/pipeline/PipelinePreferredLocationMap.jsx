@@ -13,15 +13,19 @@ const toForm = (place) => ({
 });
 
 // stable, so the map redraws only on change
-const getLabel = (place) => `${preferredStatusOf(place.status).label}: ${place.franchiseName}`;
+const getLabel = (place) =>
+  place.isLock ? `Locked by Admin: ${place.franchiseName}` : `${preferredStatusOf(place.status).label}: ${place.franchiseName}`;
 
 const getMessage = (place) =>
-  `${place.franchiseName} · ${preferredStatusOf(place.status).label}, requested on ${formatDate(place.createdAt)}`;
+  place.isLock
+    ? `The admin is holding this location for you since ${formatDate(place.createdAt)}`
+    : `${place.franchiseName} · ${preferredStatusOf(place.status).label}, requested on ${formatDate(place.createdAt)}`;
 
 // the map reads requests like locks
 const PipelinePreferredLocationMap = ({
   places = [],
   areas = [],
+  branches = [],
   focusPlace = null,
   isActing = false,
   onAdd,
@@ -30,8 +34,8 @@ const PipelinePreferredLocationMap = ({
   onReject,
   onClose,
 }) => {
-  // every request is this applicant's
-  const pins = places.map((place) => ({ ...place, isOwn: true, color: preferredStatusOf(place.status).pin }));
+  // requests open, admin holds only show
+  const pins = places.map((place) => ({ ...place, isOwn: !place.isLock, color: preferredStatusOf(place.status).pin }));
 
   // an answered request closes its form
   const handleAction = async (action, close) => {
@@ -70,9 +74,10 @@ const PipelinePreferredLocationMap = ({
       canEdit={false}
       canDrawArea={false}
       initialAreas={areas}
+      initialFranchises={branches}
       lockedPlaces={pins}
       focusPlace={focusPlace && pins.find((pin) => pin._id === focusPlace._id)}
-      opensFocusPlace={Boolean(focusPlace)}
+      opensFocusPlace={Boolean(focusPlace) && !focusPlace.isLock}
       placeKind={placeKind}
       onLockPlace={onAdd}
       onClose={onClose}

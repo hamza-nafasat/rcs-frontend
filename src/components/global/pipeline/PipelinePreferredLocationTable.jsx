@@ -52,7 +52,7 @@ const buildColumns = ({ onView }) => [
     },
   },
   {
-    name: "Requested On",
+    name: "Added On",
     selector: (row) => row.createdAt,
     sortable: true,
     cell: (row) => <p className="whitespace-nowrap text-tablecell">{formatDate(row.createdAt)}</p>,

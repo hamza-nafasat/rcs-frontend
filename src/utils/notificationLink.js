@@ -16,6 +16,8 @@ const NOTIFICATION_PAGES = {
   [USER_ROLES.ADMIN]: {
     franchisor_onboarded: "/franchisors",
     franchisor_state_added: "/fdd",
+    fdd_approved: "/fdd",
+    fdd_rejected: "/fdd",
     ticket_raised: "/support",
     fdd_filled: applicationPage,
     fdd_wait_completed: applicationPage,

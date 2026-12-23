@@ -1,11 +1,25 @@
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, Clock } from "lucide-react";
 import { useGetAllFddsQuery } from "../../../../store/apis/shared/fdd.apis";
 import { fddStateFor } from "../../../../utils/fddStateHelper";
+import { FDD_APPROVAL } from "../../../../utils/fddApproval";
 import { FDD_COVERAGE_STATUS, getFddCoverage } from "../utils/franchisorStatus";
+
+// only an approved document covers a state
+const COVERAGE_ITEM = {
+  [FDD_APPROVAL.APPROVED]: { label: "Uploaded", text: "text-[#22C55E]", Icon: CircleCheck },
+  [FDD_APPROVAL.PENDING]: { label: "Awaiting Approval", text: "text-[#F59E0B]", Icon: Clock },
+  [FDD_APPROVAL.REJECTED]: { label: "Rejected", text: "text-red-600", Icon: CircleAlert },
+  missing: { label: "Missing", text: "text-[#F59E0B]", Icon: CircleAlert },
+};
 
 const FranchisorFddCoverage = ({ franchisor }) => {
   const { data } = useGetAllFddsQuery({ restaurant: franchisor?._id }, { skip: !franchisor?._id });
-  const uploadedStates = new Set((data?.data ?? []).map((document) => document?.state));
+  // an approved copy wins over the rest
+  const approvalByState = new Map();
+  (data?.data ?? []).forEach((document) => {
+    const status = document?.approvalStatus ?? FDD_APPROVAL.APPROVED;
+    if (approvalByState.get(document?.state) !== FDD_APPROVAL.APPROVED) approvalByState.set(document?.state, status);
+  });
 
   const states = franchisor?.restaurantStates ?? [];
   const { label, pill, dot } = FDD_COVERAGE_STATUS[getFddCoverage(franchisor)] ?? FDD_COVERAGE_STATUS.incomplete;
@@ -31,7 +45,7 @@ const FranchisorFddCoverage = ({ franchisor }) => {
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {states.map((state) => {
             const document = fddStateFor(state);
-            const isUploaded = uploadedStates.has(document);
+            const item = COVERAGE_ITEM[approvalByState.get(document)] ?? COVERAGE_ITEM.missing;
 
             return (
               <li
@@ -44,13 +58,9 @@ const FranchisorFddCoverage = ({ franchisor }) => {
                   {document !== state && <span className="text-muted"> · {document} FDD</span>}
                 </span>
 
-                <span
-                  className={`inline-flex shrink-0 items-center gap-1 text-xs font-medium ${
-                    isUploaded ? "text-[#22C55E]" : "text-[#F59E0B]"
-                  }`}
-                >
-                  {isUploaded ? <CircleCheck size={13} /> : <CircleAlert size={13} />}
-                  {isUploaded ? "Uploaded" : "Missing"}
+                <span className={`inline-flex shrink-0 items-center gap-1 text-xs font-medium ${item.text}`}>
+                  <item.Icon size={13} />
+                  {item.label}
                 </span>
               </li>
             );

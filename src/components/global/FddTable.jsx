@@ -1,11 +1,12 @@
 import DataTable from "./DataTable";
-import { ChevronDown, Download, Eye, FileSignature, Pencil, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Download, Eye, FileSignature, Pencil, Trash2, X } from "lucide-react";
 import Button from "../shared/Button";
 import ActionMenu from "../shared/ActionMenu";
 import { canFillAgain, fillStatusOf } from "../../utils/fddFill";
+import { FDD_APPROVAL, approvalOf } from "../../utils/fddApproval";
 import { formatClockTime, formatDate, formatDay } from "../../utils/formatTime";
 
-const buildColumns = ({ canManage, canFill, onView, onEdit, onFill, onDownload, onDelete }) => [
+const buildColumns = ({ canManage, canFill, canApprove, onView, onEdit, onFill, onDownload, onDelete, onApprove, onReject }) => [
   {
     name: "Document",
     selector: (row) => row.title,
@@ -54,16 +55,42 @@ const buildColumns = ({ canManage, canFill, onView, onEdit, onFill, onDownload, 
     },
   },
   {
-    name: "Issue Date",
-    selector: (row) => row.issueDate ?? "",
+    name: "Approval",
+    selector: (row) => approvalOf(row.approvalStatus).label,
     sortable: true,
-    cell: (row) => <p className="whitespace-nowrap text-sm text-gray-900">{formatDay(row.issueDate) || "—"}</p>,
+    // applicants only ever see approved ones
+    omit: canFill,
+    cell: (row) => {
+      const { label, pill, dot } = approvalOf(row.approvalStatus);
+      const isRejected = row.approvalStatus === FDD_APPROVAL.REJECTED;
+
+      return (
+        <div className="min-w-0 py-1">
+          <span
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${pill}`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+            {label}
+          </span>
+          {isRejected && row.rejectReason && (
+            <p className="mt-1 line-clamp-2 wrap-break-word text-xs text-gray-500" title={row.rejectReason}>
+              {row.rejectReason}
+            </p>
+          )}
+        </div>
+      );
+    },
   },
   {
-    name: "Due Date",
-    selector: (row) => row.dueDate ?? "",
+    name: "Issue / Due",
+    selector: (row) => row.issueDate ?? "",
     sortable: true,
-    cell: (row) => <p className="whitespace-nowrap text-sm text-gray-900">{formatDay(row.dueDate) || "—"}</p>,
+    cell: (row) => (
+      <div className="min-w-0 py-1">
+        <p className="whitespace-nowrap text-sm text-gray-900">{formatDay(row.issueDate) || "—"}</p>
+        <p className="whitespace-nowrap text-xs text-gray-500">Due {formatDay(row.dueDate) || "—"}</p>
+      </div>
+    ),
   },
   {
     name: "Created At",
@@ -85,6 +112,20 @@ const buildColumns = ({ canManage, canFill, onView, onEdit, onFill, onDownload, 
           <Eye size={16} className="mt-0.5" />
           View
         </Button>
+
+        {canApprove && row.approvalStatus === FDD_APPROVAL.PENDING && (
+          <Button variant="menuItem" onClick={() => onApprove?.(row)}>
+            <Check size={16} className="mt-0.5" />
+            Approve
+          </Button>
+        )}
+
+        {canApprove && row.approvalStatus === FDD_APPROVAL.PENDING && (
+          <Button variant="menuItemDanger" onClick={() => onReject?.(row)}>
+            <X size={16} className="shrink-0" />
+            Reject
+          </Button>
+        )}
 
         {canManage && (
           <Button variant="menuItem" onClick={() => onEdit?.(row)}>
@@ -119,19 +160,33 @@ const buildColumns = ({ canManage, canFill, onView, onEdit, onFill, onDownload, 
   },
 ];
 
-// canManage adds edit and delete, canFill signs
+// canManage edits, canFill signs, canApprove answers
 const FddTable = ({
   documents = [],
   isLoading = false,
   canManage = false,
   canFill = false,
+  canApprove = false,
   onView,
   onEdit,
   onFill,
   onDownload,
   onDelete,
+  onApprove,
+  onReject,
 }) => {
-  const columns = buildColumns({ canManage, canFill, onView, onEdit, onFill, onDownload, onDelete });
+  const columns = buildColumns({
+    canManage,
+    canFill,
+    canApprove,
+    onView,
+    onEdit,
+    onFill,
+    onDownload,
+    onDelete,
+    onApprove,
+    onReject,
+  });
   return (
     <section className="flex h-full w-full min-h-0 flex-col">
       <DataTable

@@ -72,8 +72,24 @@ const NOTIFICATION_KINDS = {
   fdd_received: {
     icon: FileText,
     style: ICON_STYLES.document,
-    title: ({ fddName }) => `New document: ${fddName ?? "an FDD"}`,
-    description: ({ name }) => `${name ?? "An admin"} shared it with you to review and fill.`,
+    title: ({ fddName }) => `${fddName ?? "An FDD"} needs your approval`,
+    description: ({ name, state }) =>
+      join([`${name ?? "An admin"} uploaded it`, state && `for ${state}`], " ") +
+      ". Applicants see it once you approve it.",
+  },
+  fdd_approved: {
+    icon: BadgeCheck,
+    style: ICON_STYLES.account,
+    title: ({ fddName }) => `${fddName ?? "An FDD"} was approved`,
+    description: ({ name, franchisorName }) =>
+      `${join([name, franchisorName && `(${franchisorName})`], " ") || "The franchisor"} approved it. Applicants can see it now.`,
+  },
+  fdd_rejected: {
+    icon: FileText,
+    style: ICON_STYLES.support,
+    title: ({ fddName }) => `${fddName ?? "An FDD"} was rejected`,
+    description: ({ name, reason }) =>
+      join([`${name ?? "The franchisor"} asked for changes`, reason && `Reason: ${reason}`], ". ") + ".",
   },
   agreement_received: {
     icon: FileSignature,

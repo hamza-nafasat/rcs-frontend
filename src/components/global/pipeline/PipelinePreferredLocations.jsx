@@ -12,13 +12,14 @@ import {
   useWithdrawPreferredLocationMutation,
 } from "../../../store/apis/shared/preferredLocation.apis";
 import { withMapId } from "../../../utils/mapHelpers";
+import { PREFERRED_LOCATION_STATUS } from "../../../utils/preferredLocationStatus";
 
 // the words each side reads
 const VARIANT_TEXT = {
   franchisee: {
     heading: "Preferred Locations",
-    subheading: "Suggest where you would like your franchise. The franchisor reviews each one.",
-    emptyText: "You have not suggested a location yet",
+    subheading: "Locations the admin is holding for you, and the ones you suggest. The franchisor reviews each suggestion.",
+    emptyText: "No locations yet",
   },
   franchisor: {
     heading: "Requested Locations",
@@ -39,8 +40,16 @@ const PipelinePreferredLocations = ({ pipelineId, variant = "franchisee" }) => {
 
   const { heading, subheading, emptyText } = VARIANT_TEXT[variant];
   const isFranchisee = variant === "franchisee";
-  const locations = data?.data?.locations ?? [];
+  // the admin's holds come first
+  const locks = (data?.data?.locks ?? []).map((lock, index) => ({
+    ...lock,
+    isLock: true,
+    franchiseName: `Location ${index + 1}`,
+    status: PREFERRED_LOCATION_STATUS.LOCKED,
+  }));
+  const locations = [...locks, ...(data?.data?.locations ?? [])];
   const areas = withMapId(data?.data?.areas ?? []);
+  const branches = withMapId(data?.data?.franchises ?? []);
 
   const handleOpenMap = (place = null) => {
     setPlaceToView(place);
@@ -79,6 +88,7 @@ const PipelinePreferredLocations = ({ pipelineId, variant = "franchisee" }) => {
         <PipelinePreferredLocationMap
           places={locations}
           areas={areas}
+          branches={branches}
           focusPlace={placeToView}
           isActing={isWithdrawing || isApproving || isRejecting}
           onAdd={isFranchisee ? handleAdd : undefined}

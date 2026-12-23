@@ -99,6 +99,9 @@ const getAreaErrors = (form, isDrawn) => ({
 const getSpacingMessage = ({ area, nearest, requiredKm, distanceKm }) =>
   `This location is not allowed here. ${area.name} needs at least ${formatMiles(requiredKm)} between locations, but ${nearest.name} is only ${formatMiles(distanceKm)} away.`;
 
+// never matches a saved branch
+const NEW_PLACE_ID = "new-place";
+
 // a moved pin leaves its address
 const MOVED_PIN_LABEL = "Selected location";
 
@@ -188,6 +191,14 @@ const MapTerritoryDrawing = ({
     const lock = findLockAt(place);
     if (!lock) return false;
     toast.error(`You cannot use this place. ${placeKind.getMessage(lock)}.`);
+    return true;
+  };
+
+  // held places keep the branch gap
+  const isTooCloseToBranch = (place) => {
+    const breach = findSpacingViolation({ ...place, id: NEW_PLACE_ID }, franchises, completedAreas);
+    if (!breach) return false;
+    toast.error(getSpacingMessage(breach), { duration: 6000 });
     return true;
   };
 
@@ -559,6 +570,7 @@ const MapTerritoryDrawing = ({
   // fills the address once found
   const openPlaceForm = async (place) => {
     if (isTakenPlace(place)) return;
+    if (onLockPlace && isTooCloseToBranch(place)) return;
     if (onLockPlace) return openLockForm(place);
 
     latestDrop.current = place;
@@ -937,6 +949,7 @@ const MapTerritoryDrawing = ({
 
   const handleConfirmLock = async (event) => {
     event.preventDefault();
+    if (isTooCloseToBranch(pendingLock)) return;
     setIsLocking(true);
 
     try {

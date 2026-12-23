@@ -52,6 +52,16 @@ export const fddApi = createApi({
       invalidatesTags: ["Fdds"],
     }),
     /////
+    approveFdd: builder.mutation({
+      query: (id) => ({ url: `/${encodeURIComponent(id)}/approve`, method: "PATCH" }),
+      invalidatesTags: (_result, _error, id) => ["Fdds", { type: "singleFdd", id }],
+    }),
+    /////
+    rejectFdd: builder.mutation({
+      query: ({ id, reason }) => ({ url: `/${encodeURIComponent(id)}/reject`, method: "PATCH", body: { reason } }),
+      invalidatesTags: (_result, _error, { id }) => ["Fdds", { type: "singleFdd", id }],
+    }),
+    /////
     deleteFdd: builder.mutation({
       query: (id) => ({ url: `/${encodeURIComponent(id)}`, method: "DELETE" }),
       invalidatesTags: (_result, _error, id) => ["Fdds", { type: "singleFdd", id }],
@@ -60,6 +70,8 @@ export const fddApi = createApi({
 });
 
 export const {
+  useApproveFddMutation,
+  useRejectFddMutation,
   useGetAllFddsQuery,
   useGetFddByIdQuery,
   useCreateFddMutation,
