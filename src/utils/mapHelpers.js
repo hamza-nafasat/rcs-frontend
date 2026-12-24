@@ -66,6 +66,9 @@ export const OWNERSHIP_PIN_COLORS = {
   [OWNERSHIP_TYPES.FRANCHISE]: "#7c3aed",
 };
 
+// a pin breaking the spacing rule
+export const BREACH_PIN_COLOR = "#dc2626";
+
 // old locations count as franchise
 export const pinColorOf = (franchise) =>
   OWNERSHIP_PIN_COLORS[franchise?.ownershipType] ?? OWNERSHIP_PIN_COLORS[OWNERSHIP_TYPES.FRANCHISE];

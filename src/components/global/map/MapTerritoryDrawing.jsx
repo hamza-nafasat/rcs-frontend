@@ -34,6 +34,7 @@ import {
   getAreaOutline,
   getAreaSizeKm2,
   areAreasOverlapping,
+  BREACH_PIN_COLOR,
   isDrawnArea,
   pinColorOf,
   isOnFranchisePin,
@@ -57,6 +58,7 @@ import MapDataModal from "./MapDataModal";
 import MapLockFormModal from "./MapLockFormModal";
 import MapDrawingStatus from "./MapDrawingStatus";
 import MapSearchResults from "./MapSearchResults";
+import MapPinLegend from "./MapPinLegend";
 import useAreaDrawing from "./useAreaDrawing";
 import useMapFlight from "./useMapFlight";
 import { animate } from "../../../utils/mapFlight";
@@ -453,7 +455,7 @@ const MapTerritoryDrawing = ({
       const breach = violationById.get(franchise.id);
 
       if (breach) drawSpacingRing(ctx, point, BREACH_RING_RADIUS);
-      drawFranchisePin(ctx, point, franchise.name, { color: breach ? "#dc2626" : pinColorOf(franchise) });
+      drawFranchisePin(ctx, point, franchise.name, { color: breach ? BREACH_PIN_COLOR : pinColorOf(franchise) });
     });
 
     // the pin follows the cursor
@@ -1369,6 +1371,9 @@ const MapTerritoryDrawing = ({
             </span>
           )}
         </div>
+
+        {/* Pin colors */}
+        {franchises.length > 0 && <MapPinLegend className="absolute bottom-16 left-4 z-10" />}
 
         {/* Map Layer Switcher: Street Map vs Satellite */}
         <div className="absolute bottom-4 left-4 flex items-center gap-1 bg-white/95 backdrop-blur-xs p-1 rounded-xl border color-border shadow-md z-10">
