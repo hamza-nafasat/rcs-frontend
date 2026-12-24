@@ -91,6 +91,13 @@ const NOTIFICATION_KINDS = {
     description: ({ name, reason }) =>
       join([`${name ?? "The franchisor"} asked for changes`, reason && `Reason: ${reason}`], ". ") + ".",
   },
+  fdd_expiring: {
+    icon: FileText,
+    style: ICON_STYLES.support,
+    title: ({ franchisorName }) => `${franchisorName ?? "An"} FDD is expiring soon`,
+    description: ({ fddName, state, timeLeft, dueDate }) =>
+      join([`${fddName ?? "The FDD"} (${state ?? "General"}) expires in ${timeLeft ?? "a few months"}`, dueDate && `Due ${dueDate}`], ". ") + ".",
+  },
   fdd_missing: {
     icon: FileText,
     style: ICON_STYLES.support,

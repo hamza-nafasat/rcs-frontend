@@ -10,8 +10,8 @@ const MY_FILL_STATUS = {
 const fillStatusOf = (myFill) =>
   myFill ? (MY_FILL_STATUS[myFill.reviewStatus] ?? MY_FILL_STATUS.filled) : MY_FILL_STATUS.pending;
 
-// a redo is allowed inside the first day
-const canFillAgain = (myFill) => !myFill || Boolean(myFill?.isEditable);
+// signed once, until admin resets
+const canFillAgain = (myFill) => !myFill;
 
 const dayWord = (days) => `${days} day${days === 1 ? "" : "s"}`;
 

@@ -19,6 +19,7 @@ const NOTIFICATION_PAGES = {
     fdd_approved: "/fdd",
     fdd_rejected: "/fdd",
     fdd_missing: "/fdd",
+    fdd_expiring: "/fdd",
     ticket_raised: "/support",
     fdd_filled: applicationPage,
     fdd_wait_completed: applicationPage,

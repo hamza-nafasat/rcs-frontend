@@ -136,13 +136,6 @@ const UserFdd = () => {
                 <p className="mt-1 text-sm text-secondary">
                   You signed on {new Date(wait.filledAt).toLocaleDateString()}. {text}
                 </p>
-
-                {wait.isEditable && (
-                  <p className="mt-1 text-xs text-muted">
-                    You can still replace your signed copy until{" "}
-                    {new Date(wait.editableUntil).toLocaleString()}.
-                  </p>
-                )}
               </div>
 
               {!wait.isWaitOver && (

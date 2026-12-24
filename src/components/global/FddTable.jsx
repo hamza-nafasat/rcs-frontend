@@ -4,6 +4,7 @@ import Button from "../shared/Button";
 import ActionMenu from "../shared/ActionMenu";
 import { canFillAgain, fillStatusOf } from "../../utils/fddFill";
 import { FDD_APPROVAL, approvalOf } from "../../utils/fddApproval";
+import { expiryOf } from "../../utils/fddExpiry";
 import { formatClockTime, formatDate, formatDay } from "../../utils/formatTime";
 
 const buildColumns = ({ canManage, canFill, canApprove, onView, onEdit, onFill, onDownload, onDelete, onApprove, onReject }) => [
@@ -93,6 +94,17 @@ const buildColumns = ({ canManage, canFill, canApprove, onView, onEdit, onFill, 
     ),
   },
   {
+    name: "Time Remaining",
+    selector: (row) => row.dueDate ?? "",
+    sortable: true,
+    // applicants never renew it
+    omit: canFill,
+    cell: (row) => {
+      const { label, className } = expiryOf(row.dueDate);
+      return <p className={`whitespace-nowrap text-sm ${className}`}>{label}</p>;
+    },
+  },
+  {
     name: "Created At",
     selector: (row) => row.createdAt,
     sortable: true,
@@ -134,11 +146,11 @@ const buildColumns = ({ canManage, canFill, canApprove, onView, onEdit, onFill, 
           </Button>
         )}
 
-        {/* the window closes a day after the first fill */}
+        {/* reopened only by the admin */}
         {canFill && row.isFillRequired && canFillAgain(row.myFill) && (
           <Button variant="menuItem" onClick={() => onFill?.(row)}>
             <FileSignature size={16} className="mt-0.5" />
-            {row.myFill ? "Edit Sign" : "Fill FDD"}
+            Fill FDD
           </Button>
         )}
 

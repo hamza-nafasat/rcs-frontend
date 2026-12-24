@@ -9,6 +9,7 @@ import PipelineApplicantProgress from "../../../components/global/pipeline/Pipel
 import PipelineApplicantContact from "../../../components/global/pipeline/PipelineApplicantContact";
 import PipelineAgreementButton from "./components/PipelineAgreementButton";
 import PipelineAreaLock from "./components/PipelineAreaLock";
+import PipelineFddTable from "./components/PipelineFddTable";
 import MapLocationAssign from "../../../components/global/map/MapLocationAssign";
 import PipelineRequestTable from "../../../components/global/pipeline/PipelineRequestTable";
 import PipelineRequestModal from "../../../components/global/pipeline/PipelineRequestModal";
@@ -239,6 +240,9 @@ const AdminApplicantDetailPage = () => {
         onEdit={setRequestToEdit}
         onDelete={handleDeleteRequest}
       />
+
+      {/* Signed FDD copies */}
+      <PipelineFddTable pipelineId={id} applicant={application.applicant} />
 
       <PipelineRequestModal
         isOpen={Boolean(requestToView)}

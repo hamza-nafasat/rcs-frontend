@@ -1,9 +1,9 @@
 import { CircleCheck, CircleX, Download, RotateCcw, X } from "lucide-react";
-import Badge from "../../../../components/shared/Badge";
-import Button from "../../../../components/shared/Button";
-import PdfDocumentView from "../../../../components/global/fdd/PdfDocumentView";
-import { signStatusOf } from "../../../../utils/fddFill";
-import { formatDate } from "../../../../utils/formatTime";
+import Badge from "../shared/Badge";
+import Button from "../shared/Button";
+import PdfDocumentView from "../global/fdd/PdfDocumentView";
+import { signStatusOf } from "../../utils/fddFill";
+import { formatDate } from "../../utils/formatTime";
 
 const FranchiseeFddModal = ({
   isOpen,

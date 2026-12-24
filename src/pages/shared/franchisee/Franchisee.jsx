@@ -8,7 +8,7 @@ import FranchiseeHeading from "./components/FranchiseeHeading";
 import FranchiseeFilter from "./components/FranchiseeFilter";
 import FranchiseeTable from "./components/FranchiseeTable";
 import FranchiseeDetailsModal from "./modals/FranchiseeDetailsModal";
-import FranchiseeFddModal from "./modals/FranchiseeFddModal";
+import FranchiseeFddModal from "../../../components/modals/FranchiseeFddModal";
 import { franchiseeApi, useGetAllFranchiseesQuery } from "../../../store/apis/shared/franchisee.apis";
 import { useResetFddFillMutation, useReviewFddFillMutation } from "../../../store/apis/shared/fdd.apis";
 import { downloadFile } from "../../../utils/downloadFile";

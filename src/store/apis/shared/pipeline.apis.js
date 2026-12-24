@@ -5,7 +5,7 @@ export const pipelineApi = createApi({
   reducerPath: "pipelineApi",
 
   baseQuery: fetchBaseQuery({ baseUrl: `${getEnv("VITE_SERVER_URL")}/api/pipelines`, credentials: "include" }),
-  tagTypes: ["Pipelines", "singlePipeline", "PipelineRequests", "DeclinedPipelines"],
+  tagTypes: ["Pipelines", "singlePipeline", "PipelineRequests", "PipelineFdds", "DeclinedPipelines"],
   endpoints: (builder) => ({
     /////
     getAllPipelines: builder.query({
@@ -31,6 +31,11 @@ export const pipelineApi = createApi({
     updatePipelineStage: builder.mutation({
       query: ({ id, stage }) => ({ url: `/${encodeURIComponent(id)}/stage`, method: "PATCH", body: { stage } }),
       invalidatesTags: (_result, _error, { id }) => ["Pipelines", { type: "singlePipeline", id }],
+    }),
+    /////
+    getPipelineFdds: builder.query({
+      query: (id) => `/${encodeURIComponent(id)}/fdds`,
+      providesTags: (_result, _error, id) => [{ type: "PipelineFdds", id }],
     }),
     /////
     getPipelineRequests: builder.query({
@@ -83,6 +88,7 @@ export const {
   useGetDeclinedPipelinesQuery,
   useNotifyDeclinedMutation,
   useUpdatePipelineStageMutation,
+  useGetPipelineFddsQuery,
   useGetPipelineRequestsQuery,
   useCreatePipelineRequestMutation,
   useUpdatePipelineRequestMutation,
