@@ -30,7 +30,7 @@ const MapAddAreaMenu = ({ onDraw, onSearch }) => (
       <CircleDot size={15} className="mt-0.5 shrink-0" />
       <span className="text-left">
         Add Area
-        <span className="block text-xs text-secondary">A circle around a searched place</span>
+        <span className="block text-xs text-secondary">A circle around a searched or clicked place</span>
       </span>
     </Button>
   </Dropdown>

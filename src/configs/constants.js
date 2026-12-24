@@ -35,4 +35,24 @@ const ROLE_HOME = {
   [USER_ROLES.USER]: "/dashboard/user",
 };
 
-export { MESSAGE_EVENTS, ROLE_HOME, SOCKET_EVENTS, USER_ROLES, USER_STATUSES };
+// who runs a location
+const OWNERSHIP_TYPES = {
+  CORPORATE: "corporate",
+  FRANCHISE: "franchise",
+};
+
+// non traditional skips branch spacing
+const RESTAURANT_TYPES = {
+  TRADITIONAL: "traditional",
+  NON_TRADITIONAL: "non_traditional",
+};
+
+export {
+  MESSAGE_EVENTS,
+  OWNERSHIP_TYPES,
+  RESTAURANT_TYPES,
+  ROLE_HOME,
+  SOCKET_EVENTS,
+  USER_ROLES,
+  USER_STATUSES,
+};

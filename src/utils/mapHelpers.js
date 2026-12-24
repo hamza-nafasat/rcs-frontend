@@ -1,4 +1,5 @@
 import { calcPolygonAreaKm2 } from "./canvasDrawing";
+import { OWNERSHIP_TYPES, RESTAURANT_TYPES } from "../configs/constants";
 
 // openstreetmap and esri tiles
 
@@ -49,6 +50,29 @@ export const pixelToLat = (py, zoom) => {
   return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
 };
 
+export const OWNERSHIP_OPTIONS = [
+  { value: OWNERSHIP_TYPES.CORPORATE, label: "Corporate" },
+  { value: OWNERSHIP_TYPES.FRANCHISE, label: "Franchise" },
+];
+
+export const RESTAURANT_TYPE_OPTIONS = [
+  { value: RESTAURANT_TYPES.TRADITIONAL, label: "Traditional" },
+  { value: RESTAURANT_TYPES.NON_TRADITIONAL, label: "Non Traditional" },
+];
+
+// corporate black, franchise purple
+export const OWNERSHIP_PIN_COLORS = {
+  [OWNERSHIP_TYPES.CORPORATE]: "#1e293b",
+  [OWNERSHIP_TYPES.FRANCHISE]: "#7c3aed",
+};
+
+// old locations count as franchise
+export const pinColorOf = (franchise) =>
+  OWNERSHIP_PIN_COLORS[franchise?.ownershipType] ?? OWNERSHIP_PIN_COLORS[OWNERSHIP_TYPES.FRANCHISE];
+
+// old locations count as traditional
+export const isTraditional = (franchise) => franchise?.restaurantType !== RESTAURANT_TYPES.NON_TRADITIONAL;
+
 // what a save would actually store
 export const serializeMapData = (franchises = [], areas = []) =>
   JSON.stringify({
@@ -58,6 +82,8 @@ export const serializeMapData = (franchises = [], areas = []) =>
       country: item?.country,
       state: item?.state,
       city: item?.city,
+      ownershipType: item?.ownershipType,
+      restaurantType: item?.restaurantType,
       lat: item?.lat,
       lng: item?.lng,
     })),
@@ -148,6 +174,27 @@ export const isPointInArea = (point, area) => {
   return getDistanceKm(point.lat, point.lng, area.lat, area.lng) <= area.radiusKm;
 };
 
+// any edge of one crosses the other
+const hasCrossingEdges = (outline, other) => {
+  const edgesOf = (points) => points.map((point, index) => [point, points[(index + 1) % points.length]]);
+  const otherEdges = edgesOf(other);
+  return edgesOf(outline).some((edge) => otherEdges.some((otherEdge) => isCrossing(edge, otherEdge)));
+};
+
+// two areas share some ground
+export const areAreasOverlapping = (area, other) => {
+  if (!isDrawnArea(area) && !isDrawnArea(other))
+    return getDistanceKm(area.lat, area.lng, other.lat, other.lng) < area.radiusKm + other.radiusKm;
+
+  const outline = getAreaOutline(area);
+  const otherOutline = getAreaOutline(other);
+  return (
+    outline.some((point) => isPointInArea(point, other)) ||
+    otherOutline.some((point) => isPointInArea(point, area)) ||
+    hasCrossingEdges(outline, otherOutline)
+  );
+};
+
 // own pin is green, others red
 export const LOCK_COLORS = { own: "#16a34a", taken: "#dc2626" };
 
@@ -197,6 +244,8 @@ export const zoomForBounds = (bounds, width, height) => {
 // the area rule this pin breaks
 export const findSpacingViolation = (franchise, franchises = [], areas = []) => {
   if (!franchise || franchise.lat == null || franchise.lng == null) return null;
+  // mall or airport spots are exempt
+  if (!isTraditional(franchise)) return null;
 
   const area = areas.find((item) => item.distanceKm > 0 && isPointInArea(franchise, item));
   if (!area) return null;
@@ -205,7 +254,7 @@ export const findSpacingViolation = (franchise, franchises = [], areas = []) => 
 
   franchises.forEach((item) => {
     if (item.id === franchise.id) return;
-    if (!isPointInArea(item, area)) return;
+    if (!isTraditional(item) || !isPointInArea(item, area)) return;
 
     const km = getDistanceKm(franchise.lat, franchise.lng, item.lat, item.lng);
     if (!nearest || km < nearest.km) nearest = { km, item };

@@ -109,6 +109,8 @@ const AdminApplicantDetailPage = () => {
           country: franchise.country,
           state: franchise.state,
           city: franchise.city,
+          ownershipType: franchise.ownershipType,
+          restaurantType: franchise.restaurantType,
           lat: franchise.lat,
           lng: franchise.lng,
         },

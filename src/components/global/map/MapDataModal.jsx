@@ -1,7 +1,15 @@
 import { useState } from "react";
-import { Building2, CircleDot, Layers, MapPin, Pencil, PenTool, Ruler, Trash2, X } from "lucide-react";
+import { Building2, CircleDot, Layers, MapPin, Pencil, PenTool, Ruler, Store, Trash2, X } from "lucide-react";
 import DeleteModal from "../../modals/DeleteModal";
-import { AREA_COLORS, getAreaSizeKm2, isDrawnArea } from "../../../utils/mapHelpers";
+import {
+  AREA_COLORS,
+  OWNERSHIP_OPTIONS,
+  RESTAURANT_TYPE_OPTIONS,
+  getAreaSizeKm2,
+  isDrawnArea,
+  pinColorOf,
+} from "../../../utils/mapHelpers";
+import { OWNERSHIP_TYPES, RESTAURANT_TYPES } from "../../../configs/constants";
 import { formatAreaSize, formatMiles } from "../../../utils/distance";
 
 const TAB_FRANCHISES = "franchises";
@@ -12,6 +20,14 @@ const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 const coordinates = (lat, lng) => (lat == null || lng == null ? "—" : `${lat.toFixed(4)}°, ${lng.toFixed(4)}°`);
 
 // one labelled number in a card
+// old locations read as franchise, traditional
+const typeLabelOf = (franchise) =>
+  [
+    OWNERSHIP_OPTIONS.find(({ value }) => value === (franchise.ownershipType ?? OWNERSHIP_TYPES.FRANCHISE))?.label,
+    RESTAURANT_TYPE_OPTIONS.find(({ value }) => value === (franchise.restaurantType ?? RESTAURANT_TYPES.TRADITIONAL))
+      ?.label,
+  ].join(" · ");
+
 const Stat = ({ icon: Icon, label, value }) => (
   <div className="min-w-0">
     <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-secondary">
@@ -179,7 +195,7 @@ const MapDataModal = ({
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                        <Building2 size={16} className="text-slate-700" />
+                        <Building2 size={16} style={{ color: pinColorOf(franchise) }} />
                       </span>
 
                       <div className="min-w-0">
@@ -205,7 +221,8 @@ const MapDataModal = ({
                     </div>
                   </div>
 
-                  <div className="mt-3 border-t color-border pt-2.5">
+                  <div className="mt-3 grid grid-cols-2 gap-3 border-t color-border pt-2.5">
+                    <Stat icon={Store} label="Type" value={typeLabelOf(franchise)} />
                     <Stat icon={MapPin} label="Coordinates" value={coordinates(franchise.lat, franchise.lng)} />
                   </div>
                 </article>

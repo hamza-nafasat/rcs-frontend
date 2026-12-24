@@ -1,6 +1,15 @@
 import { Store, Trash2, X } from "lucide-react";
 import Input from "../../shared/Input";
+import Select from "../../shared/Select";
 import LocationFields from "../LocationFields";
+import { OWNERSHIP_OPTIONS, RESTAURANT_TYPE_OPTIONS } from "../../../utils/mapHelpers";
+import { RESTAURANT_TYPES } from "../../../configs/constants";
+
+// why the type matters
+const RESTAURANT_TYPE_HINTS = {
+  [RESTAURANT_TYPES.TRADITIONAL]: "Keeps the distance between branches",
+  [RESTAURANT_TYPES.NON_TRADITIONAL]: "Mall, airport and similar, no distance rule",
+};
 
 // needs a name and state
 const isComplete = (form) => Boolean(form?.name?.trim() && form?.state);
@@ -21,9 +30,9 @@ const MapFranchiseFormModal = ({ form, location, isEditing = false, isLocating =
           </div>
           <div>
             <h3 className="text-base font-bold text-tertiary">
-              {isEditing ? "Edit Franchise" : "Add Franchise Details"}
+              {isEditing ? "Edit Location" : "Add Location Details"}
             </h3>
-            <p className="text-xs text-secondary">Enter the details for this franchise location</p>
+            <p className="text-xs text-secondary">Enter the details for this location</p>
           </div>
         </div>
         <button
@@ -52,6 +61,24 @@ const MapFranchiseFormModal = ({ form, location, isEditing = false, isLocating =
           placeholder="e.g. Downtown Grill"
           required
         />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Select
+            label="Ownership Type"
+            name="ownershipType"
+            value={form.ownershipType}
+            onChange={onChange}
+            options={OWNERSHIP_OPTIONS}
+          />
+          <Select
+            label="Restaurant Type"
+            name="restaurantType"
+            value={form.restaurantType}
+            onChange={onChange}
+            options={RESTAURANT_TYPE_OPTIONS}
+          />
+          <p className="text-xs text-muted sm:col-span-2">{RESTAURANT_TYPE_HINTS[form.restaurantType]}</p>
+        </div>
 
         <LocationFields values={form} onChange={onChange} required showCountry={false} />
 

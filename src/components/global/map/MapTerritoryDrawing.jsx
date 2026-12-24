@@ -33,7 +33,9 @@ import {
   findSpacingViolation,
   getAreaOutline,
   getAreaSizeKm2,
+  areAreasOverlapping,
   isDrawnArea,
+  pinColorOf,
   isOnFranchisePin,
   isOnPlacePin,
   isSamePlace,
@@ -61,6 +63,7 @@ import { animate } from "../../../utils/mapFlight";
 import { SEARCH_STATUSES, findCityAndState, searchLocation } from "../../../utils/placeSearch";
 import { formatMiles, kmToMiles, milesToKm } from "../../../utils/distance";
 import { formatDate } from "../../../utils/formatTime";
+import { OWNERSHIP_TYPES, RESTAURANT_TYPES } from "../../../configs/constants";
 
 const FRANCHISE_PIN_RADIUS = 14;
 const BREACH_RING_RADIUS = FRANCHISE_PIN_RADIUS + 10;
@@ -85,16 +88,29 @@ const EMPTY_AREA = { name: "", distance: "5", radius: "25" };
 
 const toMilesText = (km) => (km > 0 ? String(Number(kmToMiles(km).toFixed(2))) : "");
 
+// a circle holds at least one branch gap
+const getRadiusError = (form, isDrawn) => {
+  if (isDrawn) return "";
+  const radius = parseFloat(form.radius);
+  const distance = parseFloat(form.distance);
+  if (!(radius >= MIN_AREA_RADIUS_MILES)) return `Radius must be at least ${MIN_AREA_RADIUS_MILES} mi`;
+  if (radius < distance) return `Radius cannot be smaller than the distance between branches (${distance} mi)`;
+  return "";
+};
+
 const getAreaErrors = (form, isDrawn) => ({
-  radius:
-    isDrawn || parseFloat(form.radius) >= MIN_AREA_RADIUS_MILES
-      ? ""
-      : `Radius must be at least ${MIN_AREA_RADIUS_MILES} mi`,
+  radius: getRadiusError(form, isDrawn),
   distance:
     parseFloat(form.distance) >= MIN_AREA_DISTANCE_MILES
       ? ""
       : `Distance must be at least ${MIN_AREA_DISTANCE_MILES} mi`,
 });
+
+// a fix for each area type
+const getOverlapMessage = (other, isDrawn) =>
+  isDrawn
+    ? `This area overlaps "${other.name}". Use Edit Area to move the points so the areas don't overlap.`
+    : `This area overlaps "${other.name}". Reduce the radius so the areas don't overlap, or use Draw Area to trace its exact boundary.`;
 
 const getSpacingMessage = ({ area, nearest, requiredKm, distanceKm }) =>
   `This location is not allowed here. ${area.name} needs at least ${formatMiles(requiredKm)} between locations, but ${nearest.name} is only ${formatMiles(distanceKm)} away.`;
@@ -128,7 +144,14 @@ const LOCK_PLACE_KIND = {
 const getOpeningView = (place) =>
   place ? { lat: place.lat, lng: place.lng, zoom: PLACE_MAX_ZOOM } : { ...DEFAULT_CENTER, zoom: FULLSCREEN_ZOOM };
 
-const EMPTY_FRANCHISE = { name: "", country: "United States", state: "", city: "" };
+const EMPTY_FRANCHISE = {
+  name: "",
+  country: "United States",
+  state: "",
+  city: "",
+  ownershipType: OWNERSHIP_TYPES.FRANCHISE,
+  restaurantType: RESTAURANT_TYPES.TRADITIONAL,
+};
 
 const MapTerritoryDrawing = ({
   onClose,
@@ -430,7 +453,7 @@ const MapTerritoryDrawing = ({
       const breach = violationById.get(franchise.id);
 
       if (breach) drawSpacingRing(ctx, point, BREACH_RING_RADIUS);
-      drawFranchisePin(ctx, point, franchise.name, breach ? { color: "#dc2626" } : undefined);
+      drawFranchisePin(ctx, point, franchise.name, { color: breach ? "#dc2626" : pinColorOf(franchise) });
     });
 
     // the pin follows the cursor
@@ -761,6 +784,12 @@ const MapTerritoryDrawing = ({
       return;
     }
 
+    // a clicked spot centres the circle
+    if (isPickingArea) {
+      openAreaAt(canvasToLatLng(pt.x, pt.y));
+      return;
+    }
+
     const clickedFranchise = findFranchiseAt(dc, pt);
     if (clickedFranchise) {
       setIsOverPin(false);
@@ -871,12 +900,16 @@ const MapTerritoryDrawing = ({
       showPlace(place, result);
       return;
     }
+    openAreaAt(place, result.label);
+  };
 
-    // the picked place opens the area form
+  // the picked place opens the area form
+  const openAreaAt = (place, name) => {
     setSearchedPlace(null);
     setPendingArea(place);
-    setAreaForm({ ...EMPTY_AREA, name: result.label || nextAreaName });
+    setAreaForm({ ...EMPTY_AREA, name: name || nextAreaName });
     setMode(MODE_IDLE);
+    setCursor(null);
     flyTo(getRadiusView(place, milesToKm(parseFloat(EMPTY_AREA.radius))));
   };
 
@@ -934,6 +967,15 @@ const MapTerritoryDrawing = ({
 
   const handleConfirmSaveArea = () => {
     if (!pendingArea || areaErrors.radius || areaErrors.distance) return;
+
+    // areas never share ground
+    const overlapped = completedAreas.find(
+      (item) => item.id !== editingAreaId && areAreasOverlapping(previewArea, item),
+    );
+    if (overlapped) {
+      toast.error(getOverlapMessage(overlapped, isDrawnArea(previewArea)), { duration: 6000 });
+      return;
+    }
 
     const area = {
       ...previewArea,
@@ -1045,6 +1087,8 @@ const MapTerritoryDrawing = ({
       country: franchise.country,
       state: franchise.state,
       city: franchise.city,
+      ownershipType: franchise.ownershipType ?? EMPTY_FRANCHISE.ownershipType,
+      restaurantType: franchise.restaurantType ?? EMPTY_FRANCHISE.restaurantType,
     });
     setShowDataModal(false);
   };
@@ -1111,7 +1155,7 @@ const MapTerritoryDrawing = ({
               onChange={handleSearchInput}
               onFocus={() => searchStatus !== SEARCH_STATUSES.IDLE && setShowResults(true)}
               placeholder={
-                isPickingArea ? "Search the place this area centres on..." : "Search city, state, address (e.g. Austin, TX)..."
+                isPickingArea ? "Search a place, or click the map..." : "Search city, state, address (e.g. Austin, TX)..."
               }
               className={`w-full h-8.5 rounded-lg border bg-white pl-9 pr-3 text-xs outline-none transition focus:border-(--color-primary) ${
                 isPickingArea ? "border-(--color-primary)" : "color-border"
@@ -1237,7 +1281,7 @@ const MapTerritoryDrawing = ({
         style={{
           flex: 1,
           position: "relative",
-          cursor: isDrawingArea ? "crosshair" : isPlacingFranchise || isOverPin ? "pointer" : "grab",
+          cursor: isAddingArea ? "crosshair" : isPlacingFranchise || isOverPin ? "pointer" : "grab",
           touchAction: "none",
         }}
         onContextMenu={(e) => e.preventDefault()}
@@ -1321,7 +1365,7 @@ const MapTerritoryDrawing = ({
           {isPickingArea && (
             <span className="inline-flex items-center gap-2 rounded-lg bg-(--color-primary) px-3.5 py-1.5 text-xs font-semibold text-tertiary shadow-md">
               <Search size={13} />
-              Search a place to centre this area on
+              Search a place, or click the map, to centre this area
             </span>
           )}
         </div>
