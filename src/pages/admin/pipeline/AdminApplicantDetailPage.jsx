@@ -9,7 +9,9 @@ import PipelineApplicantProgress from "../../../components/global/pipeline/Pipel
 import PipelineApplicantContact from "../../../components/global/pipeline/PipelineApplicantContact";
 import PipelineAgreementButton from "./components/PipelineAgreementButton";
 import PipelineAreaLock from "./components/PipelineAreaLock";
+import PipelinePaymentRequestButton from "./components/PipelinePaymentRequestButton";
 import PipelineFddTable from "./components/PipelineFddTable";
+import PipelineAgreementTable from "./components/PipelineAgreementTable";
 import MapLocationAssign from "../../../components/global/map/MapLocationAssign";
 import PipelineRequestTable from "../../../components/global/pipeline/PipelineRequestTable";
 import PipelineRequestModal from "../../../components/global/pipeline/PipelineRequestModal";
@@ -146,6 +148,13 @@ const AdminApplicantDetailPage = () => {
         {application.stage === PIPELINE_STAGES.AGREEMENT && (
           <PipelineAgreementButton pipelineId={id} applicantName={application.applicant?.fullName} />
         )}
+        {application.stage === PIPELINE_STAGES.PAYMENT_PROCESSING && (
+          <PipelinePaymentRequestButton
+            pipelineId={id}
+            requests={requests}
+            applicantName={application.applicant?.fullName}
+          />
+        )}
       </PipelineApplicantProgress>
 
       <section className="flex flex-col gap-5 rounded-2xl border color-border bg-white p-5 shadow-xs sm:p-6">
@@ -243,6 +252,9 @@ const AdminApplicantDetailPage = () => {
 
       {/* Signed FDD copies */}
       <PipelineFddTable pipelineId={id} applicant={application.applicant} />
+
+      {/* Agreements for this application */}
+      <PipelineAgreementTable pipelineId={id} />
 
       <PipelineRequestModal
         isOpen={Boolean(requestToView)}

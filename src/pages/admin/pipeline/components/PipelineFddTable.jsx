@@ -115,7 +115,7 @@ const PipelineFddTable = ({ pipelineId, applicant, className = "" }) => {
         data={fills}
         isLoading={isFetching}
         pagination
-        noDataComponent={<p className="py-8 text-sm text-secondary">The applicant has not signed an FDD yet</p>}
+        emptyText="The applicant has not signed an FDD yet"
       />
 
       {/* the modal reads a franchisee */}

@@ -48,6 +48,11 @@ export const pipelineApi = createApi({
       invalidatesTags: (_result, _error, { id }) => [{ type: "PipelineRequests", id }],
     }),
     /////
+    createPaymentRequest: builder.mutation({
+      query: ({ id, message }) => ({ url: `/${encodeURIComponent(id)}/payment-request`, method: "POST", body: { message } }),
+      invalidatesTags: (_result, _error, { id }) => [{ type: "PipelineRequests", id }],
+    }),
+    /////
     updatePipelineRequest: builder.mutation({
       query: ({ requestId, body }) => ({
         url: `/requests/${encodeURIComponent(requestId)}`,
@@ -90,6 +95,7 @@ export const {
   useUpdatePipelineStageMutation,
   useGetPipelineFddsQuery,
   useGetPipelineRequestsQuery,
+  useCreatePaymentRequestMutation,
   useCreatePipelineRequestMutation,
   useUpdatePipelineRequestMutation,
   useRespondToPipelineRequestMutation,

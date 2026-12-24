@@ -1,10 +1,10 @@
 import { ChevronDown, Download, Eye } from "lucide-react";
-import DataTable from "../../../../components/global/DataTable";
-import ActionMenu from "../../../../components/shared/ActionMenu";
-import Badge from "../../../../components/shared/Badge";
-import Button from "../../../../components/shared/Button";
-import { AGREEMENT_ACTIONS, agreementStatusOf } from "../../../../utils/agreementStatus";
-import { formatClockTime, formatDate } from "../../../../utils/formatTime";
+import DataTable from "./DataTable";
+import ActionMenu from "../shared/ActionMenu";
+import Badge from "../shared/Badge";
+import Button from "../shared/Button";
+import { AGREEMENT_ACTIONS, agreementStatusOf } from "../../utils/agreementStatus";
+import { formatClockTime, formatDate } from "../../utils/formatTime";
 
 const PersonCell = ({ account }) => (
   <div className="min-w-0 py-1">
@@ -25,17 +25,19 @@ const SignedCell = ({ signature }) =>
     <p className="text-sm text-muted">Not signed</p>
   );
 
-const buildColumns = ({ actionsOf, onView, onDownload, onAction }) => [
+const buildColumns = ({ showPeople, actionsOf, onView, onDownload, onAction }) => [
   {
     name: "Franchisee",
     selector: (row) => row.applicant?.fullName ?? "",
     sortable: true,
+    omit: !showPeople,
     cell: (row) => <PersonCell account={row.applicant} />,
   },
   {
     name: "Franchisor",
     selector: (row) => row.franchisor?.fullName ?? "",
     sortable: true,
+    omit: !showPeople,
     cell: (row) => <PersonCell account={row.franchisor} />,
   },
   {
@@ -102,16 +104,27 @@ const buildColumns = ({ actionsOf, onView, onDownload, onAction }) => [
   },
 ];
 
-const AgreementTable = ({ agreements = [], isLoading = false, actionsOf, onView, onDownload, onAction }) => (
+// a page fills, a section grows
+const AgreementTable = ({
+  agreements = [],
+  isLoading = false,
+  showPeople = true,
+  fillHeight = true,
+  emptyText = "No agreements found",
+  actionsOf,
+  onView,
+  onDownload,
+  onAction,
+}) => (
   <section className="flex h-full min-h-0 w-full flex-col">
     <DataTable
-      columns={buildColumns({ actionsOf, onView, onDownload, onAction })}
+      columns={buildColumns({ showPeople, actionsOf, onView, onDownload, onAction })}
       data={agreements}
       isLoading={isLoading}
-      emptyText="No agreements found"
-      fillHeight
+      emptyText={emptyText}
+      fillHeight={fillHeight}
       pagination
-      fixedHeader
+      fixedHeader={fillHeight}
       fixedHeaderScrollHeight="100%"
       sortIcon={<ChevronDown size={14} />}
       className="flex min-h-0 flex-1 flex-col"

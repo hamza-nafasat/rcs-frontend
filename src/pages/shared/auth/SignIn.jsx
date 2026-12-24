@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Button from "../../../components/shared/Button";
 import Input from "../../../components/shared/Input";
 import AuthHeading from "./components/AuthHeading";
 import AuthLayout from "./components/AuthLayout";
 import { useLoginMutation } from "../../../store/apis/shared/auth.apis";
-import { ROLE_HOME } from "../../../configs/constants";
-import { getDashboardRole } from "../../../utils/roleHelper";
+import { returnPathOf } from "../../../utils/returnPath";
 
 const SignIn = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [login, { isLoading }] = useLoginMutation();
   const [showConfirm, setShowConfirm] = useState(false);
   const [formData, setFormData] = useState({ email: "", password: "" });
@@ -23,7 +23,7 @@ const SignIn = () => {
     event.preventDefault();
     try {
       const result = await login(formData).unwrap();
-      navigate(ROLE_HOME[getDashboardRole(result?.data)] ?? "/");
+      navigate(returnPathOf(location, result?.data) ?? "/");
     } catch (error) {
       console.error("Login error:", error);
     }

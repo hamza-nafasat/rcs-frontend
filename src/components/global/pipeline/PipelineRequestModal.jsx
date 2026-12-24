@@ -119,7 +119,7 @@ const PipelineRequestModal = ({ isOpen, onClose, request, canFill = false, onFil
           {/* The applicant answers a pending request */}
           {canFill && isPending && (
             <Button type="button" icon={<Upload size={16} />} onClick={onFill} className="px-4! py-2.5! text-white">
-              Fill the Requirements
+              {request.kind === "payment" ? "Upload Payment Proof" : "Fill the Requirements"}
             </Button>
           )}
         </article>

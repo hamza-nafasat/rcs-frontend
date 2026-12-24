@@ -1,14 +1,14 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
-import DeleteModal from "../../../../components/modals/DeleteModal";
-import ReasonField from "../../../../components/shared/ReasonField";
+import DeleteModal from "./DeleteModal";
+import ReasonField from "../shared/ReasonField";
 import {
   useCancelAgreementMutation,
   useNotifyAgreementMutation,
   useSendAgreementBackMutation,
   useSendAgreementToFranchisorMutation,
-} from "../../../../store/apis/shared/agreement.apis";
-import { AGREEMENT_ACTIONS, AGREEMENT_STATUSES } from "../../../../utils/agreementStatus";
+} from "../../store/apis/shared/agreement.apis";
+import { AGREEMENT_ACTIONS, AGREEMENT_STATUSES } from "../../utils/agreementStatus";
 
 // what each step asks first
 const CONFIRMS = {

@@ -1,9 +1,9 @@
 import { CircleCheck, CircleDashed, Download, X } from "lucide-react";
-import PdfDocumentView from "../../../../components/global/fdd/PdfDocumentView";
-import Badge from "../../../../components/shared/Badge";
-import Button from "../../../../components/shared/Button";
-import { AGREEMENT_ACTIONS, agreementFileOf, agreementStatusOf } from "../../../../utils/agreementStatus";
-import { formatChatDateTime } from "../../../../utils/formatTime";
+import PdfDocumentView from "../global/fdd/PdfDocumentView";
+import Badge from "../shared/Badge";
+import Button from "../shared/Button";
+import { AGREEMENT_ACTIONS, agreementFileOf, agreementStatusOf } from "../../utils/agreementStatus";
+import { formatChatDateTime } from "../../utils/formatTime";
 
 // fits beside the steps
 const PAGE_WIDTH = 560;

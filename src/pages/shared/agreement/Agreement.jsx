@@ -1,10 +1,10 @@
 import { lazy, Suspense, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import DashboardHeading from "../../../components/global/DashboardHeading";
+import AgreementTable from "../../../components/global/AgreementTable";
 import Loader from "../../../components/shared/Loader";
+import AgreementActionModal from "../../../components/modals/AgreementActionModal";
 import AgreementFilter from "./components/AgreementFilter";
-import AgreementTable from "./components/AgreementTable";
-import AgreementActionModal from "./modals/AgreementActionModal";
 import { USER_ROLES } from "../../../configs/constants";
 import { useAuthUser } from "../../../routes/useAuthUser";
 import { useGetAllAgreementsQuery } from "../../../store/apis/shared/agreement.apis";
@@ -13,7 +13,7 @@ import { agreementActionsOf } from "../../../utils/agreementStatus";
 import { getDashboardRole } from "../../../utils/roleHelper";
 
 // pdf code loads when opened
-const AgreementViewModal = lazy(() => import("./modals/AgreementViewModal"));
+const AgreementViewModal = lazy(() => import("../../../components/modals/AgreementViewModal"));
 const AgreementSignModal = lazy(() => import("./modals/AgreementSignModal"));
 
 const SUBHEADINGS = {

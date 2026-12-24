@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import PipelineApplicantProgress from "../../../components/global/pipeline/PipelineApplicantProgress";
 import PipelineRequestTable from "../../../components/global/pipeline/PipelineRequestTable";
 import PipelineRequestModal from "../../../components/global/pipeline/PipelineRequestModal";
@@ -8,6 +8,7 @@ import PipelinePreferredLocations from "../../../components/global/pipeline/Pipe
 import ApplicationScorecardSection from "./components/ApplicationScorecardSection";
 import { toResponseFormData } from "../../../utils/pipelineRequest";
 import { PIPELINE_STAGES } from "../../../utils/pipelineStage";
+import { REQUEST_STATUSES } from "../../../utils/requestStatus";
 import { useGetAllFddsQuery } from "../../../store/apis/shared/fdd.apis";
 import {
   useGetAllPipelinesQuery,
@@ -32,6 +33,9 @@ const Application = () => {
 
   const [viewId, setViewId] = useState(null);
   const [fillId, setFillId] = useState(null);
+  // the payment email opens it
+  const [searchParams, setSearchParams] = useSearchParams();
+  const uploadId = searchParams.get("upload");
 
   if (isLoading || isLoadingFdds)
     return <p className="p-6 text-center text-secondary">Loading your application…</p>;
@@ -42,11 +46,19 @@ const Application = () => {
 
   // the open rows follow the list
   const requestToView = requests.find((request) => request._id === viewId) ?? null;
-  const requestToFill = requests.find((request) => request._id === fillId) ?? null;
+  const requestToFill =
+    requests.find((request) => request._id === fillId) ??
+    requests.find((request) => request._id === uploadId && request.status === REQUEST_STATUSES.PENDING) ??
+    null;
+
+  const handleCloseFill = () => {
+    setFillId(null);
+    if (uploadId) setSearchParams({}, { replace: true });
+  };
 
   // the modal stays open on failure
   const handleFillRequest = (form) =>
-    respondToPipelineRequest({ id: application._id, requestId: fillId, body: toResponseFormData(form) }).unwrap();
+    respondToPipelineRequest({ id: application._id, requestId: requestToFill?._id, body: toResponseFormData(form) }).unwrap();
 
   return (
     <article className="flex flex-col gap-6">
@@ -71,6 +83,7 @@ const Application = () => {
         subheading="Documents the admin asked you to provide"
         emptyText="No requests from the admin yet"
         onView={(request) => setViewId(request._id)}
+        onUpload={(request) => setFillId(request._id)}
       />
 
       <PipelineRequestModal
@@ -81,9 +94,11 @@ const Application = () => {
         onFill={() => setFillId(viewId)}
       />
 
+      {/* the key clears the last form */}
       <PipelineRequestFillModal
+        key={requestToFill?._id}
         isOpen={Boolean(requestToFill)}
-        onClose={() => setFillId(null)}
+        onClose={handleCloseFill}
         onSubmit={handleFillRequest}
         request={requestToFill}
       />

@@ -1,15 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import DataTable from "../DataTable";
-import { Eye, FileText, Paperclip, Pencil, Trash2 } from "lucide-react";
+import { Eye, FileText, Paperclip, Pencil, Trash2, Upload } from "lucide-react";
 import Badge from "../../shared/Badge";
 import Button from "../../shared/Button";
 import ActionMenu from "../../shared/ActionMenu";
 import DeleteModal from "../../modals/DeleteModal";
 import { REQUESTS_HASH } from "../../../utils/notificationLink";
-import { statusOf } from "../../../utils/requestStatus";
+import { REQUEST_STATUSES, statusOf } from "../../../utils/requestStatus";
 
-const buildColumns = ({ onView, onEdit, onAsk }) => [
+// sent and received files together
+const filesOf = (row) => [...(row.attachments ?? []), ...(row.response?.attachments ?? [])];
+
+// a payment proof is uploaded once
+const needsUpload = (row) => row.kind === "payment" && row.status === REQUEST_STATUSES.PENDING;
+
+const buildColumns = ({ onView, onEdit, onAsk, onUpload }) => [
   {
     name: "Title",
     selector: (row) => row.title,
@@ -19,14 +25,19 @@ const buildColumns = ({ onView, onEdit, onAsk }) => [
   {
     name: "Message",
     selector: (row) => row.message,
-    cell: (row) => <p className="wrap-break-word text-tablecell">{row.message}</p>,
+    // the full text is in view
+    cell: (row) => (
+      <p className="line-clamp-2 wrap-break-word text-tablecell" title={row.message}>
+        {row.message}
+      </p>
+    ),
   },
   {
     name: "Attachments",
-    selector: (row) => row.attachments?.length ?? 0,
+    selector: (row) => filesOf(row).length,
     sortable: true,
     cell: (row) => {
-      const attachments = row.attachments ?? [];
+      const attachments = filesOf(row);
       if (attachments.length === 0) return <span className="text-muted">—</span>;
 
       return (
@@ -58,7 +69,14 @@ const buildColumns = ({ onView, onEdit, onAsk }) => [
     minWidth: "130px",
     cell: (row) => (
       <ActionMenu>
-        {onView && (
+        {onUpload && needsUpload(row) && (
+          <Button variant="menuItem" onClick={() => onUpload(row)}>
+            <Upload size={16} className="mt-0.5" />
+            Upload
+          </Button>
+        )}
+
+        {onView && !(onUpload && needsUpload(row)) && (
           <Button variant="menuItem" onClick={() => onView(row)}>
             <Eye size={16} className="mt-0.5" />
             View
@@ -94,6 +112,7 @@ const PipelineRequestTable = ({
   onView,
   onEdit,
   onDelete,
+  onUpload,
   className = "",
 }) => {
   const [requestToDelete, setRequestToDelete] = useState(null);
@@ -127,7 +146,7 @@ const PipelineRequestTable = ({
       </header>
 
       <DataTable
-        columns={buildColumns({ onView, onEdit, onAsk: onDelete ? setRequestToDelete : undefined })}
+        columns={buildColumns({ onView, onEdit, onUpload, onAsk: onDelete ? setRequestToDelete : undefined })}
         data={requests}
         isLoading={isLoading}
         variant="boxed"
