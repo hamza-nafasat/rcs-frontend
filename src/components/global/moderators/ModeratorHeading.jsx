@@ -5,7 +5,7 @@ import Button from "../../shared/Button";
 import ModeratorAddEditModal from "../../modals/ModeratorAddEditModal";
 import { useCreateModeratorMutation } from "../../../store/apis/shared/moderator.apis";
 
-const ModeratorHeading = ({ heading, subheading }) => {
+const ModeratorHeading = ({ heading, subheading, canAdd = true }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [createModerator, { isLoading: isCreating }] = useCreateModeratorMutation();
 
@@ -26,14 +26,16 @@ const ModeratorHeading = ({ heading, subheading }) => {
         <p className="text-muted">{subheading}</p>
       </div>
 
-      <Button
-        onClick={() => setIsModalOpen(true)}
-        iconPosition="left"
-        icon={<Plus size={18} />}
-        className="shrink-0 text-sm whitespace-nowrap px-3! py-2! sm:px-4! sm:py-2.5! sm:text-base w-full sm:w-auto"
-      >
-        Add Moderator
-      </Button>
+      {canAdd && (
+        <Button
+          onClick={() => setIsModalOpen(true)}
+          iconPosition="left"
+          icon={<Plus size={18} />}
+          className="shrink-0 text-sm whitespace-nowrap px-3! py-2! sm:px-4! sm:py-2.5! sm:text-base w-full sm:w-auto"
+        >
+          Add Team Member
+        </Button>
+      )}
 
       {isModalOpen && (
         <ModeratorAddEditModal

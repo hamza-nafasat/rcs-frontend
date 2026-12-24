@@ -1,9 +1,11 @@
 import { Search } from "lucide-react";
 import Input from "../../shared/Input";
 import Select from "../../shared/Select";
+import SegmentedControl from "../../shared/SegmentedControl";
 import { MODERATOR_STATUS_OPTIONS } from "../../../utils/moderatorStatus";
+import { MODERATOR_TEAM_OPTIONS } from "../../../utils/moderatorTeams";
 
-const ModeratorFilter = ({ filters, setFilters }) => {
+const ModeratorFilter = ({ filters, setFilters, team, onTeamChange }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -14,7 +16,9 @@ const ModeratorFilter = ({ filters, setFilters }) => {
   };
 
   return (
-    <section className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr]">
+    <section
+      className={`grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr] ${onTeamChange ? "lg:grid-cols-[2fr_1fr_max-content]" : ""}`}
+    >
       {/* Name */}
       <Input
         label="Name"
@@ -36,6 +40,16 @@ const ModeratorFilter = ({ filters, setFilters }) => {
         multiple
         clearable
       />
+
+      {/* Team */}
+      {onTeamChange && (
+        <SegmentedControl
+          value={team}
+          onChange={onTeamChange}
+          options={MODERATOR_TEAM_OPTIONS}
+          className="self-end sm:col-span-2 lg:col-span-1"
+        />
+      )}
     </section>
   );
 };

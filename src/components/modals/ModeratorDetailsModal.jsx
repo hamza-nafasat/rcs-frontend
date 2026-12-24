@@ -1,10 +1,10 @@
-import { Mail, Phone, MapPin, Shield, CalendarDays, X } from "lucide-react";
+import { Mail, Phone, MapPin, Shield, CalendarDays, Store, X } from "lucide-react";
 import Avatar from "../shared/Avatar";
 import Button from "../shared/Button";
 import { MODERATOR_STATUS } from "../../utils/moderatorStatus";
 import { formatPhone } from "../../utils/formatPhone";
 
-const ModeratorDetailsModal = ({ isOpen, onClose, member, onEdit, onRemove }) => {
+const ModeratorDetailsModal = ({ isOpen, onClose, member, isReadOnly = false, onEdit, onRemove }) => {
   if (!isOpen || !member) return null;
 
   const { label, pill, dot } = MODERATOR_STATUS[member.status] ?? MODERATOR_STATUS.inactive;
@@ -13,7 +13,8 @@ const ModeratorDetailsModal = ({ isOpen, onClose, member, onEdit, onRemove }) =>
     { icon: Mail, label: "Email", value: member.email },
     { icon: Phone, label: "Phone", value: formatPhone(member.phone) || undefined },
     { icon: MapPin, label: "Location", value: [member.city, member.state].filter(Boolean).join(", ") || undefined },
-    { icon: Shield, label: "Role", value: "Moderator" },
+    { icon: Shield, label: "Role", value: member.restaurantName ? "Franchisor Moderator" : "Team Member" },
+    ...(member.restaurantName ? [{ icon: Store, label: "Franchisor", value: member.restaurantName }] : []),
     { icon: CalendarDays, label: "Joined", value: new Date(member.createdAt).toLocaleDateString() },
   ];
 
@@ -61,20 +62,23 @@ const ModeratorDetailsModal = ({ isOpen, onClose, member, onEdit, onRemove }) =>
           ))}
         </section>
 
-        <footer className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
-          <Button
-            type="button"
-            variant="bare"
-            onClick={() => onRemove?.(member)}
-            className="w-full sm:w-1/2 rounded-xl border border-cancel bg-white text-remove px-3! py-2! hover:bg-red-50"
-          >
-            Remove
-          </Button>
+        {/* Actions */}
+        {!isReadOnly && (
+          <footer className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+            <Button
+              type="button"
+              variant="bare"
+              onClick={() => onRemove?.(member)}
+              className="w-full sm:w-1/2 rounded-xl border border-cancel bg-white text-remove px-3! py-2! hover:bg-red-50"
+            >
+              Remove
+            </Button>
 
-          <Button type="button" onClick={() => onEdit?.(member)} className="w-full sm:w-1/2 px-3! py-2!">
-            Edit
-          </Button>
-        </footer>
+            <Button type="button" onClick={() => onEdit?.(member)} className="w-full sm:w-1/2 px-3! py-2!">
+              Edit
+            </Button>
+          </footer>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { Trash2 } from "lucide-react";
 import Avatar from "../../../shared/Avatar";
+import { USER_ROLES } from "../../../../configs/constants";
 
 // preview when there are no words
 const ATTACHMENT_PREVIEW = {
@@ -8,8 +9,16 @@ const ATTACHMENT_PREVIEW = {
   file: "File",
 };
 
+// a private chat, or a moderator
+const tagOf = ({ isPrivate, contact }) => {
+  if (isPrivate) return "Private";
+  if (contact?.role === USER_ROLES.MODERATOR) return "Moderator";
+  return null;
+};
+
 const ConversationItem = ({ conversation, isSelected, onSelect, onDelete }) => {
   const { _id, contact, lastMessage, unreadCount } = conversation;
+  const tag = tagOf(conversation);
   const preview = lastMessage?.text || ATTACHMENT_PREVIEW[lastMessage?.attachmentType] || "";
 
   return (
@@ -23,7 +32,14 @@ const ConversationItem = ({ conversation, isSelected, onSelect, onDelete }) => {
 
         {/* Conversation Content */}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-gray-900">{contact?.fullName}</p>
+          <div className="flex min-w-0 items-center gap-2">
+            <p className="truncate text-sm font-semibold text-gray-900">{contact?.fullName}</p>
+            {tag && (
+              <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-secondary">
+                {tag}
+              </span>
+            )}
+          </div>
           <p className="truncate text-xs text-gray-500">{contact?.email}</p>
           <p className="mt-0.5 truncate text-xs text-gray-400">{preview}</p>
         </div>

@@ -1,85 +1,14 @@
 import { useState } from "react";
 import DataTable from "../DataTable";
 import toast from "react-hot-toast";
-import { ChevronDown, Eye, Pencil, Trash2 } from "lucide-react";
-import Avatar from "../../shared/Avatar";
-import Button from "../../shared/Button";
-import ActionMenu from "../../shared/ActionMenu";
+import { ChevronDown } from "lucide-react";
 import DeleteModal from "../../modals/DeleteModal";
 import ModeratorAddEditModal from "../../modals/ModeratorAddEditModal";
 import ModeratorDetailsModal from "../../modals/ModeratorDetailsModal";
-import { MODERATOR_STATUS } from "../../../utils/moderatorStatus";
 import { useDeleteModeratorMutation, useUpdateModeratorMutation } from "../../../store/apis/shared/moderator.apis";
+import buildColumns from "./moderatorColumns";
 
-const buildColumns = ({ setMemberToEdit, setViewMember, setMemberToRemove }) => [
-  {
-    name: "Member",
-    selector: (row) => row.fullName,
-    sortable: true,
-    cell: (row) => (
-      <div className="flex min-w-0 items-center gap-2">
-        <Avatar name={row.fullName} src={row.image?.url} size={32} rounded="rounded-lg" color="#f2b233" />
-        <div className="min-w-0">
-          <p className="wrap-break-word text-sm text-gray-900">{row.fullName}</p>
-          <p className="truncate text-xs text-gray-500" title={row.email}>
-            {row.email}
-          </p>
-        </div>
-      </div>
-    ),
-  },
-  {
-    name: "Role",
-    selector: () => "Moderator",
-  },
-  {
-    name: "Status",
-    selector: (row) => row.status,
-    sortable: true,
-    cell: (row) => {
-      const { label, pill, dot } = MODERATOR_STATUS[row.status] ?? MODERATOR_STATUS.inactive;
-
-      return (
-        <span
-          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${pill}`}
-        >
-          <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
-          {label}
-        </span>
-      );
-    },
-  },
-  {
-    name: "Joined",
-    selector: (row) => row.createdAt,
-    sortable: true,
-    cell: (row) => new Date(row.createdAt).toLocaleDateString(),
-  },
-  {
-    name: "Actions",
-    minWidth: "130px",
-    cell: (row) => (
-      <ActionMenu>
-        <Button variant="menuItem" onClick={() => setMemberToEdit(row)}>
-          <Pencil size={16} className="mt-0.5" />
-          Edit
-        </Button>
-        <Button variant="menuItem" onClick={() => setViewMember(row)}>
-          <Eye size={16} className="mt-0.5" />
-          View
-        </Button>
-        <Button variant="menuItemDanger" onClick={() => setMemberToRemove(row)}>
-          <Trash2 size={16} className="shrink-0" />
-          Delete
-        </Button>
-      </ActionMenu>
-    ),
-    ignoreRowClick: true,
-    allowOverflow: true,
-  },
-];
-
-const ModeratorTable = ({ moderators = [], isLoading = false }) => {
+const ModeratorTable = ({ moderators = [], isLoading = false, isReadOnly = false }) => {
   const [updateModerator, { isLoading: isUpdating }] = useUpdateModeratorMutation();
   const [deleteModerator, { isLoading: isDeleting }] = useDeleteModeratorMutation();
   const [viewMember, setViewMember] = useState(null);
@@ -106,7 +35,7 @@ const ModeratorTable = ({ moderators = [], isLoading = false }) => {
     }
   };
 
-  const columns = buildColumns({ setMemberToEdit, setViewMember, setMemberToRemove });
+  const columns = buildColumns({ isReadOnly, setMemberToEdit, setViewMember, setMemberToRemove });
   return (
     <section className="flex h-full w-full min-h-0 flex-col">
       <DataTable
@@ -136,6 +65,7 @@ const ModeratorTable = ({ moderators = [], isLoading = false }) => {
         isOpen={Boolean(viewMember)}
         onClose={() => setViewMember(null)}
         member={viewMember}
+        isReadOnly={isReadOnly}
         onEdit={(member) => {
           setViewMember(null);
           setMemberToEdit(member);
@@ -150,8 +80,8 @@ const ModeratorTable = ({ moderators = [], isLoading = false }) => {
         isOpen={Boolean(memberToRemove)}
         onClose={() => setMemberToRemove(null)}
         onConfirm={handleConfirmRemove}
-        heading="Remove Moderator"
-        text={`Are you sure you want to remove ${memberToRemove?.fullName ?? "this moderator"}? This action cannot be undone.`}
+        heading="Remove Team Member"
+        text={`Are you sure you want to remove ${memberToRemove?.fullName ?? "this team member"}? This action cannot be undone.`}
         confirmText="Delete"
         isLoading={isDeleting}
       />

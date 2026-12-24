@@ -9,7 +9,7 @@ export const moderatorApi = createApi({
   endpoints: (builder) => ({
     /////
     getAllModerators: builder.query({
-      query: () => "",
+      query: (team) => (team ? `?team=${encodeURIComponent(team)}` : ""),
       providesTags: ["Moderators"],
     }),
     /////

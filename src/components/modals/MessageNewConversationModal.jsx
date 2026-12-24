@@ -22,6 +22,9 @@ const ACCOUNT_STATUS = {
   [USER_STATUSES.INACTIVE]: { label: "Inactive", color: "#6B7280", bg: "#F3F4F6" },
 };
 
+// franchisor moderators sit with franchisors
+const tabOf = (contact) => (contact?.role === USER_ROLES.MODERATOR ? USER_ROLES.FRANCHISOR : contact?.role);
+
 // one admin reads admin, not admins
 const headingFor = (group, count) => (count === 1 ? group : `${group}s`);
 
@@ -34,7 +37,7 @@ const groupContacts = (contacts) =>
 
 const matchesSearch = (contact, query) =>
   !query ||
-  [contact?.fullName, contact?.email].some((value) =>
+  [contact?.fullName, contact?.email, contact?.restaurantName].some((value) =>
     String(value ?? "")
       .toLowerCase()
       .includes(query),
@@ -48,9 +51,14 @@ const ContactRow = ({ contact, onSelect }) => (
   >
     <Avatar src={contact?.image?.url} name={contact?.fullName} size={36} rounded="rounded-full" />
 
-    <div className="min-w-0">
-      <p className="truncate text-sm font-medium text-tertiary">{contact?.fullName}</p>
-      <p className="truncate text-xs text-muted">{contact?.email}</p>
+    <div className="min-w-0 flex-1">
+      <p className="truncate text-sm font-medium text-tertiary">
+        {contact?.fullName}
+      </p>
+      <div className="flex items-center justify-between gap-4">
+        <p className="min-w-0 truncate text-xs text-muted">{contact?.email}</p>
+        <p className="shrink-0 whitespace-nowrap text-xs text-muted">{contact?.restaurantName}</p>
+      </div>
     </div>
   </button>
 );
@@ -60,7 +68,7 @@ const MessageNewConversationModal = ({ isOpen, onClose, contacts = [], onSelect 
   const [tab, setTab] = useState("");
   const [franchisorId, setFranchisorId] = useState("");
 
-  const countOf = (role) => contacts.filter((contact) => contact?.role === role).length;
+  const countOf = (role) => contacts.filter((contact) => tabOf(contact) === role).length;
   const tabs = TABS.filter(({ role }) => countOf(role) > 0);
 
   // admins and franchisors reach franchisees
@@ -85,7 +93,7 @@ const MessageNewConversationModal = ({ isOpen, onClose, contacts = [], onSelect 
 
   const tabContacts = contacts.filter(
     (contact) =>
-      contact?.role === activeTab &&
+      tabOf(contact) === activeTab &&
       matchesSearch(contact, query) &&
       (activeTab !== USER_ROLES.USER || !franchisorId || contact?.franchisor === franchisorId),
   );
@@ -132,7 +140,7 @@ const MessageNewConversationModal = ({ isOpen, onClose, contacts = [], onSelect 
           placeholder={
             hasTabs
               ? `Search ${TABS.find(({ role }) => role === activeTab)?.label.toLowerCase()}`
-              : "Search by name or email"
+              : "Search by name, email or restaurant"
           }
           icon={<Search size={16} />}
         />

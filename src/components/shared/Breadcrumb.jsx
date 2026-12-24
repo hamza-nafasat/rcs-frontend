@@ -9,7 +9,8 @@ const formatLabel = (segment) =>
 
 const IGNORED_SEGMENTS = new Set(["admin", "franchisor", "user"]);
 
-const Breadcrumb = () => {
+// labels keyed by full path
+const Breadcrumb = ({ labels = {} }) => {
   const { pathname } = useLocation();
 
   const allSegments = pathname.split("/").filter(Boolean);
@@ -35,11 +36,11 @@ const Breadcrumb = () => {
 
               {isLast ? (
                 <span className="font-medium text-tertiary">
-                  {formatLabel(item.segment)}
+                  {labels[item.path] ?? formatLabel(item.segment)}
                 </span>
               ) : (
                 <Link to={item.path} className="hover:text-gray-700">
-                  {formatLabel(item.segment)}
+                  {labels[item.path] ?? formatLabel(item.segment)}
                 </Link>
               )}
             </li>

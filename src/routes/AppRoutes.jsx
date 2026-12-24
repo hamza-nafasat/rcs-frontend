@@ -62,9 +62,7 @@ const AppRoutes = () => {
             <Route index element={<AdminDashboard />} />
             <Route path="franchisors" element={<FranchisorManagement />} />
             <Route path="messages" element={<Messages />} />
-            <Route element={<NoModeratorRoute />}>
-              <Route path="moderators" element={<AdminModerators />} />
-            </Route>
+            <Route path="moderators" element={<AdminModerators />} />
             <Route path="fdd" element={<AdminFdd />} />
             <Route path="franchisee" element={<Franchisee />} />
             <Route path="agreements" element={<Agreement />} />

@@ -54,8 +54,9 @@ const Messages = () => {
 
   const conversations = conversationData?.data ?? [];
   const messages = messageData?.data ?? [];
-  const currentUserId = getActingAccountId(user);
   const selectedConversation = conversations.find((conversation) => conversation?._id === selectedConversationId);
+  // a private chat uses my own id
+  const currentUserId = selectedConversation?.selfId ?? getActingAccountId(user);
 
   // the server pushes, the cache refetches
   useEffect(() => {

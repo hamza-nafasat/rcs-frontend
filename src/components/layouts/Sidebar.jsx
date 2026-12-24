@@ -30,7 +30,7 @@ const adminNavItems = [
   { label: "Dashboard", to: "/dashboard/admin", icon: LayoutDashboard },
   { label: "Franchisors", to: "/dashboard/admin/franchisors", icon: Users },
   { label: "Messages", to: "/dashboard/admin/messages", icon: MessageSquare, badge: "messages" },
-  { label: "Moderators", to: "/dashboard/admin/moderators", icon: Award, isOwnerOnly: true },
+  { label: "Moderators", ownerLabel: "RCS Team", to: "/dashboard/admin/moderators", icon: Award },
   { label: "FDD", to: "/dashboard/admin/fdd", icon: FileIcon },
   { label: "Franchisee", to: "/dashboard/admin/franchisee", icon: UserSquare },
   { label: "Agreements", to: "/dashboard/admin/agreements", icon: FileSignature },
@@ -131,11 +131,14 @@ const Sidebar = ({
 
   // menu items for this role
   const navItems = isUser ? userNavItems : isFranchisor ? franchisorNavItems : adminNavItems;
-  const menuItems = navItems.filter((item) => {
-    if (isModerator && item.isOwnerOnly) return false;
-    if (item.needsSignedFdd && !hasSignedFdd) return false;
-    return true;
-  });
+  const menuItems = navItems
+    .filter((item) => {
+      if (isModerator && item.isOwnerOnly) return false;
+      if (item.needsSignedFdd && !hasSignedFdd) return false;
+      return true;
+    })
+    // owners may see another name
+    .map((item) => (!isModerator && item.ownerLabel ? { ...item, label: item.ownerLabel } : item));
   const profileLinks = isUser ? userProfileItems : isFranchisor ? franchisorProfileItems : adminProfileItems;
   const homePath = isUser
     ? hasSignedFdd

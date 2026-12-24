@@ -78,7 +78,7 @@ const ModeratorAddEditModal = ({
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-xl font-semibold text-gray-900">
-            {mode === "edit" ? "Edit Moderator" : "Add New Moderator"}
+            {mode === "edit" ? "Edit Team Member" : "Add New Team Member"}
           </h2>
 
           <button
