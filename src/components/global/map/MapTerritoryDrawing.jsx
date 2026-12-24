@@ -111,8 +111,12 @@ const LOCK_MODES = { ADD: "add", VIEW: "view", EDIT: "edit" };
 const LOCK_PLACE_KIND = {
   emptyForm: { agentName: "", agentPhone: "", note: "" },
   toForm: (lock) => ({ agentName: lock.agentName ?? "", agentPhone: lock.agentPhone ?? "", note: lock.note ?? "" }),
-  getLabel: (lock) => `Locked: ${lock.applicantName}`,
-  getMessage: (lock) => `Locked by ${lock.lockedByName} for ${lock.applicantName} since ${formatDate(lock.createdAt)}`,
+  // another moderator's hold shows no names
+  getLabel: (lock) => (lock.isHidden ? "Locked" : `Locked: ${lock.applicantName}`),
+  getMessage: (lock) =>
+    lock.isHidden
+      ? "Locked for another franchisor's applicant"
+      : `Locked by ${lock.lockedByName} for ${lock.applicantName} since ${formatDate(lock.createdAt)}`,
   savedHint: "Click a green pin for details, or drag one you can edit to move it",
   droppedHint: "Drag the pin to the exact place, then click it to lock",
   // only an editor opens saved pins

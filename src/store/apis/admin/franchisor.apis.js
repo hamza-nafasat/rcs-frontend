@@ -32,6 +32,11 @@ export const franchisorApi = createApi({
       invalidatesTags: (_result, _error, { id }) => ["Franchisors", { type: "singleFranchisor", id }],
     }),
     /////
+    assignFranchisorModerator: builder.mutation({
+      query: ({ id, moderatorId }) => ({ url: `/${encodeURIComponent(id)}/moderator`, method: "PATCH", body: { moderatorId } }),
+      invalidatesTags: (_result, _error, { id }) => ["Franchisors", { type: "singleFranchisor", id }],
+    }),
+    /////
     deleteFranchisor: builder.mutation({
       query: (id) => ({ url: `/${encodeURIComponent(id)}`, method: "DELETE" }),
       invalidatesTags: ["Franchisors"],
@@ -45,5 +50,6 @@ export const {
   useInviteFranchisorMutation,
   useResendFranchisorInviteMutation,
   useUpdateFranchisorMutation,
+  useAssignFranchisorModeratorMutation,
   useDeleteFranchisorMutation,
 } = franchisorApi;
